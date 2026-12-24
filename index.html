@@ -533,12 +533,7 @@ html{overflow-y:scroll}
     const c = it.ctx, W = it.W, H = it.H;
     if (!it.b) {
       c.clearRect(0, 0, W, H);
-      it.b = { actors: [], next: 0, launched: 0, fade: 0 };
-      // start with two finished trails so it's never empty (and stays as a still picture with reduced motion)
-      for (let n = 0; n < 2; n++) {
-        const a = bounceActor(it);
-        for (let k = 0; k < 400 && a.x > -a.s * 2 && a.x < W + a.s * 2; k++) { stepBounce(it, a, 16); maybeStamp(it, a); }
-      }
+      it.b = { actors: [], next: -1, launched: 0, fade: 0 };
     }
     const b = it.b;
     if (!dt) return;
@@ -547,6 +542,7 @@ html{overflow-y:scroll}
       if (--b.fade === 0) { c.clearRect(0, 0, W, H); b.actors = []; b.launched = 0; b.next = t + 500; }
       return;
     }
+    if (b.next < 0) b.next = t + 400;   // starts empty; the first one drops in shortly after the section comes into view
     if (t > b.next && b.actors.length < 2) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(1500, 3200); }
     b.actors = b.actors.filter(a => {
       for (let k = 0; k < Math.ceil(dt / 16); k++) { stepBounce(it, a, dt / Math.ceil(dt / 16)); maybeStamp(it, a); }
