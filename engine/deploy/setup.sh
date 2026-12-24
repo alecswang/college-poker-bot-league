@@ -45,8 +45,15 @@ if [ ! -f "$APP/config.json" ]; then
   KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
   python3 - "$APP/engine/deploy/config.example.json" "$APP/config.json" "$KEY" <<'PY'
 import json, sys
+import os
 cfg = json.load(open(sys.argv[1]))
 cfg["admin_token"] = sys.argv[3]
+# size to this machine: one table per core; smaller bot memory cap on small servers
+cores = os.cpu_count() or 2
+ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+cfg["nightly"]["workers"] = cores
+if ram_gb < 6:
+    cfg["limits"]["memory_mb"] = 768
 json.dump(cfg, open(sys.argv[2], "w"), indent=2)
 PY
   chmod 600 "$APP/config.json"
