@@ -238,7 +238,7 @@ def install(app: FastAPI, store, cfg, page, client_ip, require_admin) -> Analyti
         rng = " · ".join(f"<a href='?days={d}'>{d} days</a>" if d != s["days"] else f"<b>{d} days</b>"
                          for d in (1, 7, 30, 90))
         return f"""<style>.st{{border-collapse:collapse;width:100%;margin:6px 0 26px;font-size:15px}}
-.st th,.st td{{text-align:left;padding:6px 10px;border-bottom:1px solid #e3e6ee}}.st th{{font-weight:700}}
+.st th,.st td{{text-align:left;padding:6px 10px;border-bottom:1px solid #e2e6e3}}.st th{{font-weight:700}}
 .nums{{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 24px}}.nums b{{display:block;font-size:30px}}</style>
 <h1>Traffic</h1><p class="sub">{rng}. Visitors are counted once per day. No cookies.</p>
 <div class="nums"><div><b>{tot_v}</b>visitors</div><div><b>{tot_p}</b>page views</div>
