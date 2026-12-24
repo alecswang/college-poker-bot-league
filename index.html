@@ -270,6 +270,9 @@ footer details p{margin:0 0 18px;padding-right:32px}
 .rpseek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
 .rpseek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
 .rpseek:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+/* Watch a hand: text column centered against the replay, so neither side leaves a gap */
+#hand .wrap{align-items:center}
+@media(max-width:900px){#hand .wrap{align-items:start}}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -716,7 +719,7 @@ html{overflow-y:scroll}
     const s = RP.steps[step], g = geo();
     ctx.clearRect(0, 0, W, H);
     // table, with two faint echoes of its rim
-    [[10, 0.08], [5, 0.16], [0, 1]].forEach(([o, a]) => {
+    [[0, 1]].forEach(([o, a]) => {   // one clean rim, no colored echoes
       ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(g.cx - o, g.cy - o * 0.6, g.rx, g.ry, 0, 0, 7);
       if (o === 0) { ctx.fillStyle = "#eef4f1"; ctx.fill(); }
       ctx.strokeStyle = o === 10 ? RED : BLUE; ctx.lineWidth = 2.5; ctx.stroke();
