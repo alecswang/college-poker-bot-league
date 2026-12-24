@@ -238,4 +238,8 @@ before it can play, and your newest bot that passes plays in the next nightly ru
     def healthz():
         return {"ok": True}
 
+    from .analytics import install as install_analytics
+    from .signup import client_ip
+    install_analytics(app, store, cfg, lambda t, b: page(t, b), client_ip, require_admin)
+
     return app

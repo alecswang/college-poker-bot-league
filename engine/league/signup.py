@@ -207,6 +207,15 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
             msg = (f"The team name \u201c{v['team_name']}\u201d is taken. Pick another one." if str(ex) == "name_taken" else
                    "That email is already on a team. Lost your token? Use the link at the bottom to get a new one.")
             return page(cfg, "Sign up", form_html(v, [msg]))
+        an = getattr(request.app.state, "analytics", None)
+        if an:
+            try:
+                ref = request.headers.get("referer", "")
+                from .analytics import utm_from
+                an.record(ip, request.headers.get("user-agent", ""), "signup", "league.pokerbotleague.com",
+                          "/register", "", utm_from(ref), team_id)
+            except Exception:
+                pass
         sent, _ = send_token_email(cfg, store, team_id, token)
         return page(cfg, "You're in", confirmation(v, members, sent))
 

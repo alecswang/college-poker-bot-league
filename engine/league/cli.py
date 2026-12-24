@@ -173,6 +173,9 @@ def main(argv=None):
     p.add_argument("--label", default="nightly")
     p.add_argument("--publish", help="folder to write leaderboard HTML/JSON")
 
+    p = sub.add_parser("stats", help="visits, signups and uploads by source (same as /stats)")
+    p.add_argument("--days", type=int, default=30)
+
     p = sub.add_parser("serve")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8080)
@@ -302,6 +305,17 @@ def main(argv=None):
         for r in board["rows"]:
             print(f"{r['rank']:>3} {r['team'][:24]:24} {(r['school'] or '')[:16]:16} {r['mbb_per_hand']:>+10.1f} "
                   f"{(r['ci95'] if r['ci95'] is not None else ''):>7} {r['hands']:>8}")
+    elif a.cmd == "stats":
+        from .analytics import Analytics
+        s = Analytics(store).summary(a.days)
+        print(f"Last {a.days} days")
+        print(f"{'source':20} {'visited':>8} {'signup pg':>10} {'signed up':>10} {'uploaded':>9}")
+        for f in s["funnel"]:
+            print(f"{f[0][:20]:20} {f[1]:>8} {f[2]:>10} {f[3]:>10} {f[4]:>9}")
+        print()
+        for d in s["per_day"]:
+            print(f"{d['day']}  visitors {d['visitors']:>4}  views {d['views']:>5}  signups {d['signups']:>3}  "
+                  f"first uploads {d['uploads']:>3}")
     elif a.cmd == "serve":
         import uvicorn
         from .web import create_app

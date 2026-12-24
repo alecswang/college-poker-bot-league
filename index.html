@@ -610,5 +610,14 @@ html{overflow-y:scroll}
 }
 
 </script>
+<script>
+/* Cookieless visit count for the College Poker Bot League. No cookies or storage; see /stats on the league server. */
+(function(){try{var l=location,q=l.search,d={h:l.hostname,p:l.pathname,r:document.referrer,q:q};
+var u="https://league.pokerbotleague.com/api/hit",b=JSON.stringify(d);
+if(navigator.sendBeacon)navigator.sendBeacon(u,new Blob([b],{type:"text/plain"}));
+else fetch(u,{method:"POST",body:b,mode:"no-cors",keepalive:true});
+if(/utm_/.test(q))document.querySelectorAll('a[href*="league.pokerbotleague.com/register"]').forEach(function(a){
+a.href=a.href.split("?")[0]+q});}catch(e){}})();
+</script>
 </body>
 </html>
