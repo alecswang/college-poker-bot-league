@@ -232,6 +232,35 @@ footer summary:hover{color:var(--blue)}
 footer summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 footer details p{margin:-4px 0 18px;padding-right:32px;max-width:62ch;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){footer summary::after{transition:none}}
+:root{--t1:clamp(40px,5.6vw,68px);--t2:clamp(26px,2.8vw,34px);--t3:20px;--t4:17px;--t5:15px}
+/* Type scale: five sizes only. t1 page title, t2 section headings, t3 intro, dates and step numbers, t4 body, t5 small print */
+body{font-size:var(--t4)}
+h1{font-size:var(--t1)}
+h2,.who h2,.foot h2{font-size:var(--t2)}
+.lede{font-size:var(--t3);line-height:1.5;margin-top:28px;max-width:36ch}
+.btn,.rpb,footer summary,.why b{font-size:var(--t4)}
+.season,.d small,.tz,.r dt,.dateline li,footer,.foot-contact p,.hand-note,details p{font-size:var(--t5)}
+.d b,.dateline li b,ol.steps li::before{font-size:var(--t3)}
+.hand-note{font-size:var(--t4)}
+footer details p{font-size:var(--t4)}
+@media(max-width:760px){.dateline li b{font-size:var(--t4);white-space:normal}}
+@media(max-width:600px){ol.steps li::before{font-size:var(--t3)}.lede{margin-top:20px}}
+/* question rows: same breathing room above and below the question and the answer */
+footer summary{min-height:0;padding:16px 2px}
+footer details p{margin:0 0 18px;padding-right:32px}
+/* replay controls: round icon buttons, play/pause in the middle */
+.rpbar{gap:10px;margin-top:14px}
+.rpb{display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.rpb svg{width:18px;height:18px;fill:currentColor}
+.rpb:hover{border-color:var(--blue);color:var(--blue);box-shadow:none}
+.rpb:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.rpb.rpplay{width:50px;height:50px;color:var(--blue)}
+.rpb.rpplay svg{width:20px;height:20px}
+/* buttons of one kind share one hover: Sign up darkens, outline buttons turn green */
+.btn{transition:background .15s,border-color .15s,color .15s}
+.btn:hover{box-shadow:none;border-color:var(--blue);color:var(--blue)}
+.btn.main:hover{background:#a81f25;border-color:#a81f25;color:#fff}
+.rpplay .i-play,.rpplay.paused .i-pause{display:none}.rpplay.paused .i-play{display:block}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -241,7 +270,7 @@ html{overflow-y:scroll}
   border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
   font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:18px;letter-spacing:0;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
 .pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
@@ -259,7 +288,7 @@ html{overflow-y:scroll}
 @media (max-width:900px){
   .pbl-nav{flex-wrap:wrap;padding:8px 20px}
   .pbl-home span{font-size:15px}
-  .pbl-cta{order:2;padding:8px 11px;font-size:14px}
+  .pbl-cta{order:2;padding:8px 11px;font-size:15px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
     padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
   .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
@@ -272,9 +301,9 @@ html{overflow-y:scroll}
   .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef1ef;border-radius:0}
   .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
   .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
-  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:14px;margin-left:auto}
+  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:15px;margin-left:auto}
 }
-@media (max-width:400px){.pbl-home span{font-size:14px}.pbl-home{gap:6px}}
+@media (max-width:400px){.pbl-home span{font-size:15px}.pbl-home{gap:6px}}
 </style>
 </head>
 <body>
@@ -341,9 +370,9 @@ html{overflow-y:scroll}
     <div class="replay">
       <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
       <div class="rpbar">
-        <button class="rpb" id="rpPrev" aria-label="Back one step">&#8249;</button>
-        <button class="rpb" id="rpPlay">Pause</button>
-        <button class="rpb" id="rpNext" aria-label="Forward one step">&#8250;</button>
+        <button class="rpb" id="rpPrev" aria-label="Back one step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.5v13L10 12z"/></svg></button>
+        <button class="rpb rpplay" id="rpPlay" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14L19 12z"/></svg></button>
+        <button class="rpb" id="rpNext" aria-label="Forward one step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.5v13l9-6.5z"/></svg></button>
         <p id="rpText" aria-live="polite"></p>
       </div>
     </div>
@@ -727,10 +756,11 @@ html{overflow-y:scroll}
     timer = setTimeout(() => { show(step + 1, true); schedule(); }, last ? 4500 : (s.reveal || s.board && s.moves.length && s.acting == null ? 2600 : 1500));
   }
   function loop(now) { if (anim) draw(now); requestAnimationFrame(loop); }
-  playBtn.textContent = playing ? "Pause" : "Play";
-  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; schedule(); };
-  document.getElementById("rpNext").onclick = () => { playing = false; playBtn.textContent = "Play"; clearTimeout(timer); show(step + 1, true); };
-  document.getElementById("rpPrev").onclick = () => { playing = false; playBtn.textContent = "Play"; clearTimeout(timer); show(step - 1, false); };
+  const playUI = () => { playBtn.classList.toggle("paused", !playing); playBtn.setAttribute("aria-label", playing ? "Pause" : "Play"); };
+  playUI();
+  playBtn.onclick = () => { playing = !playing; playUI(); schedule(); };
+  document.getElementById("rpNext").onclick = () => { playing = false; playUI(); clearTimeout(timer); show(step + 1, true); };
+  document.getElementById("rpPrev").onclick = () => { playing = false; playUI(); clearTimeout(timer); show(step - 1, false); };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(cv);
   addEventListener("resize", () => { size(); draw(performance.now()); });
   size(); show(0, false); requestAnimationFrame(loop);

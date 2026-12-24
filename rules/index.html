@@ -120,6 +120,19 @@ ol.steps>li::before{color:var(--blue)}
 h1,h2{text-shadow:-0.05em 0 0 rgba(200,38,44,.30),-0.10em 0 0 rgba(13,92,67,.16)}
 .btn{border-radius:999px}
 code,pre,kbd{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root{--t1:clamp(40px,5.6vw,68px);--t2:clamp(26px,2.8vw,34px);--t3:20px;--t4:17px;--t5:15px}
+/* Type scale: same five sizes as the homepage */
+body{font-size:var(--t4)}
+h1{font-size:var(--t1)}
+h2{font-size:var(--t2)}
+h3,ol.steps>li::before,.lede{font-size:var(--t3)}
+.lede{line-height:1.5}
+table,.note,.cmdrow.prompt button,footer,button.copy{font-size:var(--t5)}
+.file .top{font-size:var(--t5)}
+pre,.cmdrow.prompt pre{font-size:14px}
+@media(max-width:600px){table{font-size:var(--t5)}pre,.cmdrow.prompt pre{font-size:13px}}
+.btn{transition:background .15s,border-color .15s}
+.btn:hover{background:#a81f25;border-color:#a81f25}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -129,7 +142,7 @@ html{overflow-y:scroll}
   border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
   font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:18px;letter-spacing:0;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
 .pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
@@ -147,7 +160,7 @@ html{overflow-y:scroll}
 @media (max-width:900px){
   .pbl-nav{flex-wrap:wrap;padding:8px 20px}
   .pbl-home span{font-size:15px}
-  .pbl-cta{order:2;padding:8px 11px;font-size:14px}
+  .pbl-cta{order:2;padding:8px 11px;font-size:15px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
     padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
   .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
@@ -160,9 +173,9 @@ html{overflow-y:scroll}
   .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef1ef;border-radius:0}
   .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
   .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
-  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:14px;margin-left:auto}
+  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:15px;margin-left:auto}
 }
-@media (max-width:400px){.pbl-home span{font-size:14px}.pbl-home{gap:6px}}
+@media (max-width:400px){.pbl-home span{font-size:15px}.pbl-home{gap:6px}}
 </style>
 </head>
 <body>
