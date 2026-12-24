@@ -674,19 +674,23 @@ html{overflow-y:scroll}
     const g = geo(), cw = phone ? 26 : 38, ch = Math.round(cw * 1.4), gap = phone ? 4 : 6;
     return { cw, ch, gap, bx: g.cx - (5 * cw + 4 * gap) / 2, by: g.cy - ch / 2 - (phone ? 10 : 14) };
   }
-  // a seat's bet: start in front of the seat and move it outward until the chip and its amount clear the board cards
+  // a seat's bet: in front of the seat, moved until the chip and its amount clear the board cards and every seat
   function betSpot(i) {
-    const g = geo(), a = ANG[i] * Math.PI / 180, left = Math.cos(a) < -0.1, r = phone ? 7 : 9, bg = boardGeo();
+    const g = geo(), a = ANG[i] * Math.PI / 180, out = Math.cos(a) < -0.1, r = phone ? 7 : 9, bg = boardGeo(), m = 5;
     ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
-    const tw = ctx.measureText("10,000").width, m = 6;
-    const B = { x1: bg.bx - m, x2: bg.bx + 5 * bg.cw + 4 * bg.gap + m, y1: bg.by - m, y2: bg.by + bg.ch + m };
-    let x = 0, y = 0;
-    for (let k = 0.62; k <= 1.06; k += 0.02) {
-      x = g.cx + g.rx * k * Math.cos(a); y = g.cy + g.ry * k * 0.97 * Math.sin(a);
-      const x1 = left ? x - r - 4 - tw : x - r, x2 = left ? x + r : x + r + 4 + tw, y1 = y - Math.max(r, 8), y2 = y + Math.max(r, 8);
-      if (x2 < B.x1 || x1 > B.x2 || y2 < B.y1 || y1 > B.y2) break;
-    }
-    return { x, y, left, r };
+    const tw = ctx.measureText("10,000").width, hb = Math.max(r, 8);
+    const blocks = [{ x1: bg.bx, x2: bg.bx + 5 * bg.cw + 4 * bg.gap, y1: bg.by, y2: bg.by + bg.ch }];
+    const w = SEATW(), h = phone ? 38 : 44, hh = Math.round((phone ? 20 : 26) * 1.4);
+    for (let k = 0; k < N; k++) { const [sx, sy] = seatPt(k); blocks.push({ x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2 - hh - 3, y2: sy + h / 2 }); }
+    const box = (x, y, left) => ({ x1: left ? x - r - 4 - tw : x - r, x2: left ? x + r : x + r + 4 + tw, y1: y - hb, y2: y + hb });
+    const clear = b => blocks.every(o => b.x2 + m < o.x1 || b.x1 - m > o.x2 || b.y2 + m < o.y1 || b.y1 - m > o.y2)
+      && [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].every(([px, py]) => ((px - g.cx) / g.rx) ** 2 + ((py - g.cy) / g.ry) ** 2 <= 1.04);
+    const tries = [];
+    for (let k = 0.62; k <= 1.0; k += 0.04) tries.push([g.cx + g.rx * k * Math.cos(a), g.cy + g.ry * k * 0.97 * Math.sin(a), out]);
+    const vy = Math.sin(a) < 0 ? bg.by - m - hb - 2 : bg.by + bg.ch + m + hb + 2, x0 = tries[0][0];
+    for (let d = 0; d <= 60; d += 6) { const x = x0 + (Math.cos(a) < 0 ? d : -d); tries.push([x, vy, false], [x, vy, true]); }
+    for (const [x, y, left] of tries) if (clear(box(x, y, left))) return { x, y, left, r };
+    return { x: tries[0][0], y: tries[0][1], left: out, r };
   }
   const potPt = () => { const g = geo(); return [g.cx, g.cy + (phone ? 30 : 36)]; };
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
