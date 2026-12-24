@@ -18,8 +18,9 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
+from . import layout
 from .config import Config, load_config
-from .leaderboard import compute, render_html
+from .leaderboard import compute, render_body
 from .store import Store
 from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
@@ -27,16 +28,8 @@ from .submissions import SubmissionError, accept, process_pending
 log = logging.getLogger("league.web")
 ROOT = Path(__file__).resolve().parent.parent
 
-PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>{title}</title><style>body{{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}}
-input,button{{font:inherit;padding:.4rem;margin:.2rem 0}}label{{display:block;margin-top:.6rem}}code,pre{{background:#f4f4f4;padding:.1rem .3rem}}
-pre{{padding:.6rem;overflow:auto}}nav a{{margin-right:1rem}}</style></head><body>
-<nav><a href="/">Leaderboard</a><a href="/register">Sign up</a><a href="/submit">Submit a bot</a><a href="/status">My bot</a><a href="/starter.zip">Starter bot</a></nav>
-{body}</body></html>"""
-
-
-def page(title: str, body: str) -> HTMLResponse:
-    return HTMLResponse(PAGE.format(title=html.escape(title), body=body))
+def page(title: str, body: str, active: str = "", wide: bool = False) -> HTMLResponse:
+    return layout.page(title, body, active, wide)
 
 
 def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
@@ -71,18 +64,24 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
     # ---------- pages ----------
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return HTMLResponse(render_html(compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind))
-                            .replace("<body>", '<body><nav><a href="/register">Sign up</a> &middot; '
-                                     '<a href="/submit">Submit a bot</a> &middot; <a href="/status">My bot</a> &middot; '
-                                     '<a href="/starter.zip">Starter bot</a></nav>', 1))
+        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        return page("Leaderboard", render_body(board), "leaderboard", wide=True)
+
+    def submit_form_html(msg: str = "") -> str:
+        return f"""<h1>Upload your bot</h1>
+<p class="sub">Zip a folder with <code>bot.py</code> at the top. Each upload is smoke-tested against house bots
+before it can play, and your newest bot that passes plays in the next nightly run.</p>{msg}
+<form method="post" action="/submit" enctype="multipart/form-data">
+<label for="token">Team token <small>(from your signup email)</small></label>
+<input type="password" id="token" name="token" required autocomplete="off">
+<label for="file">Bot zip</label><input type="file" id="file" name="file" accept=".zip" required>
+<p style="margin-top:18px"><button class="btn main" type="submit">Upload</button>
+<a class="btn" href="/starter.zip">Download the starter bot</a></p></form>
+<p class="soft">No token yet? <a href="/register">Sign up</a>. Lost it? <a href="/lost-token">Get a new one</a>.</p>"""
 
     @app.get("/submit", response_class=HTMLResponse)
     def submit_page():
-        return page("Submit", """<h1>Submit a bot</h1><p>Zip a folder with <code>bot.py</code> at the top.
-Every upload is smoke-tested against house bots before it can play.</p>
-<form method=post action="/submit" enctype="multipart/form-data">
-<label>Team token <input name=token required size=40></label>
-<label>Bot zip <input type=file name=file accept=".zip" required></label><button>Upload</button></form>""")
+        return page("Upload", submit_form_html(), "submit")
 
     @app.post("/submit", response_class=HTMLResponse)
     async def submit_form(token: str = Form(...), file: UploadFile = File(...)):
@@ -90,16 +89,26 @@ Every upload is smoke-tested against house bots before it can play.</p>
             team = team_from(token)
             sub_id = _submit(team["id"], await file.read(cfg.submission.max_zip_bytes + 1))
         except (HTTPException, SubmissionError) as e:
-            return page("Submit", f"<p>Upload refused: {html.escape(getattr(e, 'detail', str(e)))}</p><p><a href=/submit>Back</a></p>")
-        return page("Submitted", f"<p>Submission #{sub_id} received and queued for its smoke test. "
-                                 f"Check <a href=/status>My bot</a> in a minute.</p>")
+            msg = f'<div class="err">Upload refused: {html.escape(str(getattr(e, "detail", e)))}</div>'
+            return page("Upload", submit_form_html(msg), "submit")
+        return page("Uploaded", f"""<h1>Upload received</h1>
+<p class="sub">Submission #{sub_id} for {html.escape(team['name'])} is queued for its smoke test, which takes about a minute.</p>
+<a class="btn main" href="/status">See it in My bot</a><a class="btn" href="/submit">Upload another</a>""", "submit")
 
     @app.get("/status", response_class=HTMLResponse)
     def status_page(token: str = ""):
+        form = """<form method="get" action="/status"><label for="token">Team token</label>
+<input type="password" id="token" name="token" required autocomplete="off">
+<p style="margin-top:18px"><button class="btn main" type="submit">Show my bot</button></p></form>
+<p class="soft">No token yet? <a href="/register">Sign up</a>. Lost it? <a href="/lost-token">Get a new one</a>.</p>"""
         if not token:
-            return page("My bot", """<h1>My bot</h1><form><label>Team token <input name=token size=40></label>
-<button>Show</button></form>""")
-        team = team_from(token)
+            return page("My bot", '<h1>My bot</h1><p class="sub">Your uploads, smoke-test results, match results and '
+                                  'error logs. Only your team can see them.</p>' + form, "status")
+        try:
+            team = team_from(token)
+        except HTTPException:
+            return layout.page("My bot", '<h1>My bot</h1><div class="err">That token doesn\'t match a team.</div>' + form,
+                               "status", status_code=401)
         subs = store.submissions_for(team["id"])
         items = []
         for s in subs[:10]:
@@ -110,14 +119,17 @@ Every upload is smoke-tested against house bots before it can play.</p>
                          f"&middot; <b>{s['status']}</b> {html.escape(detail)}"
                          + (f"<details><summary>stderr</summary><pre>{tail}</pre></details>" if tail else "") + "</li>")
         matches = store.matches_for_team(team["id"], 20)
+        tq = html.escape(token)
         mrows = "".join(
             f"<li>{m['label']} match {m['id']}: {m['chips'] / max(m['hands'], 1) / cfg.game.big_blind * 1000:+.0f} mbb/hand"
             f" over {m['hands']} hands{(' &middot; benched: ' + html.escape(m['benched'])) if m['benched'] else ''}"
-            f" &middot; <a href='/api/me/matches/{m['id']}/hands?token={html.escape(token)}'>hands</a>"
-            f" &middot; <a href='/api/me/matches/{m['id']}/stderr?token={html.escape(token)}'>stderr</a></li>"
+            f" &middot; <a href='/api/me/matches/{m['id']}/hands?token={tq}'>hands</a>"
+            f" &middot; <a href='/api/me/matches/{m['id']}/stderr?token={tq}'>stderr</a></li>"
             for m in matches)
-        return page("My bot", f"<h1>{html.escape(team['name'])}</h1><h2>Submissions</h2><ul>{''.join(items) or '<li>none yet</li>'}</ul>"
-                              f"<h2>Recent matches</h2><ul>{mrows or '<li>none yet</li>'}</ul>")
+        return page("My bot", f"""<h1>{html.escape(team['name'])}</h1>
+<p class="sub">Only your team can see this page. <a href="/submit">Upload a new bot</a>.</p>
+<h2>Uploads</h2><ul class="list">{''.join(items) or '<li>None yet.</li>'}</ul>
+<h2>Recent matches</h2><ul class="list">{mrows or '<li>None yet. Nightly games run at 2 AM Pacific.</li>'}</ul>""", "status")
 
     @app.get("/starter.zip")
     def starter_zip():

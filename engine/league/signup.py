@@ -17,6 +17,7 @@ from datetime import datetime
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from . import layout
 from .config import Config
 from .mailer import mail_enabled, send_token_email
 from .store import Store
@@ -24,39 +25,9 @@ from .store import Store
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"']{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
 LINKEDIN_RE = re.compile(r"^(https?://)?([a-z]{2,3}\.)?linkedin\.com/\S+$", re.I)
 
-CSS = """
-:root{--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif}
-.wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}header a{text-decoration:none;color:inherit;font-weight:800;font-size:19px;display:flex;align-items:center;gap:12px}
-header img{width:40px;height:40px}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-0.02em;margin:0 0 8px}
-.season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:4px 9px;margin-bottom:14px}
-p.sub{color:var(--soft);margin:0 0 22px}
-fieldset{border:0;border-top:2px solid var(--ink);margin:22px 0 0;padding:14px 0 0}legend{font-weight:800;padding-right:8px}
-label{display:block;font-weight:600;font-size:15px;margin:14px 0 5px}label small{color:var(--soft);font-weight:400}
-input[type=text],input[type=email],input[type=url]{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
-input:focus{outline:none;border-color:var(--blue)}
-.hint{font-size:14px;margin-top:4px;min-height:1.2em}.ok{color:#1d7a3a}.bad{color:var(--red)}
-.err{background:#fdeced;border-left:4px solid var(--red);padding:10px 14px;margin:0 0 16px;font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);font:700 16px "Inter Tight",system-ui,sans-serif;text-decoration:none;background:#fff;color:var(--ink);cursor:pointer;margin:0 8px 10px 0}
-.btn.main{background:var(--red);border-color:var(--red);color:#fff}
-.token{border:2px solid var(--ink);padding:14px 16px;margin:18px 0 6px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.token code{font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
-.trap{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
-.soft{color:var(--soft);font-size:15px}
-"""
-
-
 def page(cfg: Config, title: str, inner: str) -> HTMLResponse:
-    e = html.escape
-    return HTMLResponse(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · College Poker Bot League</title>
-<link rel="icon" href="{e(cfg.site_url)}/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body><div class="wrap">
-<header><a href="{e(cfg.site_url)}"><img src="{e(cfg.site_url)}/favicon.svg" alt="">College Poker Bot League</a></header>
-{inner}</div></body></html>""")
+    active = "" if title.startswith("New token") else "register"
+    return layout.page(title, inner, active)
 
 
 class RateLimiter:

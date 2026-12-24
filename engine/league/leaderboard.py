@@ -70,7 +70,7 @@ def _fmt(v) -> str:
     return "" if v is None else f"{v:+.1f}"
 
 
-def render_html(board: dict, title: str = "College Poker Bot League") -> str:
+def render_body(board: dict) -> str:
     e = html.escape
     rows = []
     for a in board["rows"]:
@@ -82,20 +82,25 @@ def render_html(board: dict, title: str = "College Poker Bot League") -> str:
             f"<td class=n>{_fmt(a['last_night'])}</td>"
             f"<td class=n>{a['season']:+.1f}</td><td class=n>{a['hands']:,}</td>"
             f"<td class=n>{a['vpip']:.0%} / {a['pfr']:.0%}</td><td class=n>{faults}</td></tr>")
-    when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(board["generated_at"]))
-    body = "\n".join(rows) or "<tr><td colspan=9>No results yet. First nightly run comes after the first bots are in.</td></tr>"
-    return f"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><style>
-body{{font-family:system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}}
-table{{border-collapse:collapse;width:100%}}th,td{{padding:.45rem .5rem;border-bottom:1px solid #ddd;text-align:left}}
-td.n,th.n{{text-align:right;font-variant-numeric:tabular-nums}}small{{color:#777}}th{{font-size:.85rem;color:#555}}
-</style></head><body><h1>{e(title)}</h1>
-<p>Ranked by milli-big-blinds won per hand (mbb/hand) over the last {len(board.get('window_nights', []))} nights.
+    when = time.strftime("%b %d, %H:%M UTC", time.gmtime(board["generated_at"]))
+    if rows:
+        table = "\n".join(rows)
+    else:
+        table = ("<tr><td colspan=9>No results yet. The first nightly games run Dec 28 at 2 AM Pacific. "
+                 "<a href=\"/register\">Sign up</a> and <a href=\"/submit\">upload a bot</a> to be on it.</td></tr>")
+    nights = len(board.get("window_nights", []))
+    return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
+<p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over the last {nights or 3} nights.
 6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
 Updated {when}.</p>
-<table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
+<div class="tablewrap"><table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
-{body}</table></body></html>"""
+{table}</table></div>"""
+
+
+def render_html(board: dict, title: str = "Leaderboard") -> str:
+    from .layout import render
+    return render(title, render_body(board), "leaderboard", wide=True)
 
 
 def publish(store: Store, out_dir: Path, label: str = "nightly", window: int = 3, big_blind: int = 100) -> dict:
