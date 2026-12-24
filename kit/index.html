@@ -134,7 +134,7 @@ html{scrollbar-gutter:stable}
    Then work in college-poker-bot-league/starter-kit.
 2. Read starter-kit/BOT_DOCS.md before writing any code. It has the rules, the bot interface, the time limits and the upload API.
 3. The starter bot is in mybot/. Run python localplay.py mybot --deals 500 and note its score (mbb/hand).
-4. Improve mybot/bot.py. Use only the Python standard library, numpy and pokerkit. Keep decisions fast (well under 100 ms per hand on average) and print debug output to stderr only. Keep a copy of the previous version and only keep a change if it scores better over 500 deals or more, for example: python localplay.py mybot mybot_old --deals 500
+4. Improve mybot/bot.py. Any approach is fine: rules, equity math, or a trained model whose weights ship in the zip (see Strategy options in BOT_DOCS.md). The bot can also track each opponent during a match. Use only the Python standard library, numpy and pokerkit. Keep decisions fast (well under 100 ms per hand on average) and print debug output to stderr only. Keep a copy of the previous version and only keep a change if it scores better over 500 deals or more, for example: python localplay.py mybot mybot_old --deals 500
 5. When it clearly beats the starter bot, zip the mybot folder so bot.py is at the top of the zip.
 6. Upload it: curl -H &quot;Authorization: Bearer $LEAGUE_TOKEN&quot; -F file=@mybot.zip https://league.pokerbotleague.com/api/submit
 7. Check it passed: curl -H &quot;Authorization: Bearer $LEAGUE_TOKEN&quot; https://league.pokerbotleague.com/api/me/submissions
@@ -180,11 +180,14 @@ My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set,
       <li>You can import the Python standard library, <code>numpy</code> and <code>pokerkit</code>.</li>
       <li>If your <code>act()</code> throws an error, the SDK checks or folds for you and keeps going.</li>
     </ul>
-    <h3>Opponents and memory</h3>
+    <h3>Strategy options</h3>
     <ul>
-      <li>Your bot runs as one process for a whole 600-hand match, so whatever it keeps in memory lasts for that match. Opponent ids (<code>p0</code> to <code>p5</code>) stay the same all match, and cards at showdown are shown to everyone, so you can model how each opponent plays.</li>
-      <li>Ids aren't team names, and nothing carries over between matches: each match starts a fresh process and your code folder is read-only.</li>
-      <li>You can still learn between nights: download your hand logs from My bot, study them, and ship precomputed tables or model weights in your zip (up to 200 MB unzipped).</li>
+      <li><b>Any approach works.</b> Hand-written rules, math like equity and pot odds, search, or a trained model such as a neural network or a learned strategy table.</li>
+      <li><b>A trained model has to fit the sandbox.</b> Up to 50 MB zipped and 200 MB unzipped, 1 GB of memory, 1 CPU, no GPU, no internet, and about 100 ms per hand on average. Train on your own machine and ship the weights in your zip; numpy is there to run them.</li>
+      <li><b>Your bot remembers within a match.</b> It runs as one process for all 600 hands, so it can keep notes between hands.</li>
+      <li><b>You can study opponents as you play.</b> Each opponent keeps the same anonymous id (<code>p0</code> to <code>p5</code>) for the whole match, and every hand that reaches showdown shows the cards in <code>on_hand_end</code>, so your bot can learn how each one plays.</li>
+      <li><b>Nothing carries over between matches.</b> Ids aren't team names, each match starts a fresh process and your code folder is read-only.</li>
+      <li><b>Learn between nights.</b> Download your hand logs from <a data-link="status">My bot</a>, study them, retrain or tweak, and upload again.</li>
     </ul>
     <h3>Testing locally</h3>
     <div class="cmdrow"><pre class="cmd" id="c1">python localplay.py mybot --deals 500</pre><button class="copy" data-copy="c1">Copy</button></div>

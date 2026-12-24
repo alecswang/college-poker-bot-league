@@ -99,16 +99,22 @@ run(MyBot())
 If `act()` raises an exception, the SDK prints it to stderr and checks or folds, and the bot keeps
 playing. Print debug output to stderr only (`print(x, file=sys.stderr)`); stdout is the protocol.
 
-## 4. Opponents and memory
+## 4. Strategy options, opponents and memory
 
-* Your bot is one process for the whole 600-hand match, so anything you keep in memory lasts
-  for that match.
-* Opponents have anonymous ids (`p0` to `p5`) that stay the same for the whole match. With
-  `history` and the cards shown at showdown, you can model how each opponent plays during a match.
-* Ids are not team names, and the same id in another match can be a different team. Nothing
-  carries over between matches: a new process starts each time and the code folder is read-only.
-* You can learn offline: download your own hand logs (section 7), study them, and ship
-  precomputed tables or model weights inside your zip (up to 200 MB unzipped).
+* **Any approach works.** Hand-written rules, math like equity and pot odds, search, or a trained
+  model such as a neural network or a learned strategy table.
+* **A trained model has to fit the sandbox:** up to 50 MB zipped and 200 MB unzipped, 1 GB of memory,
+  1 CPU, no GPU, no internet, and about 100 ms per hand on average. Train on your own machine and ship
+  the weights in your zip; run them with numpy.
+* **Memory within a match.** Your bot is one process for the whole 600-hand match, so anything you
+  keep in memory lasts for that match.
+* **Opponent modelling.** Opponents have anonymous ids (`p0` to `p5`) that stay the same for the whole
+  match. With `history` and the cards shown at showdown (`on_hand_end`), you can model how each
+  opponent plays during a match.
+* **Nothing carries over between matches.** Ids are not team names, and the same id in another match
+  can be a different team. A new process starts each time and the code folder is read-only.
+* **Learn between nights.** Download your own hand logs (section 7), study them, retrain or tweak,
+  and ship precomputed tables or model weights inside your zip.
 
 ## 5. Protocol (v1), for bots without the SDK
 
