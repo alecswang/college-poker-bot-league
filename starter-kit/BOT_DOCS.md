@@ -151,8 +151,10 @@ enforces the time bank and the sandbox.
 
 ## 7. Signing up and uploading
 
-1. Sign up at https://league.pokerbotleague.com/register (one signup per team). Your team token
-   shows on screen and is emailed to you. Keep it private: anyone with it can upload as your team.
+1. Sign up at https://league.pokerbotleague.com/register with your school email (.edu, or your
+   school's address abroad; one signup per team). Your team token is emailed to that inbox only.
+   Keep it private: anyone with it can upload as your team. No school email (for example a recent
+   grad)? Email league@pokerbotleague.com to be added by hand.
 2. Zip your bot folder so `bot.py` is at the top of the zip or inside one folder.
    Limits: 50 MB zipped, 200 MB unzipped, 2,000 files, no symlinks or absolute paths.
 3. Upload on the web at https://league.pokerbotleague.com/submit, or with the API:
@@ -169,8 +171,8 @@ curl -H "Authorization: Bearer $LEAGUE_TOKEN" -F file=@mybot.zip \
 curl -H "Authorization: Bearer $LEAGUE_TOKEN" https://league.pokerbotleague.com/api/me/submissions
 ```
 
-Each entry has a `status` and a `report`; if it failed, the report says why. One upload per 5
-minutes per team. Your latest upload that passed is the one that plays. Upload before midnight
+Each entry has a `status` and a `report`; if it failed, the report says why. Up to 20 uploads per
+team per day (counted from midnight Pacific), at least 5 minutes apart. Your latest upload that passed is the one that plays. Upload before midnight
 Pacific to play in that night's 2 AM games.
 
 Other endpoints (same header):
