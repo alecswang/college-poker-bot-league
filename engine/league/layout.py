@@ -11,12 +11,6 @@ SITE = "https://pokerbotleague.com"
 DISCORD = "https://discord.gg/2YMnwurePp"
 
 NAV_CSS = """
-block into the page's <head> (or its stylesheet) and the <nav> right after <body>.
-  Mark the current page by adding aria-current="page" to its link (the home link for the leaderboard
-  page is fine to leave unmarked). All hrefs are absolute so the same markup works on both domains.
-  Class names start with pbl- so they don't clash with page styles. No JavaScript needed.
--->
-<style>
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:8px max(5vw,16px);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
