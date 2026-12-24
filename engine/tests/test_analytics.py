@@ -93,3 +93,14 @@ def test_signup_notice_goes_to_organizer(tmp_path, monkeypatch):
     assert len(notes) == 1 and notes[0][1] == "New league signup: Golden Bears"
     assert "Source: linkedin" in notes[0][2] and "Teams so far: 1" in notes[0][2]
     assert not any(len(w) == 32 for w in notes[0][2].split())  # no token in the notice
+
+
+def test_schools_endpoint_names_only(env):
+    c, cfg = env
+    c.post("/register", data=GOOD, headers=UA)
+    c.post("/register", data={**GOOD, "team_name": "Cardinal", "email": "x@stanford.edu", "school": "stanford uni"},
+           headers=UA)
+    r = c.get("/api/schools", headers={"origin": "https://pokerbotleague.com"})
+    assert r.headers["access-control-allow-origin"] == "https://pokerbotleague.com"
+    assert r.json() == {"schools": [{"name": "Stanford", "teams": 1}, {"name": "UC Berkeley", "teams": 1}]}
+    assert "@" not in r.text

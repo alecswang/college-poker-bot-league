@@ -183,6 +183,16 @@ before it can play, and your newest bot that passes plays in the next nightly ru
         p = Path(m["log_dir"]) / f"stderr_{m['seat_slot']}.txt"
         return PlainTextResponse(p.read_text() if p.exists() else "")
 
+    @app.get("/api/schools")
+    def api_schools(request: Request):
+        """School names with at least one team, for the site's "Teams from" row. No personal data."""
+        from .schools import schools
+        origin = request.headers.get("origin", "")
+        headers = {"Cache-Control": "public, max-age=300"}
+        if origin in ("https://pokerbotleague.com", "https://www.pokerbotleague.com"):
+            headers["Access-Control-Allow-Origin"] = origin
+        return JSONResponse({"schools": schools(store)}, headers=headers)
+
     @app.get("/api/leaderboard")
     def api_leaderboard(label: str = "nightly"):
         return JSONResponse(compute(store, label, cfg.nightly.rank_window_nights, cfg.game.big_blind))
