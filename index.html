@@ -165,7 +165,8 @@ footer a{color:var(--blue);font-weight:600}
 .dateline li.hot{background:none;border-color:var(--line);color:var(--soft)}
 .dateline li.hot b{color:var(--red)}
 h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:18px;text-shadow:-0.06em 0 0 rgba(215,38,46,.35),-0.12em 0 0 rgba(30,71,201,.18)}
-ol.steps li{grid-template-columns:44px minmax(0,1fr);gap:14px}
+ol.steps li{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:12px 0}
+ol.steps li a{color:var(--blue);font-weight:600}
 ol.steps li::before{font-size:28px;text-shadow:none;padding-left:0}
 #how .steps{max-width:760px}
 canvas.trail.strip{top:0;width:230px;height:90px}
@@ -293,9 +294,12 @@ html{overflow-y:scroll}
     <canvas class="trail strip" data-kind="bots" aria-hidden="true"></canvas>
     <h2>How it works</h2>
     <ol class="steps">
-      <li><span>Grab the Python <a data-link="kit">starter bot</a> and test it against our house bots on your laptop.</span></li>
-      <li><span>Sign up with your school email, get your upload token by email, and upload a zip before midnight Pacific.</span></li>
-      <li><span>Your bot plays 6,000 hands of 6-player No-Limit Hold'em overnight. Check the leaderboard, improve it, upload again.</span></li>
+      <li><span><a data-link="signup">Sign up</a> with your school email, solo or with a friend.</span></li>
+      <li><span>Get your upload token by email. It's your team's password.</span></li>
+      <li><span>Download the <a data-link="kit">starter kit</a>, or copy the instructions for your coding agent.</span></li>
+      <li><span>Build your bot and test it on your laptop against our house bots.</span></li>
+      <li><span><a data-link="upload">Upload</a> your zip with your token before midnight Pacific.</span></li>
+      <li><span>Your bot plays overnight. Check the <a data-link="board">leaderboard</a> in the morning, improve it, upload again.</span></li>
     </ol>
   </div>
 </section>
