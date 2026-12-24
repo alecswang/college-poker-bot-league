@@ -76,3 +76,20 @@ def test_garbage_beacon_is_ignored(env):
     assert c.post("/api/hit", content=b"not json", headers=UA).status_code == 204
     assert c.post("/api/hit", content=json.dumps({"h": "evil.com", "p": "/"}), headers=UA).status_code == 204
     assert c.app.state.analytics.summary(1)["per_day"] == []
+
+
+def test_signup_notice_goes_to_organizer(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(mailer, "send", lambda cfg, to, subject, text, html, cc=None: sent.append((to, subject, text)))
+    cfg = Config(data_dir=str(tmp_path))
+    cfg.mail.host = "smtp.example.com"
+    cfg.notify_email = "organizer@example.edu"
+    cfg.public_registration = True
+    cfg.submission.closes_at = "2099-01-01T00:00:00-08:00"
+    c = TestClient(create_app(cfg, run_worker=False))
+    beacon(c, "/", "?utm_source=linkedin")
+    c.post("/register", data=GOOD, headers=UA)
+    notes = [s for s in sent if s[0] == "organizer@example.edu"]
+    assert len(notes) == 1 and notes[0][1] == "New league signup: Golden Bears"
+    assert "Source: linkedin" in notes[0][2] and "Teams so far: 1" in notes[0][2]
+    assert not any(len(w) == 32 for w in notes[0][2].split())  # no token in the notice

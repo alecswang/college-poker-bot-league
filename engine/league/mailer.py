@@ -135,6 +135,37 @@ def send(cfg: Config, to: str, subject: str, text: str, html_body: str, cc: list
             s.send_message(msg)
 
 
+def send_signup_notice(cfg: Config, store, team_id: int, source: str = "", test: bool = False) -> tuple[bool, str]:
+    """Short plain note to the organizer (cfg.notify_email) about a new signup. Never includes the token."""
+    import json
+    to = (cfg.notify_email or "").strip()
+    if not to or not mail_enabled(cfg):
+        return False, "notify off"
+    if test:
+        name, school, members, total = "Test team", "Test University", [{"name": "Test Person", "email": "test@example.edu"}], 0
+    else:
+        team = store.team(team_id)
+        name, school = team["name"], team["school"] or ""
+        members = json.loads(team["members"] or "[]") if "members" in team.keys() else []
+        total = len(store.teams())
+    subject = f"New league signup: {name}" + (" (test, ignore)" if test else "")
+    who = "; ".join(f"{m.get('name', '')} <{m.get('email', '')}>" for m in members)
+    lines = [("This is a test of the signup notice. No team was created." if test else "A new team signed up."), "",
+             f"Team: {name}", f"School: {school or '-'}", f"Members: {who or '-'}", f"Source: {source or 'direct'}"]
+    if not test:
+        lines.append(f"Teams so far: {total}")
+    lines += ["", f"Traffic and signups: {cfg.public_url}/stats"]
+    text = "\n".join(lines)
+    body = "<div style=\"font:15px/1.5 Helvetica,Arial,sans-serif;color:#0e1a40\">" + "".join(
+        f"<p style=\"margin:0 0 6px\">{html.escape(l)}</p>" if l else "<br>" for l in lines) + "</div>"
+    try:
+        send(cfg, to, subject, text, body)
+    except Exception as ex:
+        log.error("signup notice failed: %s", ex)
+        return False, str(ex)
+    return True, ""
+
+
 def send_token_email(cfg: Config, store, team_id: int, token: str, existing: bool = False) -> tuple[bool, str]:
     """Email a team its token (contact on To, teammate on Cc). Returns (sent, error)."""
     import json

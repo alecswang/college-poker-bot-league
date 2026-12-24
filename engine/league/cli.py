@@ -141,6 +141,8 @@ def main(argv=None):
     p.add_argument("team_id", type=int)
     p.add_argument("--email", action="store_true", help="email the new token to the team")
 
+    p = sub.add_parser("notify-test", help="send a test signup notice to notify_email")
+
     p = sub.add_parser("test-email")
     p.add_argument("address")
 
@@ -212,6 +214,10 @@ def main(argv=None):
         else:
             sent, err = send_token_email(cfg, store, res["team_id"], res["token"])
             print(f"token emailed to {a.email}" if sent else f"email failed ({err}); token: {res['token']}")
+    elif a.cmd == "notify-test":
+        from .mailer import send_signup_notice
+        ok, err = send_signup_notice(cfg, store, 0, "test", test=True)
+        print(f"test notice sent to {cfg.notify_email}" if ok else f"not sent: {err}")
     elif a.cmd == "import-signups":
         import csv
         rows = list(csv.DictReader(open(a.csv, newline="", encoding="utf-8-sig")))

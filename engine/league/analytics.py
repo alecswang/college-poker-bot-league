@@ -109,6 +109,17 @@ class Analytics:
                        utm.get("source", ""), utm.get("medium", ""), utm.get("campaign", ""), team_id))
         return True
 
+    def source_for(self, ip: str, ua: str) -> str:
+        """Where this visitor came from today: first utm source, else first outside referrer."""
+        day, vid = self.visitor(ip, ua)
+        with self.store.conn() as c:
+            for src, ref in c.execute("SELECT src, ref FROM hits WHERE day=? AND visitor=? ORDER BY at", (day, vid)):
+                if src:
+                    return src
+                if ref:
+                    return ref
+        return ""
+
     # ---------- reading ----------
     def summary(self, days: int = 30) -> dict:
         since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - (days - 1) * 86400))

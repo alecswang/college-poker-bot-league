@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import layout
 from .config import Config
 from .mailer import mail_enabled, send_token_email
+from .analytics import utm_from
 from .store import Store
 
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"']{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
@@ -211,12 +212,20 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
         if an:
             try:
                 ref = request.headers.get("referer", "")
-                from .analytics import utm_from
                 an.record(ip, request.headers.get("user-agent", ""), "signup", "league.pokerbotleague.com",
                           "/register", "", utm_from(ref), team_id)
             except Exception:
                 pass
         sent, _ = send_token_email(cfg, store, team_id, token)
+        try:
+            src = ""
+            if an:
+                src = utm_from(request.headers.get("referer", "")).get("source", "") or \
+                    an.source_for(ip, request.headers.get("user-agent", ""))
+            from .mailer import send_signup_notice
+            send_signup_notice(cfg, store, team_id, src)
+        except Exception:
+            pass
         return page(cfg, "You're in", confirmation(v, members, sent))
 
     def confirmation(v, members, sent):
