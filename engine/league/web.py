@@ -97,7 +97,7 @@ before it can play, and your newest bot that passes plays in the next nightly ru
 
     @app.get("/status", response_class=HTMLResponse)
     def status_page(token: str = ""):
-        form = """<form method="get" action="/status"><label for="token">Team token</label>
+        form = """<form method="get" action="/status"><label for="token">Team token <small>(from your signup email)</small></label>
 <input type="password" id="token" name="token" required autocomplete="off">
 <p style="margin-top:18px"><button class="btn main" type="submit">Show my bot</button></p></form>
 <p class="soft">No token yet? <a href="/register">Sign up</a>. Lost it? <a href="/lost-token">Get a new one</a>.</p>"""
