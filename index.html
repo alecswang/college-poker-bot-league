@@ -158,6 +158,11 @@ canvas.trail.strip{top:0;width:230px;height:90px}
 .replay{margin:0}
 footer{border-top:1px solid var(--line)}
 summary::marker{color:var(--soft)}
+#dates,#how,#rules{padding-top:clamp(36px,4.4vw,56px)}
+.band{padding-block:clamp(32px,4vw,52px)}
+#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:clamp(24px,5vw,72px);align-items:start}
+#hand h2{display:block}
+@media(max-width:900px){#hand .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:960px){canvas.trail.strip{display:none}}
 @media(max-width:760px){.dateline li b{font-size:clamp(15px,4.4vw,18px)}}
 @media(max-width:600px){
