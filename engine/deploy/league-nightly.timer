@@ -1,0 +1,9 @@
+[Unit]
+Description=Run league matches every night at 2:00 AM Pacific
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 America/Los_Angeles
+Persistent=true
+
+[Install]
+WantedBy=timers.target

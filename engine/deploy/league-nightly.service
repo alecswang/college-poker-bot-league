@@ -1,0 +1,10 @@
+[Unit]
+Description=Poker bot league nightly matches
+After=docker.service
+
+[Service]
+Type=oneshot
+User=league
+WorkingDirectory=/srv/league/engine
+Environment=LEAGUE_CONFIG=/srv/league/config.json
+ExecStart=/srv/league/venv/bin/python -m league nightly

@@ -1,0 +1,106 @@
+"""Leaderboard: milli-big-blinds won per hand (mbb/hand) with a 95% confidence interval."""
+from __future__ import annotations
+
+import html
+import json
+import math
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from .store import Store
+
+
+def _agg(rows, big_blind: int) -> dict:
+    hands = sum(r["hands"] for r in rows)
+    chips = sum(r["chips"] for r in rows)
+    G = sum(r["groups"] for r in rows)
+    S = sum(r["group_sum"] for r in rows)
+    SS = sum(r["group_sumsq"] for r in rows)
+    per_group = hands / G if G else 1
+    mbb = chips / hands / big_blind * 1000 if hands else 0.0
+    ci = None
+    if G > 1:
+        m = S / G
+        var = max(0.0, (SS / G - m * m) * G / (G - 1))
+        ci = 1.96 * math.sqrt(var / G) / per_group / big_blind * 1000
+    return {
+        "hands": hands, "mbb_per_hand": round(mbb, 1), "ci95": round(ci, 1) if ci is not None else None,
+        "vpip": round(sum(r["vpip"] for r in rows) / hands, 3) if hands else 0,
+        "pfr": round(sum(r["pfr"] for r in rows) / hands, 3) if hands else 0,
+        "timeouts": sum(r["timeouts"] for r in rows), "invalid": sum(r["invalid"] for r in rows),
+        "crashes": sum(r["crashes"] for r in rows),
+        "benched_tables": sum(1 for r in rows if r["benched"]),
+    }
+
+
+def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: int = 100) -> dict:
+    nights = [n for n in store.nights(label) if n["status"].startswith("done")]
+    if not nights:
+        return {"label": label, "nights": [], "rows": [], "generated_at": time.time()}
+    win = nights[-window:]
+    last = nights[-1]
+    rows_win = store.results_for_nights([n["id"] for n in win])
+    rows_all = store.results_for_nights([n["id"] for n in nights])
+    by_team = defaultdict(list)
+    for r in rows_win:
+        by_team[r["team_id"]].append(r)
+    last_by_team = defaultdict(list)
+    all_by_team = defaultdict(list)
+    for r in rows_all:
+        all_by_team[r["team_id"]].append(r)
+        if r["night_id"] == last["id"]:
+            last_by_team[r["team_id"]].append(r)
+    out = []
+    for team_id, rs in by_team.items():
+        a = _agg(rs, big_blind)
+        a.update(team_id=team_id, team=rs[0]["team_name"], school=rs[0]["school"],
+                 last_night=_agg(last_by_team[team_id], big_blind)["mbb_per_hand"] if last_by_team[team_id] else None,
+                 season=_agg(all_by_team[team_id], big_blind)["mbb_per_hand"],
+                 nights_played=len({r["night_id"] for r in all_by_team[team_id]}))
+        out.append(a)
+    out.sort(key=lambda a: a["mbb_per_hand"], reverse=True)
+    for i, a in enumerate(out, 1):
+        a["rank"] = i
+    return {"label": label, "window_nights": [n["id"] for n in win], "last_night": last["id"],
+            "nights": len(nights), "rows": out, "generated_at": time.time()}
+
+
+def _fmt(v) -> str:
+    return "" if v is None else f"{v:+.1f}"
+
+
+def render_html(board: dict, title: str = "College Poker Bot League") -> str:
+    e = html.escape
+    rows = []
+    for a in board["rows"]:
+        ci = f"&plusmn;{a['ci95']}" if a["ci95"] is not None else ""
+        faults = a["timeouts"] + a["invalid"] + a["crashes"]
+        rows.append(
+            f"<tr><td>{a['rank']}</td><td>{e(a['team'])}</td><td>{e(a['school'] or '')}</td>"
+            f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td>"
+            f"<td class=n>{_fmt(a['last_night'])}</td>"
+            f"<td class=n>{a['season']:+.1f}</td><td class=n>{a['hands']:,}</td>"
+            f"<td class=n>{a['vpip']:.0%} / {a['pfr']:.0%}</td><td class=n>{faults}</td></tr>")
+    when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(board["generated_at"]))
+    body = "\n".join(rows) or "<tr><td colspan=9>No results yet. First nightly run comes after the first bots are in.</td></tr>"
+    return f"""<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>{e(title)}</title><style>
+body{{font-family:system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}}
+table{{border-collapse:collapse;width:100%}}th,td{{padding:.45rem .5rem;border-bottom:1px solid #ddd;text-align:left}}
+td.n,th.n{{text-align:right;font-variant-numeric:tabular-nums}}small{{color:#777}}th{{font-size:.85rem;color:#555}}
+</style></head><body><h1>{e(title)}</h1>
+<p>Ranked by milli-big-blinds won per hand (mbb/hand) over the last {len(board.get('window_nights', []))} nights.
+6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
+Updated {when}.</p>
+<table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
+<th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
+{body}</table></body></html>"""
+
+
+def publish(store: Store, out_dir: Path, label: str = "nightly", window: int = 3, big_blind: int = 100) -> dict:
+    board = compute(store, label, window, big_blind)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"leaderboard_{label}.json").write_text(json.dumps(board, indent=2))
+    (out_dir / f"leaderboard_{label}.html").write_text(render_html(board))
+    return board

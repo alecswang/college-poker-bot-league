@@ -1,0 +1,177 @@
+"""Command line: python -m league <command>.
+
+  play BOT_DIR [BOT_DIR ...]   local simulator (fills empty seats with house bots)
+  register NAME                create a team, print its token
+  submit TEAM_TOKEN ZIP        submit a bot zip
+  worker [--once]              smoke-test pending submissions
+  nightly                      run tonight's matches for all active bots
+  finals --top 32              run the finals for the top N teams
+  leaderboard                  print / publish the leaderboard
+  serve                        web app (register, upload, status, leaderboard)
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import random
+import sys
+import time
+from pathlib import Path
+
+from .config import load_config
+from .match import Entry, mbb_per_hand, run_table
+from .submissions import HOUSE_DIR, SubmissionError, accept, house_entries, process_pending
+
+
+def _bot_entry(spec: str, i: int) -> Entry:
+    if spec.startswith("house:"):
+        name = spec.split(":", 1)[1]
+        return Entry(f"house:{name}#{i}", str(HOUSE_DIR / name))
+    p = Path(spec)
+    if not (p / "bot.py").exists():
+        sys.exit(f"{spec}: no bot.py in that folder")
+    return Entry(f"{p.resolve().name}#{i}", str(p))
+
+
+def cmd_play(cfg, a):
+    n = a.players or cfg.game.players
+    cfg.game.players = n
+    if a.network:
+        sys.exit("bots never get network access")
+    entries = [_bot_entry(s, i) for i, s in enumerate(a.bots)]
+    if len(entries) > n:
+        sys.exit(f"at most {n} bots at a {n}-seat table")
+    fill = house_entries(n - len(entries))
+    for e in fill:
+        e.scored = True
+    entries += fill
+    seed = a.seed if a.seed is not None else random.randrange(1 << 31)
+    print(f"{n}-max NLHE, blinds {cfg.game.small_blind}/{cfg.game.big_blind}, stacks {cfg.game.starting_stack}, "
+          f"{a.deals} deals x {n} seat rotations = {a.deals * n} hands, seed {seed}")
+    t0 = time.time()
+
+    def progress(d, total):
+        if d == total or d % max(1, total // 10) == 0:
+            print(f"  {d}/{total} deals ({time.time() - t0:.0f}s)", file=sys.stderr)
+
+    res = run_table(cfg, entries, a.deals, seed, Path(a.log) if a.log else None, progress)
+    print(f"\n{'bot':28} {'mbb/hand':>10} {'±95%':>8} {'vpip':>6} {'pfr':>6} {'timeouts':>8} {'invalid':>7} {'crashes':>7}")
+    for b in sorted(res["bots"], key=lambda b: -b["chips"]):
+        G = b["groups"]
+        ci = ""
+        if G > 1:
+            m = b["group_sum"] / G
+            var = max(0.0, (b["group_sumsq"] / G - m * m) * G / (G - 1))
+            ci = f"{1.96 * (var / G) ** 0.5 / n / cfg.game.big_blind * 1000:.0f}"
+        st = b["stats"]
+        print(f"{b['name']:28} {mbb_per_hand(b['chips'], b['hands'], cfg.game.big_blind):>+10.1f} {ci:>8} "
+              f"{b['vpip'] / b['hands']:>6.0%} {b['pfr'] / b['hands']:>6.0%} {st['timeouts']:>8} {st['invalid']:>7} {st['crashes']:>7}"
+              + (f"   benched: {b['benched']}" if b["benched"] else ""))
+    for b in res["bots"]:
+        if b["stderr_tail"].strip() and not b["name"].startswith("house:"):
+            print(f"\n--- stderr of {b['name']} (last 1500 chars) ---\n{b['stderr_tail'][-1500:]}")
+    if a.log:
+        print(f"\nHand histories and stderr written to {a.log}/")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m league", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", help="JSON config file (see league/config.py)")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("play", help="local simulator")
+    p.add_argument("bots", nargs="+", help="bot folders, or house:starter / house:call / house:random")
+    p.add_argument("--deals", type=int, default=50)
+    p.add_argument("--players", type=int)
+    p.add_argument("--seed", type=int)
+    p.add_argument("--log", help="folder for hand histories and stderr")
+    p.add_argument("--network", action="store_true", help=argparse.SUPPRESS)
+
+    p = sub.add_parser("register")
+    p.add_argument("name")
+    p.add_argument("--school", default="")
+    p.add_argument("--contact", default="")
+
+    p = sub.add_parser("submit")
+    p.add_argument("token")
+    p.add_argument("zip")
+
+    p = sub.add_parser("worker")
+    p.add_argument("--once", action="store_true")
+
+    for name in ("nightly", "finals"):
+        p = sub.add_parser(name)
+        p.add_argument("--rounds", type=int)
+        p.add_argument("--deals", type=int)
+        p.add_argument("--workers", type=int)
+        p.add_argument("--seed", type=int)
+        p.add_argument("--label", default=name)
+        if name == "finals":
+            p.add_argument("--top", type=int, default=32)
+            p.add_argument("--from-label", default="nightly")
+
+    p = sub.add_parser("leaderboard")
+    p.add_argument("--label", default="nightly")
+    p.add_argument("--publish", help="folder to write leaderboard HTML/JSON")
+
+    p = sub.add_parser("serve")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8080)
+
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO if a.verbose or a.cmd in ("nightly", "finals", "worker", "serve") else logging.WARNING,
+                        format="%(asctime)s %(name)s %(message)s")
+    cfg = load_config(a.config)
+
+    if a.cmd == "play":
+        return cmd_play(cfg, a)
+
+    from .store import Store
+    store = Store(cfg.data)
+    if a.cmd == "register":
+        team_id, token = store.create_team(a.name, a.school, a.contact)
+        print(f"team {team_id} '{a.name}' token: {token}")
+    elif a.cmd == "submit":
+        team = store.team_by_token(a.token)
+        if not team:
+            sys.exit("unknown token")
+        try:
+            sid = accept(store, cfg, team["id"], Path(a.zip).read_bytes())
+        except SubmissionError as e:
+            sys.exit(f"refused: {e}")
+        print(f"submission {sid} queued; run `python -m league worker --once` to check it")
+    elif a.cmd == "worker":
+        while True:
+            n = process_pending(store, cfg)
+            if a.once:
+                print(f"checked {n} submission(s)")
+                break
+            time.sleep(10)
+    elif a.cmd in ("nightly", "finals"):
+        from .leaderboard import compute, publish
+        from .nightly import run_night
+        team_ids = None
+        if a.cmd == "finals":
+            board = compute(store, a.from_label, 10_000, cfg.game.big_blind)
+            team_ids = [r["team_id"] for r in board["rows"][: a.top]]
+            print(f"finals for {len(team_ids)} teams")
+        nid = run_night(store, cfg, a.label, a.rounds, a.deals, team_ids, a.seed, a.workers)
+        if nid:
+            publish(store, cfg.data / "public", a.label, cfg.nightly.rank_window_nights if a.cmd == "nightly" else 1,
+                    cfg.game.big_blind)
+            print(f"night {nid} done; leaderboard written to {cfg.data / 'public'}")
+    elif a.cmd == "leaderboard":
+        from .leaderboard import compute, publish
+        window = cfg.nightly.rank_window_nights
+        board = publish(store, Path(a.publish), a.label, window, cfg.game.big_blind) if a.publish else \
+            compute(store, a.label, window, cfg.game.big_blind)
+        print(f"{'#':>3} {'team':24} {'school':16} {'mbb/hand':>10} {'±95%':>7} {'hands':>8}")
+        for r in board["rows"]:
+            print(f"{r['rank']:>3} {r['team'][:24]:24} {(r['school'] or '')[:16]:16} {r['mbb_per_hand']:>+10.1f} "
+                  f"{(r['ci95'] if r['ci95'] is not None else ''):>7} {r['hands']:>8}")
+    elif a.cmd == "serve":
+        import uvicorn
+        from .web import create_app
+        uvicorn.run(create_app(cfg), host=a.host, port=a.port)

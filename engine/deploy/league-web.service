@@ -1,0 +1,13 @@
+[Unit]
+Description=Poker bot league web app (registration, uploads, leaderboard)
+After=network-online.target docker.service
+
+[Service]
+User=league
+WorkingDirectory=/srv/league/engine
+Environment=LEAGUE_CONFIG=/srv/league/config.json
+ExecStart=/srv/league/venv/bin/python -m league serve --host 127.0.0.1 --port 8080
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
