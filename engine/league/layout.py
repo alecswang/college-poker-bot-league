@@ -11,6 +11,8 @@ SITE = "https://pokerbotleague.com"
 DISCORD = "https://discord.gg/2YMnwurePp"
 
 NAV_CSS = """
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
+html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:8px max(5vw,16px);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
@@ -54,17 +56,16 @@ NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
 </nav>"""
 
 CSS = """
-html{scrollbar-gutter:stable}
 :root{--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif}
-.wrap{max-width:640px;margin:34px auto 0;padding:0 20px 60px}.wrap.wide{max-width:1080px}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-0.02em;margin:0 0 8px}
-h2{font-size:22px;margin:28px 0 8px}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif}
+.wrap{max-width:calc(820px + 2*max(5vw,16px));margin:22px auto 0;padding:0 max(5vw,16px) 44px}.wrap.wide{max-width:calc(980px + 2*max(5vw,16px))}
+h1{font-size:clamp(30px,5vw,42px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;margin:0 0 6px}
+h2{font-size:22px;margin:22px 0 6px}
 a{color:var(--blue)}
 .season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:4px 9px;margin-bottom:14px}
-p.sub{color:var(--soft);margin:0 0 22px}
-fieldset{border:0;border-top:2px solid var(--ink);margin:22px 0 0;padding:14px 0 0}legend{font-weight:800;padding-right:8px}
-label{display:block;font-weight:600;font-size:15px;margin:14px 0 5px}label small{color:var(--soft);font-weight:400}
+p.sub{color:var(--soft);margin:0 0 16px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}label small{color:var(--soft);font-weight:400}
 input[type=text],input[type=email],input[type=url],input[type=password]{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
 input[type=file]{font:inherit;margin:4px 0}
 input:focus{outline:none;border-color:var(--blue)}
