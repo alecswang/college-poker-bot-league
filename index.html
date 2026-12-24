@@ -189,6 +189,17 @@ summary::marker{color:var(--soft)}
  ol.steps li{grid-template-columns:30px minmax(0,1fr);gap:10px}
  ol.steps li::before{font-size:24px}
 }
+/* How it works: steps use the full width in two columns; bot art sits next to the heading */
+.headrow{display:flex;align-items:center;gap:24px;margin-bottom:18px}
+.headrow h2{margin-bottom:0}
+canvas.trail.strip{position:static;width:200px;height:64px;flex:none}
+#how .steps{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:clamp(24px,4vw,56px)}
+#how .steps li:nth-child(3){border-bottom:1px solid var(--line)}
+@media(max-width:760px){
+ #how .steps{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
+ #how .steps li:nth-child(3){border-bottom:0}
+ canvas.trail.strip{width:120px;height:48px}
+}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -291,8 +302,7 @@ html{overflow-y:scroll}
 
 <section class="band" id="how">
   <div class="wrap">
-    <canvas class="trail strip" data-kind="bots" aria-hidden="true"></canvas>
-    <h2>How it works</h2>
+    <div class="headrow"><h2>How it works</h2><canvas class="trail strip" data-kind="bots" aria-hidden="true"></canvas></div>
     <ol class="steps">
       <li><span><a data-link="signup">Sign up</a> with your school email, solo or with a friend.</span></li>
       <li><span>Get your upload token by email. It's your team's password.</span></li>
