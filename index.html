@@ -718,7 +718,8 @@ html{overflow-y:scroll}
     const clear = b => blocks.every(o => b.x2 + m < o.x1 || b.x1 - m > o.x2 || b.y2 + m < o.y1 || b.y1 - m > o.y2)
       && [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].every(([px, py]) => ((px - g.cx) / g.rx) ** 2 + ((py - g.cy) / g.ry) ** 2 <= 1.04);
     const tries = [];
-    for (let k = 0.62; k <= 1.0; k += 0.04) tries.push([g.cx + g.rx * k * Math.cos(a), g.cy + g.ry * k * 0.97 * Math.sin(a), out]);
+    const ks = [0.62, 0.66, 0.7, 0.74, 0.78, 0.82, 0.86, 0.9, 0.94, 0.98, 0.56, 0.5, 0.45, 0.4];
+    for (const k of ks) { const x = g.cx + g.rx * k * Math.cos(a), y = g.cy + g.ry * k * 0.97 * Math.sin(a); tries.push([x, y, out], [x, y, !out]); }
     const vy = Math.sin(a) < 0 ? bg.by - m - hb - 2 : bg.by + bg.ch + m + hb + 2, x0 = tries[0][0];
     for (let d = 0; d <= 60; d += 6) { const x = x0 + (Math.cos(a) < 0 ? d : -d); tries.push([x, vy, false], [x, vy, true]); }
     for (const [x, y, left] of tries) if (clear(box(x, y, left))) return { x, y, left, r };
