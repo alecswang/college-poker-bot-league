@@ -108,12 +108,14 @@ footer a{color:var(--blue);font-weight:600}
 #dates,#how,#rules{padding-top:clamp(8px,1.5vw,20px)}
 
 .sub{color:var(--soft);margin:-4px 0 16px}
-.replay{max-width:940px}
+#hand .wrap{text-align:center}
+#hand h2{display:inline-block}
+.replay{max-width:720px;margin:0 auto}
 .replay canvas{display:block;width:100%;height:auto}
-.rpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rpbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .rpb{min-width:48px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
 .rpb:hover{box-shadow:3px 3px 0 var(--blue)}
-#rpText{flex:1 1 240px;margin:0;font-weight:600;min-height:2.6em;display:flex;align-items:center}
+#rpText{flex:1 1 100%;order:-1;margin:0 0 4px;font-weight:600;min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}
 
 @media(max-width:760px){
  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -468,7 +470,7 @@ footer a{color:var(--blue);font-weight:600}
   const fmt = n => n.toLocaleString("en-US");
   function size() {
     W = cv.clientWidth || 600; phone = W < 600;
-    H = Math.round(Math.min(phone ? W * 1.05 : W * 0.56, 560));
+    H = Math.round(Math.min(phone ? W * 1.05 : W * 0.6, 440));
     const d = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = W * d; cv.height = H * d; cv.style.height = H + "px";
     ctx.setTransform(d, 0, 0, d, 0, 0);
