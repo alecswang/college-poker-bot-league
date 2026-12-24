@@ -86,7 +86,7 @@ p.sub{color:var(--soft);margin:0 0 16px}
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}label small{color:var(--soft);font-weight:400}
 input[type=text],input[type=email],input[type=url],input[type=password]{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
-input[type=file]{font:inherit;margin:4px 0}
+input[type=file]{font:inherit;margin:4px 0;max-width:100%}
 input:focus{outline:none;border-color:var(--blue)}
 .hint{font-size:15px;margin-top:4px;min-height:1.2em}.ok{color:#1d7a3a}.bad{color:var(--red)}
 .err{background:#fdeced;border-left:4px solid var(--red);padding:10px 14px;margin:0 0 16px;font-weight:600}
