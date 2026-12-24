@@ -109,7 +109,7 @@ python -m league serve --port 8080                  # web app + background submi
 python -m league register "Golden Bears" --school Berkeley --contact team@example.edu   # prints the team token
 python -m league submit TOKEN mybot.zip && python -m league worker --once
 python -m league nightly                            # all active bots; writes data/public/leaderboard_nightly.html
-python -m league finals --top 32 --rounds 50        # top 32 by season results, label "finals"
+python -m league finals --top 32 --rounds 50        # top 32 on the leaderboard (last 3 nights), label "finals"
 python -m league leaderboard --label finals
 ```
 

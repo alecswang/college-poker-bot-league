@@ -852,7 +852,7 @@ if __name__ == &quot;__main__&quot;:
     <h2>Full rules</h2>
     <dl class="rules">
       <div><dt>Who can enter</dt><dd>College students from any school, solo or in a team of 2. One bot per team. It's free.</dd></div>
-      <div><dt>Dates</dt><dd><ul><li>Dec 28: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13: finals for the top 32</li></ul>You can join any night before uploads close.</dd></div>
+      <div><dt>Dates</dt><dd><ul><li>Dec 28: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13: finals for the top 32, picked by the nights of Jan 8 to 10</li></ul>You can join any night before uploads close.</dd></div>
       <div><dt>Game</dt><dd>No-Limit Texas Hold'em, 6 players per table, blinds 50/100.</dd></div>
       <div><dt>Stacks</dt><dd>10,000 chips (100 big blinds), reset to full at the start of every hand.</dd></div>
       <div><dt>Why this format</dt><dd>6 players a table is the most common online format, and multiway pots are much harder than heads-up. Stacks reset every hand so one lucky double-up doesn't snowball and results settle in days instead of weeks, the same way research bot matches score bots.</dd></div>
@@ -860,7 +860,7 @@ if __name__ == &quot;__main__&quot;:
       <div><dt>Nightly games</dt><dd>Games run once a night at 2 AM Pacific. Every working bot plays 10 tables of 600 hands (6,000 hands), with new randomly drawn opponents at each table. Uploads that pass their check by then play that night.</dd></div>
       <div><dt>Score</dt><dd>Milli-big-blinds won per hand (mbb/hand), shown with a 95% confidence range.</dd></div>
       <div><dt>Ranking</dt><dd>The leaderboard ranks bots on their last 3 nights.</dd></div>
-      <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the leaderboard play a separate, longer run on Jan 11, 12 and 13.</dd></div>
+      <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the final leaderboard play a separate, longer run on Jan 11, 12 and 13. Since the leaderboard ranks each bot's last 3 nights, finalists are picked by the nights of Jan 8, 9 and 10 combined.</dd></div>
       <div><dt>Time</dt><dd>1 second per decision, and a time bank of 100 seconds per 1,000 hands (about 100 ms a hand on average). If your time bank runs out, the engine checks or folds for your bot for the rest of that match.</dd></div>
       <div><dt>Mistakes</dt><dd>A timeout, crash, unreadable reply or illegal move becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match. After that, or after 50 timeouts and illegal moves in one match, it's benched for the rest of that match.</dd></div>
       <div><dt>Sandbox</dt><dd>Each bot runs in its own container: no internet, 1 GB memory, 1 CPU, 64 processes, read-only code and a small scratch folder in <code>/tmp</code>.</dd></div>

@@ -107,6 +107,13 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 footer a{color:var(--blue);font-weight:600}
 #dates,#how,#rules{padding-top:clamp(8px,1.5vw,20px)}
 
+.sub{color:var(--soft);margin:-4px 0 16px}
+.replay canvas{display:block;width:100%;height:auto}
+.rpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rpb{min-width:48px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
+.rpb:hover{box-shadow:3px 3px 0 var(--blue)}
+#rpText{flex:1 1 240px;margin:0;font-weight:600;min-height:2.6em;display:flex;align-items:center}
+
 @media(max-width:760px){
  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
  .two,.faq,.hero{grid-template-columns:minmax(0,1fr)}
@@ -141,7 +148,7 @@ footer a{color:var(--blue);font-weight:600}
       <div class="d"><b>Dec 28</b><small>Mon</small><span>First night of games</span></div>
       <div class="d"><b>Every night</b><small>Dec 28 – Jan 10</small><span>Games at 2 AM Pacific, a new leaderboard each morning. Tweak your bot and upload again whenever you want.</span></div>
       <div class="d hot"><b>Jan 10</b><small>Sun</small><span>Last upload, by 11:59 PM Pacific</span></div>
-      <div class="d"><b>Jan 11–13</b><small>Mon – Wed</small><span>Top 32 play the finals</span></div>
+      <div class="d"><b>Jan 11–13</b><small>Mon – Wed</small><span>Top 32 play the finals, picked by the Jan 8–10 nights</span></div>
     </div>
     <p class="tz">You can join any night. Upload before midnight Pacific and your bot plays in that night's 2 AM games.</p>
   </div>
@@ -192,6 +199,22 @@ footer a{color:var(--blue);font-weight:600}
   </div>
 </section>
 
+<section class="band" id="hand">
+  <div class="wrap">
+    <h2>Watch a hand</h2>
+    <p class="sub">A real hand from our practice table: the starter bot against five house bots.</p>
+    <div class="replay">
+      <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
+      <div class="rpbar">
+        <button class="rpb" id="rpPrev" aria-label="Back one step">&#8249;</button>
+        <button class="rpb" id="rpPlay">Pause</button>
+        <button class="rpb" id="rpNext" aria-label="Forward one step">&#8250;</button>
+        <p id="rpText" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band links" id="links">
   <div class="wrap">
     <canvas class="trail strip" data-kind="dots" aria-hidden="true"></canvas>
@@ -216,7 +239,7 @@ footer a{color:var(--blue);font-weight:600}
     <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
     <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night.</p></details>
     <details><summary>How do I upload?</summary><p>Sign up with the form, and we'll email your team an upload token. The upload page opens before the first games on Dec 28.</p></details>
-    <details><summary>What happens after Jan 10?</summary><p>Uploads lock, and the top 32 bots play a longer finals run Jan 11 to 13.</p></details>
+    <details><summary>What happens after Jan 10?</summary><p>Uploads lock, and the top 32 on the final leaderboard play a longer finals run Jan 11 to 13. The leaderboard ranks each bot's last 3 nights, so finalists are picked by the nights of Jan 8, 9 and 10 combined.</p></details>
     </div>
   </div>
 </section>
@@ -430,6 +453,140 @@ footer a{color:var(--blue);font-weight:600}
   if (!still) requestAnimationFrame(loop);
   if (document.fonts) document.fonts.ready.then(() => { for (const it of items) draw(it, performance.now(), 0); });
 }
+</script>
+<script>
+{
+  const RP = {"names":["Starter bot","Tight bot","Calling bot","Random bot","Tight bot 2","Calling bot 2"],"button":5,"hole":[["Kh","9h"],["Qs","7d"],["6h","Th"],["4c","9d"],["6c","8s"],["8c","Ac"]],"shown":[0,2,5],"board":["Ks","9s","9c","3s","3d"],"focus":0,"steps":[{"stacks":[9950,9900,10000,10000,10000,10000],"bets":[50,100,0,0,0,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Blinds are in: 50 and 100. Each bot gets two cards.","acting":null,"moves":[[0,"bet"],[1,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,10000,10000,10000],"bets":[50,100,100,0,0,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Calling bot calls 100","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,10000,10000,10000],"bets":[50,100,100,0,0,0],"pot":0,"folded":[false,false,false,true,false,false],"board":0,"text":"Random bot folds","acting":3,"moves":[],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,10000,10000,10000],"bets":[50,100,100,0,0,0],"pot":0,"folded":[false,false,false,true,true,false],"board":0,"text":"Tight bot 2 folds","acting":4,"moves":[],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,10000,10000,9900],"bets":[50,100,100,0,0,100],"pot":0,"folded":[false,false,false,true,true,false],"board":0,"text":"Calling bot 2 calls 100","acting":5,"moves":[[5,"bet"]],"reveal":false,"winner":null},{"stacks":[9600,9900,9900,10000,10000,9900],"bets":[400,100,100,0,0,100],"pot":0,"folded":[false,false,false,true,true,false],"board":0,"text":"Starter bot raises to 400","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[9600,9900,9900,10000,10000,9900],"bets":[400,100,100,0,0,100],"pot":0,"folded":[false,true,false,true,true,false],"board":0,"text":"Tight bot folds","acting":1,"moves":[],"reveal":false,"winner":null},{"stacks":[9600,9900,9600,10000,10000,9900],"bets":[400,100,400,0,0,100],"pot":0,"folded":[false,true,false,true,true,false],"board":0,"text":"Calling bot calls 300","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[9600,9900,9600,10000,10000,9600],"bets":[400,100,400,0,0,400],"pot":0,"folded":[false,true,false,true,true,false],"board":0,"text":"Calling bot 2 calls 300","acting":5,"moves":[[5,"bet"]],"reveal":false,"winner":null},{"stacks":[9600,9900,9600,10000,10000,9600],"bets":[0,0,0,0,0,0],"pot":1300,"folded":[false,true,false,true,true,false],"board":3,"text":"Flop: K\u2660 9\u2660 9\u2663","acting":null,"moves":[[0,"pot"],[1,"pot"],[2,"pot"],[5,"pot"]],"reveal":false,"winner":null},{"stacks":[8625,9900,9600,10000,10000,9600],"bets":[975,0,0,0,0,0],"pot":1300,"folded":[false,true,false,true,true,false],"board":3,"text":"Starter bot bets 975","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[8625,9900,8625,10000,10000,9600],"bets":[975,0,975,0,0,0],"pot":1300,"folded":[false,true,false,true,true,false],"board":3,"text":"Calling bot calls 975","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[8625,9900,8625,10000,10000,8625],"bets":[975,0,975,0,0,975],"pot":1300,"folded":[false,true,false,true,true,false],"board":3,"text":"Calling bot 2 calls 975","acting":5,"moves":[[5,"bet"]],"reveal":false,"winner":null},{"stacks":[8625,9900,8625,10000,10000,8625],"bets":[0,0,0,0,0,0],"pot":4225,"folded":[false,true,false,true,true,false],"board":4,"text":"Turn: 3\u2660","acting":null,"moves":[[0,"pot"],[2,"pot"],[5,"pot"]],"reveal":false,"winner":null},{"stacks":[5457,9900,8625,10000,10000,8625],"bets":[3168,0,0,0,0,0],"pot":4225,"folded":[false,true,false,true,true,false],"board":4,"text":"Starter bot bets 3,168","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[5457,9900,5457,10000,10000,8625],"bets":[3168,0,3168,0,0,0],"pot":4225,"folded":[false,true,false,true,true,false],"board":4,"text":"Calling bot calls 3,168","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[5457,9900,5457,10000,10000,5457],"bets":[3168,0,3168,0,0,3168],"pot":4225,"folded":[false,true,false,true,true,false],"board":4,"text":"Calling bot 2 calls 3,168","acting":5,"moves":[[5,"bet"]],"reveal":false,"winner":null},{"stacks":[5457,9900,5457,10000,10000,5457],"bets":[0,0,0,0,0,0],"pot":13729,"folded":[false,true,false,true,true,false],"board":5,"text":"River: 3\u2666","acting":null,"moves":[[0,"pot"],[2,"pot"],[5,"pot"]],"reveal":false,"winner":null},{"stacks":[0,9900,5457,10000,10000,5457],"bets":[5457,0,0,0,0,0],"pot":13729,"folded":[false,true,false,true,true,false],"board":5,"text":"Starter bot bets 5,457 and is all in","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[0,9900,0,10000,10000,5457],"bets":[5457,0,5457,0,0,0],"pot":13729,"folded":[false,true,false,true,true,false],"board":5,"text":"Calling bot calls 5,457 and is all in","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[0,9900,0,10000,10000,0],"bets":[5457,0,5457,0,0,5457],"pot":13729,"folded":[false,true,false,true,true,false],"board":5,"text":"Calling bot 2 calls 5,457 and is all in","acting":5,"moves":[[5,"bet"]],"reveal":false,"winner":null},{"stacks":[0,9900,0,10000,10000,0],"bets":[0,0,0,0,0,0],"pot":30100,"folded":[false,true,false,true,true,false],"board":5,"text":"Showdown: Starter bot has a full house, nines full of kings. Both calling bots have two pair.","acting":null,"moves":[[0,"pot"],[2,"pot"],[5,"pot"]],"reveal":true,"winner":null},{"stacks":[30100,9900,0,10000,10000,0],"bets":[0,0,0,0,0,0],"pot":0,"folded":[false,true,false,true,true,false],"board":5,"text":"Starter bot wins the 30,100 chip pot with a full house","acting":null,"moves":[["pot",0]],"reveal":true,"winner":0}]};
+  const cv = document.getElementById("rp"), ctx = cv.getContext("2d");
+  const txt = document.getElementById("rpText"), playBtn = document.getElementById("rpPlay");
+  const INK = "#0e1a40", RED = "#d7262e", BLUE = "#1e47c9", SOFT = "#5b6478";
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const N = 6, ANG = [90, 150, 210, 270, 330, 30];
+  let W = 0, H = 0, phone = false, step = 0, playing = !still, visible = false, timer = null;
+  let anim = null; // {moves, t0}
+  const fmt = n => n.toLocaleString("en-US");
+  function size() {
+    W = cv.clientWidth || 600; phone = W < 600;
+    H = Math.round(Math.min(phone ? W * 1.0 : W * 0.5, 560));
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * d; cv.height = H * d; cv.style.height = H + "px";
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  const geo = () => {
+    const cx = W / 2, cy = H / 2 + (phone ? 4 : 0);
+    const rx = W * (phone ? 0.30 : 0.33), ry = H * (phone ? 0.27 : 0.30);
+    return { cx, cy, rx, ry };
+  };
+  function seatPt(i, k) {
+    const g = geo(), a = ANG[i] * Math.PI / 180;
+    const sx = phone ? 1.42 : 1.32, sy = phone ? 1.42 : 1.38;
+    return k === "bet" ? [g.cx + g.rx * 0.62 * Math.cos(a), g.cy + g.ry * 0.60 * Math.sin(a)]
+                       : [g.cx + g.rx * sx * Math.cos(a), g.cy + g.ry * sy * Math.sin(a)];
+  }
+  const potPt = () => { const g = geo(); return [g.cx, g.cy + (phone ? 30 : 36)]; };
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+  function chip(x, y, r, col, a) {
+    ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff";
+    for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3; ctx.save(); ctx.translate(x, y); ctx.rotate(t);
+      ctx.fillRect(-r * 0.19, -r, r * 0.38, r * 0.32); ctx.restore(); }
+    ctx.beginPath(); ctx.arc(x, y, r * 0.47, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  function card(x, y, w, h, c, up) {
+    rr(x, y, w, h, Math.max(3, w * 0.12));
+    if (!up) { ctx.fillStyle = BLUE; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      rr(x + 3, y + 3, w - 6, h - 6, 2); ctx.stroke(); return; }
+    ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#c9cdd8"; ctx.lineWidth = 1; ctx.stroke();
+    const red = c[1] === "h" || c[1] === "d", suit = { s: "\u2660", h: "\u2665", d: "\u2666", c: "\u2663" }[c[1]];
+    ctx.fillStyle = red ? RED : INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${Math.round(h * 0.36)}px Inter Tight, system-ui, sans-serif`;
+    ctx.fillText(c[0] === "T" ? "10" : c[0], x + w / 2, y + h * 0.34);
+    ctx.font = `${Math.round(h * 0.36)}px system-ui, sans-serif`; ctx.fillText(suit, x + w / 2, y + h * 0.72);
+  }
+  function draw(now) {
+    const s = RP.steps[step], g = geo();
+    ctx.clearRect(0, 0, W, H);
+    // table, with two faint echoes of its rim
+    [[10, 0.08], [5, 0.16], [0, 1]].forEach(([o, a]) => {
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(g.cx - o, g.cy - o * 0.6, g.rx, g.ry, 0, 0, 7);
+      if (o === 0) { ctx.fillStyle = "#eef2fb"; ctx.fill(); }
+      ctx.strokeStyle = o === 10 ? RED : BLUE; ctx.lineWidth = 2.5; ctx.stroke();
+    }); ctx.globalAlpha = 1;
+    // board
+    const cw = phone ? 26 : 38, ch = Math.round(cw * 1.4), gap = phone ? 4 : 6, bx = g.cx - (5 * cw + 4 * gap) / 2, by = g.cy - ch / 2 - (phone ? 10 : 14);
+    for (let k = 0; k < 5; k++) {
+      if (k < s.board) card(bx + k * (cw + gap), by, cw, ch, RP.board[k], true);
+      else { rr(bx + k * (cw + gap), by, cw, ch, 4); ctx.strokeStyle = "rgba(30,71,201,.25)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+    }
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${phone ? 13 : 15}px Inter Tight, system-ui, sans-serif`;
+    const [px, py] = potPt();
+    if (s.pot) ctx.fillText("Pot " + fmt(s.pot), px, py);
+    // seats
+    for (let i = 0; i < N; i++) {
+      const [x, y] = seatPt(i), w = phone ? 92 : 124, h = phone ? 38 : 44;
+      const out = s.folded[i], win = s.winner === i, act = s.acting === i;
+      ctx.globalAlpha = out ? 0.35 : 1;
+      // hole cards above the name
+      const hw = phone ? 20 : 26, hh = Math.round(hw * 1.4);
+      if (!out) {
+        const up = i === RP.focus || (s.reveal && RP.shown.includes(i));
+        card(x - hw - 1, y - h / 2 - hh + 6, hw, hh, RP.hole[i][0], up);
+        card(x + 1, y - h / 2 - hh + 6, hw, hh, RP.hole[i][1], up);
+      }
+      rr(x - w / 2, y - h / 2, w, h, 6);
+      ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
+      ctx.strokeStyle = act ? RED : INK; ctx.lineWidth = act ? 3 : 2; ctx.stroke();
+      ctx.fillStyle = win ? "#fff" : INK; ctx.textAlign = "center";
+      ctx.font = `700 ${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+      ctx.fillText(RP.names[i], x, y - (phone ? 7 : 8));
+      ctx.font = `${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+      ctx.fillStyle = win ? "#fff" : SOFT; ctx.fillText(s.stacks[i] ? fmt(s.stacks[i]) : "all in", x, y + (phone ? 8 : 10));
+      if (i === RP.button) { const dx = x + w / 2 + 2, dy = y - h / 2 + 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx, dy, 9, 0, 7); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = INK; ctx.font = "700 10px system-ui"; ctx.fillText("D", dx, dy + 0.5); }
+      ctx.globalAlpha = 1;
+      // bet in front of the seat
+      if (s.bets[i]) { const [bx2, by2] = seatPt(i, "bet"); chip(bx2 - (phone ? 16 : 22), by2, phone ? 7 : 9, i === RP.focus ? RED : BLUE, 1);
+        ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.font = `700 ${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+        ctx.fillText(fmt(s.bets[i]), bx2 - (phone ? 6 : 9), by2 + 0.5); }
+    }
+    // chips in flight, with a cached-motion trail
+    if (anim) {
+      const dur = 650, t = Math.min(1, (now - anim.t0) / dur);
+      anim.moves.forEach(([f, to]) => {
+        const a = f === "pot" ? potPt() : (to === "bet" ? seatPt(f) : seatPt(f, "bet"));
+        const b = to === "pot" ? potPt() : (to === "bet" ? seatPt(f, "bet") : seatPt(to));
+        const col = (f === RP.focus || to === RP.focus) ? RED : BLUE;
+        const trail = still ? [0] : [0.32, 0.24, 0.17, 0.11, 0.05, 0];
+        trail.forEach((lag, j) => { const u = Math.max(0, t - lag), e = 1 - Math.pow(1 - u, 3);
+          chip(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, phone ? 7 : 9, col, still ? 1 : (j + 1) / trail.length * (t < 1 ? 1 : 0)); });
+      });
+      if (t >= 1) anim = null;
+    }
+  }
+  function show(i, animate) {
+    step = (i + RP.steps.length) % RP.steps.length;
+    const s = RP.steps[step];
+    txt.textContent = s.text + "  (" + (step + 1) + "/" + RP.steps.length + ")";
+    anim = animate && s.moves.length ? { moves: s.moves, t0: performance.now() } : null;
+    draw(performance.now());
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || !visible) return;
+    const s = RP.steps[step], last = step === RP.steps.length - 1;
+    timer = setTimeout(() => { show(step + 1, true); schedule(); }, last ? 4500 : (s.reveal || s.board && s.moves.length && s.acting == null ? 2600 : 1500));
+  }
+  function loop(now) { if (anim) draw(now); requestAnimationFrame(loop); }
+  playBtn.textContent = playing ? "Pause" : "Play";
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; schedule(); };
+  document.getElementById("rpNext").onclick = () => { playing = false; playBtn.textContent = "Play"; clearTimeout(timer); show(step + 1, true); };
+  document.getElementById("rpPrev").onclick = () => { playing = false; playBtn.textContent = "Play"; clearTimeout(timer); show(step - 1, false); };
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(cv);
+  addEventListener("resize", () => { size(); draw(performance.now()); });
+  size(); show(0, false); requestAnimationFrame(loop);
+}
+
 </script>
 </body>
 </html>

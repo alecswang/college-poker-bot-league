@@ -2,7 +2,7 @@
 
 A free poker bot league between colleges. You write a No-Limit Hold'em bot in Python, and every night it plays thousands of hands against bots from other schools. A new leaderboard comes out every morning.
 
-**Season 0:** games every night from Dec 28, last upload Jan 10 at 11:59 PM Pacific, top 32 play the finals Jan 11-13.
+**Season 0:** games every night from Dec 28, last upload Jan 10 at 11:59 PM Pacific, the top 32 over the nights of Jan 8-10 play the finals Jan 11-13.
 
 - Site: https://pokerbotleague.com/
 - Starter kit and full rules: https://pokerbotleague.com/kit/

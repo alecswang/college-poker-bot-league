@@ -154,7 +154,7 @@ def main(argv=None):
         from .nightly import run_night
         team_ids = None
         if a.cmd == "finals":
-            board = compute(store, a.from_label, 10_000, cfg.game.big_blind)
+            board = compute(store, a.from_label, cfg.nightly.rank_window_nights, cfg.game.big_blind)  # same window as the leaderboard
             team_ids = [r["team_id"] for r in board["rows"][: a.top]]
             print(f"finals for {len(team_ids)} teams")
         nid = run_night(store, cfg, a.label, a.rounds, a.deals, team_ids, a.seed, a.workers)
