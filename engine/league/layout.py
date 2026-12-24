@@ -56,7 +56,7 @@ html{overflow-y:scroll}
 """
 
 NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
-  <a class="pbl-home" href="https://pokerbotleague.com/"><img src="https://pokerbotleague.com/favicon.svg" alt="" width="24" height="24"><span>College Poker Bot League</span></a>
+  <a class="pbl-home" href="https://pokerbotleague.com/"><img src="https://pokerbotleague.com/favicon.svg?v=2" alt="" width="24" height="24"><span>College Poker Bot League</span></a>
   <input type="checkbox" id="pbl-menu" class="pbl-toggle" aria-label="Menu">
   <label for="pbl-menu" class="pbl-burger" aria-hidden="true"><span></span><span></span><span></span></label>
   <div class="pbl-links">
@@ -123,7 +123,7 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
     e = html.escape
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · College Poker Bot League</title>
-<link rel="icon" href="{SITE}/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="{SITE}/favicon.svg?v=2"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>{NAV_CSS}
 {CSS}</style></head><body>{nav(active)}
