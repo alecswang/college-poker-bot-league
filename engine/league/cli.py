@@ -77,6 +77,30 @@ def cmd_play(cfg, a):
         print(f"\nHand histories and stderr written to {a.log}/")
 
 
+def cmd_set_mail(a):
+    import getpass
+    import json
+    import os
+    path = a.config or os.environ.get("LEAGUE_CONFIG")
+    if not path:
+        raise SystemExit("set-mail needs --config /srv/league/config.json")
+    key = getpass.getpass("Paste the Resend API key (it won't show), then press Enter: ").strip()
+    if not key:
+        raise SystemExit("No key entered; nothing changed.")
+    data = json.loads(open(path).read())
+    mail = data.setdefault("mail", {})
+    mail.update({"host": a.host, "port": 465, "username": a.username, "password": key})
+    if a.public_registration:
+        data["public_registration"] = True
+    tmp = path + ".tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, path)
+    print("Saved. Restart the site with: sudo systemctl restart league-web")
+    if a.public_registration:
+        print("The /register signup page will be open after the restart.")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m league", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -109,6 +133,13 @@ def main(argv=None):
 
     p = sub.add_parser("test-email")
     p.add_argument("address")
+
+    p = sub.add_parser("set-mail", help="turn on token emails: asks for the Resend API key (input hidden) "
+                                         "and saves it in the config file")
+    p.add_argument("--host", default="smtp.resend.com")
+    p.add_argument("--username", default="resend")
+    p.add_argument("--public-registration", action="store_true",
+                   help="also open the /register signup page")
 
     p = sub.add_parser("submit")
     p.add_argument("token")
@@ -143,6 +174,8 @@ def main(argv=None):
 
     if a.cmd == "play":
         return cmd_play(cfg, a)
+    if a.cmd == "set-mail":
+        return cmd_set_mail(a)
 
     from .mailer import send_token_email
     from .store import Store

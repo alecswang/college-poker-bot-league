@@ -75,6 +75,7 @@ sed "s/league.example.org/$DOMAIN/" "$APP/engine/deploy/Caddyfile" > /etc/caddy/
 systemctl reload caddy || systemctl restart caddy
 
 echo "== self-test: 2 bots in the docker sandbox"
+cd "$APP/engine"
 sudo -u league -H env LEAGUE_CONFIG="$APP/config.json" "$APP/venv/bin/python" -m league --config "$APP/config.json" \
   play "$APP/engine/sdk/starter_bot" house:call --deals 5 --seed 1 >/dev/null && echo "sandbox OK"
 sleep 2
