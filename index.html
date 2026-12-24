@@ -698,7 +698,7 @@ html{overflow-y:scroll}
     const sx = phone ? 1.42 : 1.30, sy = dims().sy;
     if (k === "bet") { const b = betSpot(i); return [b.x, b.y]; }
     const pad = phone ? 4 : 14;
-    return [Math.min(W - SEATW() / 2 - pad, Math.max(SEATW() / 2 + pad, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
+    return [Math.min(W - SEATW() / 2 - pad, Math.max(SEATW() / 2 + pad, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a) * (phone && Math.abs(Math.sin(a)) < 0.9 ? 1.25 : 1)];   // on phones the side seats sit further out, leaving room for the bets
   }
   // the five board cards, shared by the drawing and the bet placement
   function boardGeo() {
