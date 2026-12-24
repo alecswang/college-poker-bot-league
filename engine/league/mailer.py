@@ -18,8 +18,8 @@ from .config import Config
 
 log = logging.getLogger("league.mail")
 
-INK, SOFT, LINE, RED, BLUE = "#0e1a40", "#5a6380", "#dfe2ea", "#d7262e", "#1e47c9"
-FONT = "'Inter Tight',Helvetica,Arial,sans-serif"
+INK, SOFT, LINE, RED, BLUE = "#16201b", "#5d6862", "#e2e6e3", "#c8262c", "#0d5c43"
+FONT = "'Instrument Sans',Helvetica,Arial,sans-serif"
 
 
 def _first(name: str) -> str:
@@ -62,9 +62,9 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
 
     body = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>{e(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f3f4f7">
+<body style="margin:0;padding:0;background:#f2f4f3">
 <div style="display:none;max-height:0;overflow:hidden">Your upload token for {e(team_name)} is inside.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f7"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid {LINE}">
 <tr><td style="height:6px;background:{RED};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:26px 32px 4px 32px">
@@ -156,7 +156,7 @@ def send_signup_notice(cfg: Config, store, team_id: int, source: str = "", test:
         lines.append(f"Teams so far: {total}")
     lines += ["", f"Traffic and signups: {cfg.public_url}/stats"]
     text = "\n".join(lines)
-    body = "<div style=\"font:15px/1.5 Helvetica,Arial,sans-serif;color:#0e1a40\">" + "".join(
+    body = "<div style=\"font:15px/1.5 Helvetica,Arial,sans-serif;color:#16201b\">" + "".join(
         f"<p style=\"margin:0 0 6px\">{html.escape(l)}</p>" if l else "<br>" for l in lines) + "</div>"
     try:
         send(cfg, to, subject, text, body)

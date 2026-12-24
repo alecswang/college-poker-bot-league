@@ -25,20 +25,20 @@
 <meta name="claude:search" content="One-page site for a free poker bot league between colleges: you write a No-Limit Hold'em bot and it plays other schools' bots every night on a public leaderboard. Shows the season dates, how it works, the rules and buttons to sign up, join the Discord and get the starter kit. White page in poker-chip red and blue with a cached-motion look: tossed chips, hopping bots and flipping cards repeated along their paths as frozen echo frames.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
-:root{--bg:#fff;--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
+:root{--bg:#fff;--ink:#16201b;--soft:#5d6862;--line:#e2e6e3;--red:#c8262c;--blue:#0d5c43}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 p{margin:0}
 .band{position:relative;padding-block:clamp(24px,3.2vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{position:relative;max-width:1240px;margin:0 auto}
 h1,h2{font-weight:800;letter-spacing:-0.02em;line-height:1.05;margin:0}
 h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px;
-  text-shadow:-0.07em 0 0 rgba(215,38,46,.45),-0.14em 0 0 rgba(30,71,201,.28),-0.21em 0 0 rgba(215,38,46,.15),-0.28em 0 0 rgba(30,71,201,.07);
+  text-shadow:-0.07em 0 0 rgba(200,38,44,.45),-0.14em 0 0 rgba(13,92,67,.28),-0.21em 0 0 rgba(200,38,44,.15),-0.28em 0 0 rgba(13,92,67,.07);
   padding-left:0.3em;margin-left:-0.3em}
 
 /* trails: canvases that draw a subject repeated along its path */
@@ -53,28 +53,28 @@ canvas.trail.strip{position:absolute;right:0;top:-6px;width:min(36%,420px);heigh
 .card{position:relative;max-width:640px}
 .season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:4px 10px;margin-bottom:16px}
 h1{font-size:clamp(40px,7.4vw,84px);
-  text-shadow:-0.05em 0 0 rgba(215,38,46,.5),-0.10em 0 0 rgba(30,71,201,.32),-0.15em 0 0 rgba(215,38,46,.18),-0.20em 0 0 rgba(30,71,201,.09),-0.25em 0 0 rgba(215,38,46,.04);
+  text-shadow:-0.05em 0 0 rgba(200,38,44,.5),-0.10em 0 0 rgba(13,92,67,.32),-0.15em 0 0 rgba(200,38,44,.18),-0.20em 0 0 rgba(13,92,67,.09),-0.25em 0 0 rgba(200,38,44,.04);
   padding-left:0.25em;margin-left:-0.25em}
 .lede{font-size:clamp(18px,2.2vw,22px);margin-top:16px;max-width:32ch}
 .facts{margin-top:10px;color:var(--soft)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);font-weight:700;text-decoration:none;font-size:16px;background:#fff;color:var(--ink);transition:box-shadow .2s}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff}
-.btn:hover{box-shadow:-8px 0 0 -2px rgba(30,71,201,.45),-16px 0 0 -4px rgba(215,38,46,.25),-24px 0 0 -6px rgba(30,71,201,.12)}
+.btn:hover{box-shadow:-8px 0 0 -2px rgba(13,92,67,.45),-16px 0 0 -4px rgba(200,38,44,.25),-24px 0 0 -6px rgba(13,92,67,.12)}
 .btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.btn.todo{border-color:#c9cdd8;background:#f3f4f7;color:var(--soft);pointer-events:none}
+.btn.todo{border-color:#cdd3cf;background:#f2f4f3;color:var(--soft);pointer-events:none}
 .btn.todo::after{content:"(link soon)";font-weight:400;margin-left:6px}
 
 /* dates */
 .dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .d{padding:18px 16px 20px;border:2px solid var(--blue)}
 .d b{display:block;font-weight:800;font-size:clamp(26px,3.2vw,38px);line-height:1;letter-spacing:-0.02em;color:var(--blue);
-  text-shadow:-0.06em 0 0 rgba(215,38,46,.35),-0.12em 0 0 rgba(30,71,201,.14)}
+  text-shadow:-0.06em 0 0 rgba(200,38,44,.35),-0.12em 0 0 rgba(13,92,67,.14)}
 .d small{display:block;color:var(--soft);font-size:14px;margin-top:6px}
 .d span{display:block;margin-top:12px;font-weight:500}
 .d.hot{background:var(--red);border-color:var(--red);color:#fff}
 .d.hot b{color:#fff;text-shadow:-0.06em 0 0 rgba(255,255,255,.4),-0.12em 0 0 rgba(255,255,255,.18)}
-.d.hot small{color:#ffd9db}
+.d.hot small{color:#ffdcdd}
 .tz{margin-top:14px;color:var(--soft);font-size:15px}
 
 /* how + who */
@@ -83,7 +83,7 @@ ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
 ol.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line);align-items:center}
 ol.steps li:last-child{border-bottom:1px solid var(--line)}
 ol.steps li::before{content:counter(s);font-weight:800;font-size:34px;line-height:1;color:var(--red);
-  text-shadow:-5px 0 0 rgba(30,71,201,.4),-10px 0 0 rgba(215,38,46,.2),-15px 0 0 rgba(30,71,201,.08);padding-left:16px}
+  text-shadow:-5px 0 0 rgba(13,92,67,.4),-10px 0 0 rgba(200,38,44,.2),-15px 0 0 rgba(13,92,67,.08);padding-left:16px}
 .who{border:2px solid var(--red);padding:clamp(20px,3vw,32px)}
 .who h2{font-size:clamp(24px,3vw,32px)}
 .who p+p{margin-top:12px}
@@ -105,7 +105,7 @@ ol.steps li::before{content:counter(s);font-weight:800;font-size:34px;line-heigh
 
 /* links */
 .links{background:var(--blue);color:#fff}
-.links h2{text-shadow:-0.07em 0 0 rgba(255,255,255,.4),-0.14em 0 0 rgba(215,38,46,.55),-0.21em 0 0 rgba(255,255,255,.14),-0.28em 0 0 rgba(215,38,46,.18)}
+.links h2{text-shadow:-0.07em 0 0 rgba(255,255,255,.4),-0.14em 0 0 rgba(200,38,44,.55),-0.21em 0 0 rgba(255,255,255,.14),-0.28em 0 0 rgba(200,38,44,.18)}
 .links .btn{border-color:#fff}
 .links .btn.main{border-color:var(--red)}
 .links .btn.todo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85)}
@@ -164,7 +164,7 @@ footer a{color:var(--blue);font-weight:600}
 .dateline li b{color:var(--ink);font-size:20px}
 .dateline li.hot{background:none;border-color:var(--line);color:var(--soft)}
 .dateline li.hot b{color:var(--red)}
-h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:18px;text-shadow:-0.06em 0 0 rgba(215,38,46,.35),-0.12em 0 0 rgba(30,71,201,.18)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:18px;text-shadow:-0.06em 0 0 rgba(200,38,44,.35),-0.12em 0 0 rgba(13,92,67,.18)}
 ol.steps li{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:12px 0}
 ol.steps li a{color:var(--blue);font-weight:600}
 ol.steps li::before{font-size:28px;text-shadow:none;padding-left:0}
@@ -212,28 +212,34 @@ footer details summary{color:var(--ink)}
  .hero{padding-top:12px}
  .hero canvas{display:none}
 }
+/* Dec 24 brand (his pick): Times New Roman headings, Instrument Sans body, felt green + chip red (red only for Sign up and the last-upload date) */
+h1,h2,h3,.d b,.dateline li b,ol.steps li::before,.why b,.foot h2{font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;letter-spacing:-0.005em}
+h1{line-height:1}
+h1,h2{text-shadow:-0.05em 0 0 rgba(200,38,44,.30),-0.10em 0 0 rgba(13,92,67,.16)}
+ol.steps li::before{color:var(--blue)}
+.btn,.rpb{border-radius:999px}
 </style>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
   padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
-  font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
+  border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#0e1a40;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:18px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
-.pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
-.pbl-links a:hover{background:#eef2fb}
-.pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
-.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5a6380;margin-left:8px;padding-left:16px;border-left:1px solid #d6dae5;border-radius:0}
-.pbl-links a.pbl-ext:hover{color:#0e1a40;background:none}
+.pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a:hover{background:#eef4f1}
+.pbl-links a[aria-current="page"]{color:#0d5c43;box-shadow:inset 0 -2px 0 #0d5c43;border-radius:0}
+.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5d6862;margin-left:8px;padding-left:16px;border-left:1px solid #d6dae5;border-radius:0}
+.pbl-links a.pbl-ext:hover{color:#16201b;background:none}
 .pbl-ext svg{width:12px;height:12px;flex:none}
 .pbl-ext-note{display:none}
-.pbl-cta{flex:none;background:#d7262e;color:#fff;font-weight:600;font-size:15px;padding:8px 12px;margin-left:8px;white-space:nowrap}
+.pbl-cta{flex:none;background:#c8262c;color:#fff;font-weight:600;font-size:15px;padding:8px 14px;margin-left:8px;white-space:nowrap;border-radius:999px}
 .pbl-cta:hover{background:#b81f26}
-.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #0e1a40}
+.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #16201b}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
@@ -241,18 +247,18 @@ html{overflow-y:scroll}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:14px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
-    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #0e1a40}
-  .pbl-burger span{display:block;height:2px;background:#0e1a40;transition:transform .15s,opacity .15s}
-  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #1e47c9;outline-offset:2px}
+    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
+  .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
+  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #0d5c43;outline-offset:2px}
   .pbl-toggle:checked~.pbl-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
   .pbl-toggle:checked~.pbl-burger span:nth-child(2){opacity:0}
   .pbl-toggle:checked~.pbl-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
   .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid #e3e6ee}
   .pbl-toggle:checked~.pbl-links{display:flex}
   .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef0f5;border-radius:0}
-  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #1e47c9;padding-left:12px}
-  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#0e1a40}
-  .pbl-ext-note{display:inline;color:#5a6380;font-weight:400;font-size:14px;margin-left:auto}
+  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
+  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
+  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:14px;margin-left:auto}
 }
 @media (max-width:400px){.pbl-home span{font-size:14px}.pbl-home{gap:6px}}
 </style>
@@ -372,7 +378,7 @@ html{overflow-y:scroll}
   }
 
   // Cached motion: each subject is drawn again at earlier points of its own path, as frozen echo frames.
-  const INK = "#0e1a40", WHITE = "#ffffff", RED = "#d7262e", BLUE = "#1e47c9";
+  const INK = "#16201b", WHITE = "#ffffff", RED = "#c8262c", BLUE = "#0d5c43";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -388,7 +394,7 @@ html{overflow-y:scroll}
     rr(c, -w / 2, -h / 2, w, h, s * 0.07);
     c.fillStyle = WHITE; c.fill(); c.lineWidth = Math.max(1, s * 0.018); c.strokeStyle = INK; c.stroke();
     if (face) {
-      c.fillStyle = BLUE; c.font = `800 ${s * 0.2}px "Inter Tight", sans-serif`; c.textAlign = "left"; c.textBaseline = "top";
+      c.fillStyle = BLUE; c.font = `800 ${s * 0.2}px "Instrument Sans", sans-serif`; c.textAlign = "left"; c.textBaseline = "top";
       c.fillText("A", -w / 2 + s * 0.06, -h / 2 + s * 0.05);
       c.fillStyle = INK; c.font = `${s * 0.42}px serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("\u2660", 0, s * 0.04);
     } else {
@@ -579,7 +585,7 @@ html{overflow-y:scroll}
   const RP = {"names":["Starter bot","Shark","Maniac","Trapper","Rock","Bluffer"],"button":5,"hole":[["Jc","8s"],["3d","7h"],["3c","9d"],["Qh","Qd"],["Ts","Kc"],["3h","5d"]],"shown":[0,3],"board":["7d","6h","Js","8h","Ad"],"focus":0,"steps":[{"stacks":[9950,9900,10000,10000,10000,10000],"bets":[50,100,0,0,0,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Blinds are in: 50 and 100. Each bot gets two cards.","acting":null,"moves":[[0,"bet"],[1,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,10000,10000,10000],"bets":[50,100,100,0,0,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Maniac calls 100","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,9700,10000,10000],"bets":[50,100,100,300,0,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Trapper raises to 300","acting":3,"moves":[[3,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,9700,9700,10000],"bets":[50,100,100,300,300,0],"pot":0,"folded":[false,false,false,false,false,false],"board":0,"text":"Rock calls 300","acting":4,"moves":[[4,"bet"]],"reveal":false,"winner":null},{"stacks":[9950,9900,9900,9700,9700,10000],"bets":[50,100,100,300,300,0],"pot":0,"folded":[false,false,false,false,false,true],"board":0,"text":"Bluffer folds","acting":5,"moves":[],"reveal":false,"winner":null},{"stacks":[9700,9900,9900,9700,9700,10000],"bets":[300,100,100,300,300,0],"pot":0,"folded":[false,false,false,false,false,true],"board":0,"text":"Starter bot calls 250","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[9700,9900,9900,9700,9700,10000],"bets":[300,100,100,300,300,0],"pot":0,"folded":[false,true,false,false,false,true],"board":0,"text":"Shark folds","acting":1,"moves":[],"reveal":false,"winner":null},{"stacks":[9700,9900,9700,9700,9700,10000],"bets":[300,100,300,300,300,0],"pot":0,"folded":[false,true,false,false,false,true],"board":0,"text":"Maniac calls 200","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[9700,9900,9700,9700,9700,10000],"bets":[0,0,0,0,0,0],"pot":1300,"folded":[false,true,false,false,false,true],"board":3,"text":"Flop: 7\u2666 6\u2665 J\u2660","acting":null,"moves":[[0,"pot"],[1,"pot"],[2,"pot"],[3,"pot"],[4,"pot"]],"reveal":false,"winner":null},{"stacks":[9700,9900,9700,9700,9700,10000],"bets":[0,0,0,0,0,0],"pot":1300,"folded":[false,true,false,false,false,true],"board":3,"text":"Starter bot checks","acting":0,"moves":[],"reveal":false,"winner":null},{"stacks":[9700,9900,8400,9700,9700,10000],"bets":[0,0,1300,0,0,0],"pot":1300,"folded":[false,true,false,false,false,true],"board":3,"text":"Maniac bets 1,300","acting":2,"moves":[[2,"bet"]],"reveal":false,"winner":null},{"stacks":[9700,9900,8400,8400,9700,10000],"bets":[0,0,1300,1300,0,0],"pot":1300,"folded":[false,true,false,false,false,true],"board":3,"text":"Trapper calls 1,300","acting":3,"moves":[[3,"bet"]],"reveal":false,"winner":null},{"stacks":[9700,9900,8400,8400,9700,10000],"bets":[0,0,1300,1300,0,0],"pot":1300,"folded":[false,true,false,false,true,true],"board":3,"text":"Rock folds","acting":4,"moves":[],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[1300,0,1300,1300,0,0],"pot":1300,"folded":[false,true,false,false,true,true],"board":3,"text":"Starter bot calls 1,300","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[0,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":4,"text":"Turn: 8\u2665","acting":null,"moves":[[0,"pot"],[2,"pot"],[3,"pot"]],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[0,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":4,"text":"Starter bot checks","acting":0,"moves":[],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[0,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":4,"text":"Maniac checks","acting":2,"moves":[],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[0,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":4,"text":"Trapper checks","acting":3,"moves":[],"reveal":false,"winner":null},{"stacks":[8400,9900,8400,8400,9700,10000],"bets":[0,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":5,"text":"River: A\u2666","acting":null,"moves":[],"reveal":false,"winner":null},{"stacks":[4500,9900,8400,8400,9700,10000],"bets":[3900,0,0,0,0,0],"pot":5200,"folded":[false,true,false,false,true,true],"board":5,"text":"Starter bot bets 3,900","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[4500,9900,8400,8400,9700,10000],"bets":[3900,0,0,0,0,0],"pot":5200,"folded":[false,true,true,false,true,true],"board":5,"text":"Maniac folds","acting":2,"moves":[],"reveal":false,"winner":null},{"stacks":[4500,9900,8400,0,9700,10000],"bets":[3900,0,0,8400,0,0],"pot":5200,"folded":[false,true,true,false,true,true],"board":5,"text":"Trapper raises to 8,400 and is all in","acting":3,"moves":[[3,"bet"]],"reveal":false,"winner":null},{"stacks":[0,9900,8400,0,9700,10000],"bets":[8400,0,0,8400,0,0],"pot":5200,"folded":[false,true,true,false,true,true],"board":5,"text":"Starter bot calls 4,500 and is all in","acting":0,"moves":[[0,"bet"]],"reveal":false,"winner":null},{"stacks":[0,9900,8400,0,9700,10000],"bets":[0,0,0,0,0,0],"pot":22000,"folded":[false,true,true,false,true,true],"board":5,"text":"Showdown: Starter bot has two pair, jacks and eights. Trapper has a pair of queens.","acting":null,"moves":[[0,"pot"],[3,"pot"]],"reveal":true,"winner":null},{"stacks":[22000,9900,8400,0,9700,10000],"bets":[0,0,0,0,0,0],"pot":0,"folded":[false,true,true,false,true,true],"board":5,"text":"Starter bot wins the 22,000 chip pot with two pair","acting":null,"moves":[["pot",0]],"reveal":true,"winner":0}]};
   const cv = document.getElementById("rp"), ctx = cv.getContext("2d");
   const txt = document.getElementById("rpText"), playBtn = document.getElementById("rpPlay");
-  const INK = "#0e1a40", RED = "#d7262e", BLUE = "#1e47c9", SOFT = "#5b6478";
+  const INK = "#16201b", RED = "#c8262c", BLUE = "#0d5c43", SOFT = "#5d6862";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const N = 6, ANG = [90, 150, 210, 270, 330, 30];
   let W = 0, H = 0, phone = false, step = 0, playing = !still, visible = false, timer = null;
@@ -624,10 +630,10 @@ html{overflow-y:scroll}
     rr(x, y, w, h, Math.max(3, w * 0.12));
     if (!up) { ctx.fillStyle = BLUE; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
       rr(x + 3, y + 3, w - 6, h - 6, 2); ctx.stroke(); return; }
-    ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#c9cdd8"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#cdd3cf"; ctx.lineWidth = 1; ctx.stroke();
     const red = c[1] === "h" || c[1] === "d", suit = { s: "\u2660", h: "\u2665", d: "\u2666", c: "\u2663" }[c[1]];
     ctx.fillStyle = red ? RED : INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `700 ${Math.round(h * 0.36)}px Inter Tight, system-ui, sans-serif`;
+    ctx.font = `700 ${Math.round(h * 0.36)}px Instrument Sans, system-ui, sans-serif`;
     ctx.fillText(c[0] === "T" ? "10" : c[0], x + w / 2, y + h * 0.34);
     ctx.font = `${Math.round(h * 0.36)}px system-ui, sans-serif`; ctx.fillText(suit, x + w / 2, y + h * 0.72);
   }
@@ -637,17 +643,17 @@ html{overflow-y:scroll}
     // table, with two faint echoes of its rim
     [[10, 0.08], [5, 0.16], [0, 1]].forEach(([o, a]) => {
       ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(g.cx - o, g.cy - o * 0.6, g.rx, g.ry, 0, 0, 7);
-      if (o === 0) { ctx.fillStyle = "#eef2fb"; ctx.fill(); }
+      if (o === 0) { ctx.fillStyle = "#eef4f1"; ctx.fill(); }
       ctx.strokeStyle = o === 10 ? RED : BLUE; ctx.lineWidth = 2.5; ctx.stroke();
     }); ctx.globalAlpha = 1;
     // board
     const cw = phone ? 26 : 38, ch = Math.round(cw * 1.4), gap = phone ? 4 : 6, bx = g.cx - (5 * cw + 4 * gap) / 2, by = g.cy - ch / 2 - (phone ? 10 : 14);
     for (let k = 0; k < 5; k++) {
       if (k < s.board) card(bx + k * (cw + gap), by, cw, ch, RP.board[k], true);
-      else { rr(bx + k * (cw + gap), by, cw, ch, 4); ctx.strokeStyle = "rgba(30,71,201,.25)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+      else { rr(bx + k * (cw + gap), by, cw, ch, 4); ctx.strokeStyle = "rgba(13,92,67,.25)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `700 ${phone ? 13 : 15}px Inter Tight, system-ui, sans-serif`;
+    ctx.font = `700 ${phone ? 13 : 15}px Instrument Sans, system-ui, sans-serif`;
     const [px, py] = potPt();
     if (s.pot) ctx.fillText("Pot " + fmt(s.pot), px, py);
     // seats
@@ -666,16 +672,16 @@ html{overflow-y:scroll}
       ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
       ctx.strokeStyle = act ? RED : INK; ctx.lineWidth = act ? 3 : 2; ctx.stroke();
       ctx.fillStyle = win ? "#fff" : INK; ctx.textAlign = "center";
-      ctx.font = `700 ${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+      ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
       ctx.fillText(RP.names[i], x, y - (phone ? 7 : 8));
-      ctx.font = `${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+      ctx.font = `${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
       ctx.fillStyle = win ? "#fff" : SOFT; ctx.fillText(s.stacks[i] ? fmt(s.stacks[i]) : "all in", x, y + (phone ? 8 : 10));
       if (i === RP.button) { const dx = x + w / 2 + 2, dy = y - h / 2 + 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx, dy, 9, 0, 7); ctx.fill();
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = INK; ctx.font = "700 10px system-ui"; ctx.fillText("D", dx, dy + 0.5); }
       ctx.globalAlpha = 1;
       // bet in front of the seat
       if (s.bets[i]) { const [bx2, by2] = seatPt(i, "bet"); chip(bx2 - (phone ? 16 : 22), by2, phone ? 7 : 9, i === RP.focus ? RED : BLUE, 1);
-        ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.font = `700 ${phone ? 11 : 13}px Inter Tight, system-ui, sans-serif`;
+        ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
         ctx.fillText(fmt(s.bets[i]), bx2 - (phone ? 6 : 9), by2 + 0.5); }
     }
     // chips in flight, with a cached-motion trail

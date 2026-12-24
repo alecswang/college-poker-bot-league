@@ -1,7 +1,7 @@
 """One page shell for every page on the league server, with the same top navigation as
 pokerbotleague.com: logo, Home, Starter kit, Rules, Leaderboard, Upload, My bot, then Discord (external) and Sign up;
 hamburger menu on phones.
-Colors and font match the marketing site (white, ink #0e1a40, red #d7262e, blue #1e47c9, Inter Tight)."""
+Colors and font match the marketing site (white, ink #16201b, red #c8262c, green #0d5c43, Times New Roman headings, Instrument Sans body)."""
 from __future__ import annotations
 
 import html
@@ -12,26 +12,26 @@ SITE = "https://pokerbotleague.com"
 DISCORD = "https://discord.gg/2YMnwurePp"
 
 NAV_CSS = """
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
   padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
-  font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
+  border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#0e1a40;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:18px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
-.pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
-.pbl-links a:hover{background:#eef2fb}
-.pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
-.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5a6380;margin-left:8px;padding-left:16px;border-left:1px solid #d6dae5;border-radius:0}
-.pbl-links a.pbl-ext:hover{color:#0e1a40;background:none}
+.pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a:hover{background:#eef4f1}
+.pbl-links a[aria-current="page"]{color:#0d5c43;box-shadow:inset 0 -2px 0 #0d5c43;border-radius:0}
+.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5d6862;margin-left:8px;padding-left:16px;border-left:1px solid #d6dae5;border-radius:0}
+.pbl-links a.pbl-ext:hover{color:#16201b;background:none}
 .pbl-ext svg{width:12px;height:12px;flex:none}
 .pbl-ext-note{display:none}
-.pbl-cta{flex:none;background:#d7262e;color:#fff;font-weight:600;font-size:15px;padding:8px 12px;margin-left:8px;white-space:nowrap}
+.pbl-cta{flex:none;background:#c8262c;color:#fff;font-weight:600;font-size:15px;padding:8px 14px;margin-left:8px;white-space:nowrap;border-radius:999px}
 .pbl-cta:hover{background:#b81f26}
-.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #0e1a40}
+.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #16201b}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
@@ -39,18 +39,18 @@ html{overflow-y:scroll}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:14px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
-    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #0e1a40}
-  .pbl-burger span{display:block;height:2px;background:#0e1a40;transition:transform .15s,opacity .15s}
-  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #1e47c9;outline-offset:2px}
+    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
+  .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
+  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #0d5c43;outline-offset:2px}
   .pbl-toggle:checked~.pbl-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
   .pbl-toggle:checked~.pbl-burger span:nth-child(2){opacity:0}
   .pbl-toggle:checked~.pbl-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
   .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid #e3e6ee}
   .pbl-toggle:checked~.pbl-links{display:flex}
   .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef0f5;border-radius:0}
-  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #1e47c9;padding-left:12px}
-  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#0e1a40}
-  .pbl-ext-note{display:inline;color:#5a6380;font-weight:400;font-size:14px;margin-left:auto}
+  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
+  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
+  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:14px;margin-left:auto}
 }
 @media (max-width:400px){.pbl-home span{font-size:14px}.pbl-home{gap:6px}}
 """
@@ -72,10 +72,11 @@ NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
 </nav>"""
 
 CSS = """
-:root{--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif}
+:root{--ink:#16201b;--soft:#5d6862;--line:#e2e6e3;--red:#c8262c;--blue:#0d5c43}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif}
 .wrap{margin:28px 0 0;padding:0 max(20px,5vw,calc((100% - 1200px)/2)) 48px}.wrap>*{max-width:820px}.wrap.wide>*{max-width:980px}
-h1{font-size:clamp(30px,5vw,42px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;margin:0 0 6px}
+h1,h2,h3{font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;letter-spacing:-0.005em}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.02;margin:0 0 6px}
 h2{font-size:22px;margin:22px 0 6px}
 a{color:var(--blue)}
 .season{display:inline-block;color:var(--soft);font-weight:600;font-size:15px;margin-bottom:12px}
@@ -88,12 +89,12 @@ input:focus{outline:none;border-color:var(--blue)}
 .hint{font-size:14px;margin-top:4px;min-height:1.2em}.ok{color:#1d7a3a}.bad{color:var(--red)}
 .err{background:#fdeced;border-left:4px solid var(--red);padding:10px 14px;margin:0 0 16px;font-weight:600}
 .note{background:#eef2fc;border-left:4px solid var(--blue);padding:10px 14px;margin:0 0 16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);font:700 16px "Inter Tight",system-ui,sans-serif;text-decoration:none;background:#fff;color:var(--ink);cursor:pointer;margin:0 8px 10px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--ink);border-radius:999px;font:700 16px "Instrument Sans",system-ui,sans-serif;text-decoration:none;background:#fff;color:var(--ink);cursor:pointer;margin:0 8px 10px 0}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff}
 .token{border:2px solid var(--ink);padding:14px 16px;margin:18px 0 6px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .token code{font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f4f8;padding:1px 5px}
-pre{background:#f3f4f8;padding:10px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f2f4f3;padding:1px 5px}
+pre{background:#f2f4f3;padding:10px;overflow:auto;font-size:13px}
 .trap{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 .soft{color:var(--soft);font-size:15px}
 ul.list{padding-left:20px}ul.list li{margin:6px 0}
@@ -123,7 +124,7 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · College Poker Bot League</title>
 <link rel="icon" href="{SITE}/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>{NAV_CSS}
 {CSS}</style></head><body>{nav(active)}
 <main class="wrap{' wide' if wide else ''}">{inner}</main>
