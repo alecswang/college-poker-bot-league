@@ -468,23 +468,31 @@ footer a{color:var(--blue);font-weight:600}
   let W = 0, H = 0, phone = false, step = 0, playing = !still, visible = false, timer = null;
   let anim = null; // {moves, t0}
   const fmt = n => n.toLocaleString("en-US");
+  // Table size comes from the width; the canvas height is then whatever the top seat
+  // (with its cards above the name) and the bottom seat need, so nothing gets clipped.
+  const SEATW = () => (phone ? 92 : 124);
+  const dims = () => {
+    const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 0.94 : 0.55);
+    const sy = phone ? 1.40 : 1.36, ph = phone ? 38 : 44, hh = Math.round((phone ? 20 : 26) * 1.4);
+    const top = ry * sy + ph / 2 + hh + 3 + 8, bottom = ry * sy + ph / 2 + 8;
+    return { rx, ry, sy, top, bottom };
+  };
   function size() {
     W = cv.clientWidth || 600; phone = W < 600;
-    H = Math.round(Math.min(phone ? W * 1.05 : W * 0.6, 440));
+    const m = dims(); H = Math.round(m.top + m.bottom);
     const d = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = W * d; cv.height = H * d; cv.style.height = H + "px";
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
   const geo = () => {
-    const cx = W / 2, cy = H / 2 + (phone ? 14 : 16);
-    const rx = W * (phone ? 0.30 : 0.33), ry = H * (phone ? 0.27 : 0.30);
-    return { cx, cy, rx, ry };
+    const m = dims();
+    return { cx: W / 2, cy: m.top, rx: m.rx, ry: m.ry };
   };
   function seatPt(i, k) {
     const g = geo(), a = ANG[i] * Math.PI / 180;
-    const sx = phone ? 1.42 : 1.30, sy = phone ? 1.40 : 1.36;
+    const sx = phone ? 1.42 : 1.30, sy = dims().sy;
     return k === "bet" ? [g.cx + g.rx * 0.62 * Math.cos(a), g.cy + g.ry * 0.60 * Math.sin(a)]
-                       : [g.cx + g.rx * sx * Math.cos(a), g.cy + g.ry * sy * Math.sin(a)];
+                       : [Math.min(W - SEATW() / 2 - 14, Math.max(SEATW() / 2 + 14, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
   }
   const potPt = () => { const g = geo(); return [g.cx, g.cy + (phone ? 30 : 36)]; };
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
@@ -527,7 +535,7 @@ footer a{color:var(--blue);font-weight:600}
     if (s.pot) ctx.fillText("Pot " + fmt(s.pot), px, py);
     // seats
     for (let i = 0; i < N; i++) {
-      const [x, y] = seatPt(i), w = phone ? 92 : 124, h = phone ? 38 : 44;
+      const [x, y] = seatPt(i), w = SEATW(), h = phone ? 38 : 44;
       const out = s.folded[i], win = s.winner === i, act = s.acting === i;
       ctx.globalAlpha = out ? 0.35 : 1;
       // hole cards above the name
