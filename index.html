@@ -307,7 +307,7 @@ html{overflow-y:scroll}
       <li><span><a data-link="upload">Upload</a> your zip with your token before midnight Pacific.</span></li>
       <li><span>Your bot plays overnight. Check the <a data-link="board">leaderboard</a> in the morning, improve it, upload again.</span></li>
     </ol></div>
-      <div class="how-art" aria-hidden="true"><canvas class="trail" data-kind="botcol"></canvas></div>
+      <div class="how-art" aria-hidden="true"><canvas class="trail" data-kind="bounce"></canvas></div>
     </div>
   </div>
 </section>
@@ -550,15 +550,63 @@ html{overflow-y:scroll}
     }
   }
 
+  // Bounce: bots and chips drop in, bounce down the column and leave every frame on screen,
+  // so the trail builds up (a victory-lap feel). After a while it fades out and starts again.
+  function bounceActor(it) {
+    const W = it.W, H = it.H, isBot = Math.random() < 0.7;
+    const s = isBot ? Math.min(W * rnd(0.12, 0.18), 64) : Math.min(W * rnd(0.08, 0.12), 44);
+    const ltr = Math.random() < 0.5;
+    return { isBot, s, color: isBot ? pick([RED, BLUE]) : pick([RED, BLUE, WHITE]),
+      x: ltr ? rnd(s, W * 0.45) : rnd(W * 0.55, W - s), y: -s, vx: (ltr ? 1 : -1) * rnd(0.05, 0.11) * W / 400,
+      vy: rnd(0, 0.15), spin: rnd(0.004, 0.012), age: 0, last: -1e9 };
+  }
+  function stepBounce(it, a, dt) {
+    const H = it.H, floor = H - a.s * (a.isBot ? 0.45 : 0.5), g = 0.0016 * H / 400;
+    a.age += dt; a.vy += g * dt; a.x += a.vx * dt; a.y += a.vy * dt;
+    if (a.y > floor) { a.y = floor; a.vy = -Math.abs(a.vy) * 0.78; if (Math.abs(a.vy) < 0.12) a.vy = -rnd(0.35, 0.5) * H / 400; }
+  }
+  function stampBounce(it, a, alpha) {
+    const c = it.ctx;
+    c.save(); c.translate(a.x, a.y); c.globalAlpha = alpha;
+    if (a.isBot) { c.rotate(Math.sin(a.age * 0.006) * 0.15); bot(c, a.s, a.color, true); }
+    else chip(c, a.s, a.color, Math.abs(Math.cos(a.age * a.spin)));
+    c.restore();
+  }
+  function drawBounce(it, t, dt) {
+    const c = it.ctx, W = it.W, H = it.H;
+    if (!it.b) {
+      c.clearRect(0, 0, W, H);
+      it.b = { actors: [], next: 0, launched: 0, fade: 0 };
+      // start with one finished trail so the column is never empty (and stays as a still picture with reduced motion)
+      const a = bounceActor(it);
+      for (let k = 0; k < 140 && a.x > -a.s && a.x < W + a.s; k++) { stepBounce(it, a, 33); if (k % 2 === 0) stampBounce(it, a, 0.85); }
+    }
+    const b = it.b;
+    if (!dt) return;
+    if (b.fade > 0) {                       // wipe the build-up softly, then start over
+      c.fillStyle = "rgba(255,255,255,0.09)"; c.fillRect(0, 0, W, H);
+      if (--b.fade === 0) { c.clearRect(0, 0, W, H); b.actors = []; b.launched = 0; b.next = t + 600; }
+      return;
+    }
+    if (t > b.next && b.actors.length < 2) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(1400, 2600); }
+    b.actors = b.actors.filter(a => {
+      stepBounce(it, a, dt);
+      if (a.age - a.last > 55) { stampBounce(it, a, 0.85); a.last = a.age; }
+      return a.x > -a.s * 1.5 && a.x < W + a.s * 1.5;
+    });
+    if (b.launched >= 9 && !b.actors.length) b.fade = 36;
+  }
+
   function draw(it, t, dt) {
     if (!it.W || !it.H) return;
+    if (it.kind === "bounce") { drawBounce(it, t, dt); it.ctx.globalAlpha = 1; return; }
     it.ctx.clearRect(0, 0, it.W, it.H);
     if (KINDS[it.kind]) drawActors(it, t); else drawLoop(it, dt);
     it.ctx.globalAlpha = 1;
   }
 
   const io = new IntersectionObserver(es => { for (const e of es) { const it = items.find(i => i.cv === e.target); if (it) it.on = e.isIntersecting; } });
-  const ro = new ResizeObserver(() => { for (const it of items) { size(it); it.actors = null; draw(it, performance.now(), 0); } });
+  const ro = new ResizeObserver(() => { for (const it of items) { size(it); it.actors = null; it.b = null; draw(it, performance.now(), 0); } });
   for (const it of items) { io.observe(it.cv); ro.observe(it.cv); size(it); draw(it, performance.now(), 0); }
 
   let last = 0;
