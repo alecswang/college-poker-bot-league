@@ -92,6 +92,7 @@ ol.steps li::before{content:counter(s);font-weight:800;font-size:34px;line-heigh
 .links .btn.todo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85)}
 .mail{margin-top:20px;color:rgba(255,255,255,.85)}
 .mail a{color:#fff;font-weight:700}
+.mail+.mail{margin-top:6px}
 
 details{border-top:1px solid var(--line);padding:16px 0}
 details:last-of-type{border-bottom:1px solid var(--line)}
@@ -101,6 +102,7 @@ details p{margin-top:8px;color:var(--soft)}
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,4vw,64px);align-items:start}
 footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 footer a{color:var(--blue);font-weight:600}
+#dates,#how,#rules{padding-top:clamp(8px,1.5vw,20px)}
 
 @media(max-width:760px){
  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -199,7 +201,8 @@ footer a{color:var(--blue);font-weight:600}
       <a class="btn" data-link="board">Leaderboard</a>
       <a class="btn" data-link="github">Code on GitHub</a>
     </div>
-    <p class="mail">Questions? Email me at <a data-link="email"></a></p>
+    <p class="mail">Questions? Ask in #help on the Discord, or email <a data-link="email"></a>.</p>
+    <p class="mail">Sponsors, schools and anyone else who wants to get involved: email <a data-link="email"></a>.</p>
   </div>
 </section>
 
