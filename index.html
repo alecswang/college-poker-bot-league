@@ -707,13 +707,13 @@ html{overflow-y:scroll}
   }
   // a seat's bet: in front of the seat, moved until the chip and its amount clear the board cards and every seat
   function betSpot(i) {
-    const g = geo(), a = ANG[i] * Math.PI / 180, out = Math.cos(a) < -0.1, r = phone ? 7 : 9, bg = boardGeo(), m = 5;
+    const g = geo(), a = ANG[i] * Math.PI / 180, out = Math.cos(a) < -0.1, r = phone ? 7 : 9, bg = boardGeo(), m = 4;
     ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
     const tw = ctx.measureText("10,000").width, hb = Math.max(r, 8);
     const blocks = [{ x1: bg.bx, x2: bg.bx + 5 * bg.cw + 4 * bg.gap, y1: bg.by, y2: bg.by + bg.ch }];
     const w = SEATW(), h = SEATH();
     for (let k = 0; k < N; k++) { const [sx, sy] = seatPt(k); blocks.push({ x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2, y2: sy + h / 2 }); }
-    { const [px, py] = potPt(); const pw = phone ? 84 : 100; blocks.push({ x1: px - pw / 2, x2: px + pw / 2, y1: py - 10, y2: py + 10 }); }   // the pot label
+    { const [px, py] = potPt(); const pw = phone ? 84 : 100; blocks.push({ x1: px - pw / 2, x2: px + pw / 2, y1: py - 8, y2: py + 8 }); }   // the pot label
     const box = (x, y, left) => ({ x1: left ? x - r - 4 - tw : x - r, x2: left ? x + r : x + r + 4 + tw, y1: y - hb, y2: y + hb });
     const clear = b => blocks.every(o => b.x2 + m < o.x1 || b.x1 - m > o.x2 || b.y2 + m < o.y1 || b.y1 - m > o.y2)
       && [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].every(([px, py]) => ((px - g.cx) / g.rx) ** 2 + ((py - g.cy) / g.ry) ** 2 <= 1.04);
