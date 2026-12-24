@@ -6,7 +6,9 @@ A free poker bot league between colleges. You write a No-Limit Hold'em bot in Py
 
 - Site: https://pokerbotleague.com/
 - Starter kit and full rules: https://pokerbotleague.com/kit/
-- Sign up: https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform
+- Sign up: https://league.pokerbotleague.com/register (your upload token shows right away)
+- Upload a bot: https://league.pokerbotleague.com/submit
+- Leaderboard: https://league.pokerbotleague.com/
 - Discord: https://discord.gg/2YMnwurePp
 
 ## Quick start
@@ -19,7 +21,7 @@ cd college-poker-bot-league/starter-kit
 python localplay.py mybot
 ```
 
-That plays the starter bot in `mybot/` against 5 house bots for 600 hands. Change `act()` in `mybot/bot.py`, run it again, and watch your score. When you're happy, zip the `mybot` folder (with `bot.py` at the top) and upload it with the token we email you after you sign up.
+That plays the starter bot in `mybot/` against 5 house bots for 600 hands. Change `act()` in `mybot/bot.py`, run it again, and watch your score. When you're happy, zip the `mybot` folder (with `bot.py` at the top) and upload it at https://league.pokerbotleague.com/submit with the token you get when you sign up.
 
 ## What's in here
 

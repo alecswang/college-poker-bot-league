@@ -90,7 +90,7 @@ cd college-poker-bot-league/starter-kit</pre><button class="copy" data-copy="c0"
         <div class="cmdrow"><pre class="cmd" id="c1">python localplay.py mybot</pre><button class="copy" data-copy="c1">Copy</button></div>
       </li>
       <li><b>Make it better.</b> Change <code>act()</code> in <code>bot.py</code>, run it again and watch your score. Add <code>--deals 500</code> for a longer, less noisy run, or pass your folder twice to play two versions against each other.</li>
-      <li><b>Upload it.</b> Zip the folder so <code>bot.py</code> is at the top, and upload it with the token we email you after you sign up. Details are under <a href="#submit">Uploading</a>.</li>
+      <li><b>Upload it.</b> Zip the folder so <code>bot.py</code> is at the top, and upload it with the token you get when you sign up. Details are under <a href="#submit">Uploading</a>.</li>
     </ol>
     <p class="note">The local table uses the league's format and protocol, so a bot that runs here should run there. It's a practice table, though: the official nightly matches run on the league engine, which also enforces the time bank and the sandbox.</p>
   </div>
@@ -837,13 +837,13 @@ if __name__ == &quot;__main__&quot;:
   <div class="wrap">
     <h2>Uploading</h2>
     <ol class="steps">
-      <li><b><a data-link="signup">Sign up</a></b> with the form. One signup per team.</li>
-      <li><b>Get your token.</b> We email your team an upload token. Keep it private, since anyone with it can upload as your team.</li>
+      <li><b><a data-link="signup">Sign up</a></b> on the league site. One signup per team.</li>
+      <li><b>Get your token.</b> It shows on screen right after you sign up, and we email you a copy. Keep it private, since anyone with it can upload as your team.</li>
       <li><b>Zip your bot folder</b> with <code>bot.py</code> at the top of the zip (or inside one folder).</li>
       <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it's in. Upload before midnight Pacific to play in that night's 2 AM games. Your latest working upload is the one that plays.</li>
     </ol>
     <p><a class="btn" data-link="upload">Upload your bot</a></p>
-    <p class="note">The upload page opens before the first games on Dec 28. Your token comes by email after you sign up.</p>
+    <p class="note">Lost your token? <a data-link="lost">Get a new one</a>. Your uploads, match results and hand logs are on <a data-link="status">My bot</a>, using the same token.</p>
   </div>
 </section>
 
@@ -904,8 +904,11 @@ if __name__ == &quot;__main__&quot;:
 {
   // Fill these in when each link exists. An empty one shows as "link soon".
   const LINKS = {
-    "upload": "",
-    "signup": "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform",
+    "upload": "https://league.pokerbotleague.com/submit",
+    "signup": "https://league.pokerbotleague.com/register",
+    "lost": "https://league.pokerbotleague.com/lost-token",
+    "status": "https://league.pokerbotleague.com/status",
+    "board": "https://league.pokerbotleague.com/",
     "discord": "https://discord.gg/2YMnwurePp",
     "github": "https://github.com/alecswang/college-poker-bot-league",
     "linkedin": "https://www.linkedin.com/in/alecswang/",

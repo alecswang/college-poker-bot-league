@@ -165,7 +165,7 @@ footer a{color:var(--blue);font-weight:600}
         <h2>How it works</h2>
         <ol class="steps">
           <li><span>Grab the Python starter bot and play it against our house bots on your laptop.</span></li>
-          <li><span>Sign up, and we'll email you an upload token. Upload a zip, we check that it runs, and it's in that night's games.</span></li>
+          <li><span>Sign up and you get your upload token right away. Upload a zip, we check that it runs, and it's in that night's games.</span></li>
           <li><span>Overnight, every bot plays 6,000 hands of 6-max No-Limit Hold'em: 10 tables of 600 hands, with new random opponents at each table.</span></li>
           <li><span>In the morning, see where you landed, look through your hand logs, tweak, upload again.</span></li>
         </ol>
@@ -224,6 +224,7 @@ footer a{color:var(--blue);font-weight:600}
     <h2>Links</h2>
     <div class="btns">
       <a class="btn main" data-link="signup">Sign up</a>
+      <a class="btn" data-link="upload">Upload your bot</a>
       <a class="btn" data-link="discord">Discord</a>
       <a class="btn" data-link="kit">Starter kit</a>
       <a class="btn" data-link="rules">Full rules</a>
@@ -241,7 +242,7 @@ footer a{color:var(--blue);font-weight:600}
     <div>
     <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
     <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night.</p></details>
-    <details><summary>How do I upload?</summary><p>Sign up with the form, and we'll email your team an upload token. The upload page opens before the first games on Dec 28.</p></details>
+    <details><summary>How do I upload?</summary><p><a data-link="signup">Sign up</a> and your upload token shows on the next screen, and we email you a copy. Then zip your bot and send it on the <a data-link="upload">upload page</a>. Lost your token? <a data-link="lost">Get a new one</a>.</p></details>
     <details><summary>What happens after Jan 10?</summary><p>Uploads lock, and the top 32 on the final leaderboard play a longer finals run Jan 11 to 13. The leaderboard ranks each bot's last 3 nights, so finalists are picked by the nights of Jan 8, 9 and 10 combined.</p></details>
     </div>
   </div>
@@ -255,11 +256,13 @@ footer a{color:var(--blue);font-weight:600}
 {
   // Fill these in when each link exists. An empty one shows as "link soon".
   const LINKS = {
-    signup: "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform",
+    signup: "https://league.pokerbotleague.com/register",
+    upload: "https://league.pokerbotleague.com/submit",
+    lost: "https://league.pokerbotleague.com/lost-token",
     discord: "https://discord.gg/2YMnwurePp",
     kit: "kit/#kit",
     rules: "kit/#rules",
-    board: "",
+    board: "https://league.pokerbotleague.com/",
     github: "https://github.com/alecswang/college-poker-bot-league",
     linkedin: "https://www.linkedin.com/in/alecswang/",
     email: "alecs_wang@berkeley.edu"
