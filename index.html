@@ -275,7 +275,7 @@ h2,.who h2,.foot h2{font-size:var(--t2)}
 @media(max-width:900px){#hand .wrap{align-items:start}}
 /* Watch a hand: the table on the right; heading, the play-by-play, the slider and Sign up stacked on the left,
    so the two columns are about the same height and neither side leaves a gap */
-#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:". rp" "intro rp" "bar rp" "cta rp" ". rp";grid-template-rows:1fr auto auto auto 1fr;column-gap:clamp(24px,5vw,72px);align-items:start}
+#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:". rp" "intro rp" "bar rp" "cta rp" ". rp";grid-template-rows:1fr auto auto auto 1fr;column-gap:clamp(24px,5vw,72px);row-gap:0;align-items:start}
 #hand .replay{display:contents}
 #hand .hand-intro{grid-area:intro}
 #hand #rp{grid-area:rp;align-self:center}
@@ -675,7 +675,7 @@ html{overflow-y:scroll}
   // Table size comes from the width; the canvas height is then whatever the top seat
   // (with its cards above the name) and the bottom seat need, so nothing gets clipped.
   // each seat is one pill: hole cards, name and chips on a single row
-  const SEATW = () => (phone ? 128 : 168), SEATH = () => (phone ? 30 : 36), CAPH = () => (phone ? 34 : 40);
+  const SEATW = () => (phone ? 150 : 200), SEATH = () => (phone ? 30 : 36), CAPH = () => (phone ? 34 : 40);
   const dims = () => {
     const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 0.94 : 0.55);
     const sy = phone ? 1.30 : 1.30, ph = SEATH();
