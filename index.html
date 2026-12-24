@@ -162,6 +162,8 @@ summary::marker{color:var(--soft)}
 .band{padding-block:clamp(32px,4vw,52px)}
 #hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:clamp(24px,5vw,72px);align-items:start}
 #hand h2{display:block}
+.hand-note{max-width:34ch;color:var(--soft)}
+#how{padding-top:clamp(28px,3.4vw,44px)}
 @media(max-width:900px){#hand .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:960px){canvas.trail.strip{display:none}}
 @media(max-width:760px){.dateline li b{font-size:clamp(15px,4.4vw,18px)}}
@@ -286,7 +288,9 @@ html{overflow-y:scroll}
 
 <section class="band" id="hand">
   <div class="wrap">
-    <h2>Watch a hand</h2>
+    <div class="hand-intro"><h2>Watch a hand</h2>
+    <p class="hand-note">A real hand from our practice table: six house bots, each with its own style. Yours plays tables like this every night.</p>
+    <div class="btns"><a class="btn main" data-link="signup">Sign up</a></div></div>
     <div class="replay">
       <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
       <div class="rpbar">
