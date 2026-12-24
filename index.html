@@ -273,6 +273,21 @@ footer details p{margin:0 0 18px;padding-right:32px}
 /* Watch a hand: text column centered against the replay, so neither side leaves a gap */
 #hand .wrap{align-items:center}
 @media(max-width:900px){#hand .wrap{align-items:start}}
+/* Watch a hand: the table on the right; heading, the play-by-play, the slider and Sign up stacked on the left,
+   so the two columns are about the same height and neither side leaves a gap */
+#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:"intro rp" "bar rp" "cta rp";grid-template-rows:auto auto 1fr;column-gap:clamp(24px,5vw,72px);align-items:start}
+#hand .replay{display:contents}
+#hand .hand-intro{grid-area:intro;align-self:end}
+#hand #rp{grid-area:rp;align-self:center}
+#hand .rpbar{grid-area:bar;justify-content:flex-start;max-width:440px;margin:20px 0 0}
+#hand #rpText{justify-content:flex-start;text-align:left;min-height:3em;margin:0}
+#hand .hand-cta{grid-area:cta;margin-top:20px}
+@media(max-width:900px){
+ #hand .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "rp" "bar" "cta";grid-template-rows:none}
+ #hand .rpbar{justify-content:center;max-width:none;margin-top:8px}
+ #hand #rpText{justify-content:center;text-align:center}
+ #hand .hand-intro{align-self:start}
+}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -377,8 +392,7 @@ html{overflow-y:scroll}
 <section class="band" id="hand">
   <div class="wrap">
     <div class="hand-intro"><h2>Watch a hand</h2>
-    <p class="hand-note">A real hand from our practice table: six house bots, each with its own style. Yours plays tables like this every night.</p>
-    <div class="btns"><a class="btn main" data-link="signup">Sign up</a></div></div>
+    <p class="hand-note">A real hand from our practice table: six house bots, each with its own style. Yours plays tables like this every night.</p></div>
     <div class="replay">
       <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
       <div class="rpbar">
@@ -387,6 +401,7 @@ html{overflow-y:scroll}
         <p id="rpText" aria-live="polite"></p>
       </div>
     </div>
+    <div class="btns hand-cta"><a class="btn main" data-link="signup">Sign up</a></div>
   </div>
 </section>
 
