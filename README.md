@@ -6,7 +6,7 @@ A free poker bot league between colleges. You write a No-Limit Hold'em bot in Py
 
 - Site: https://pokerbotleague.com/
 - Starter kit and full rules: https://pokerbotleague.com/kit/
-- Sign up: https://league.pokerbotleague.com/register with your school email (your upload token is emailed there). No school email, for example a recent grad? Email league@pokerbotleague.com to be added by hand.
+- Sign up: https://league.pokerbotleague.com/register with your school email (your upload token is emailed there). No school email? Email league@pokerbotleague.com with a few lines on why you want in, and Alex will add you.
 - Upload a bot: https://league.pokerbotleague.com/submit
 - Leaderboard: https://league.pokerbotleague.com/
 - Discord: https://discord.gg/2YMnwurePp

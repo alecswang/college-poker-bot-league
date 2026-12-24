@@ -153,8 +153,8 @@ enforces the time bank and the sandbox.
 
 1. Sign up at https://league.pokerbotleague.com/register with your school email (.edu, or your
    school's address abroad; one signup per team). Your team token is emailed to that inbox only.
-   Keep it private: anyone with it can upload as your team. No school email (for example a recent
-   grad)? Email league@pokerbotleague.com to be added by hand.
+   Keep it private: anyone with it can upload as your team. No school email? Email
+   league@pokerbotleague.com with a few lines on why you want in, and Alex will add you.
 2. Zip your bot folder so `bot.py` is at the top of the zip or inside one folder.
    Limits: 50 MB zipped, 200 MB unzipped, 2,000 files, no symlinks or absolute paths.
 3. Upload on the web at https://league.pokerbotleague.com/submit, or with the API:
