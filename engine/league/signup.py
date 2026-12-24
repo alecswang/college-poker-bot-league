@@ -45,8 +45,8 @@ def is_school_email(addr: str, extra=()) -> bool:
     return any(dom == d or dom.endswith("." + d) for d in known)
 
 
-NO_SCHOOL_EMAIL = ("Please use your school email (for example name@berkeley.edu). No school email? "
-                   "Email league@pokerbotleague.com and we'll add you by hand.")
+NO_SCHOOL_EMAIL = ("Please use your school email. No school email? Email league@pokerbotleague.com "
+                   "with a few lines on why you want in, and we'll add you by hand.")
 
 LINKEDIN_RE = re.compile(r"^(https?://)?([a-z]{2,3}\.)?linkedin\.com/\S+$", re.I)
 
@@ -110,8 +110,8 @@ def validate(v: dict[str, str], cfg: Config | None = None) -> list[str]:
         elif v["teammate_email"].lower() == v["email"].lower():
             errs.append("Your teammate needs their own email.")
         elif school_only and not is_school_email(v["teammate_email"], extra):
-            errs.append("Your teammate needs to use their school email too. No school email? "
-                        "Email league@pokerbotleague.com and we'll add them by hand.")
+            errs.append("Your teammate needs to use their school email too. No school email? Email "
+                        "league@pokerbotleague.com with a few lines on why you want in, and we'll add them by hand.")
         if v["teammate_linkedin"] and not LINKEDIN_RE.match(v["teammate_linkedin"]):
             errs.append("Your teammate's LinkedIn URL doesn't look right.")
     for k in ("links", "teammate_links"):

@@ -20,7 +20,7 @@ NAV_CSS = """
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pbl-links::-webkit-scrollbar{display:none}
-.pbl-links a{padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
 .pbl-links a:hover{background:#eef2fb}
 .pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
 .pbl-links a.pbl-cta{background:#d7262e;color:#fff;margin-left:6px;border-radius:0}
@@ -32,12 +32,19 @@ NAV_CSS = """
   .pbl-links a{padding:8px 8px;font-size:14px}
   .pbl-long{display:none}.pbl-short{display:inline}
 }
+@media(max-width:640px){
+  .pbl-links{flex-wrap:wrap;overflow:visible;gap:0;justify-content:flex-start;margin:0 -6px;width:calc(100% + 12px)}
+  .pbl-links a{padding:6px 7px;font-size:13.5px}
+  .pbl-links a.pbl-cta{margin-left:4px;padding:6px 9px}
+}
 """
 
 NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
   <a class="pbl-home" href="https://pokerbotleague.com/"><img src="https://pokerbotleague.com/favicon.svg" alt="" width="24" height="24"><span>College Poker Bot League</span></a>
   <div class="pbl-links">
-    <a href="https://pokerbotleague.com/kit/"><span class="pbl-long">Starter kit &amp; rules</span><span class="pbl-short">Kit &amp; rules</span></a>
+    <a href="https://pokerbotleague.com/">Home</a>
+    <a href="https://pokerbotleague.com/kit/">Starter kit</a>
+    <a href="https://pokerbotleague.com/rules/">Rules</a>
     <a href="https://league.pokerbotleague.com/">Leaderboard</a>
     <a href="https://league.pokerbotleague.com/submit">Upload</a>
     <a href="https://league.pokerbotleague.com/status">My bot</a>
