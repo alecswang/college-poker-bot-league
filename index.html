@@ -117,7 +117,23 @@ footer a{color:var(--blue);font-weight:600}
 .rpb:hover{box-shadow:3px 3px 0 var(--blue)}
 #rpText{flex:1 1 100%;order:-1;margin:0 0 4px;font-weight:600;min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}
 
+.dateline-band{padding-top:30px;padding-bottom:0}
+.dateline{list-style:none;margin:0 auto;padding:0;max-width:1340px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dateline li{border:2px solid var(--blue);padding:12px 14px;font-size:15px;line-height:1.35}
+.dateline li b{display:block;white-space:nowrap;color:var(--blue);font-weight:800;font-size:20px;letter-spacing:-.01em;margin-bottom:2px}
+.dateline li.hot{background:var(--red);border-color:var(--red);color:#fff}
+.dateline li.hot b{color:#fff}
+#how .steps{max-width:760px}
+.foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
+.foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
+.foot-contact .by{color:var(--soft);margin-top:18px}
+.codelink{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--blue);font:700 12px ui-monospace,Menlo,monospace;text-decoration:none;vertical-align:1px}
+footer details summary{color:var(--ink)}
 @media(max-width:760px){
+ .dateline{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dateline li b{font-size:clamp(14px,4.3vw,18px)}
+ .foot{grid-template-columns:minmax(0,1fr)}
  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
  .two,.faq,.hero{grid-template-columns:minmax(0,1fr)}
  .hero{padding-top:12px}
@@ -134,7 +150,7 @@ footer a{color:var(--blue);font-weight:600}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pbl-links::-webkit-scrollbar{display:none}
-.pbl-links a{padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
 .pbl-links a:hover{background:#eef2fb}
 .pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
 .pbl-links a.pbl-cta{background:#d7262e;color:#fff;margin-left:6px;border-radius:0}
@@ -145,6 +161,11 @@ footer a{color:var(--blue);font-weight:600}
   .pbl-links{width:100%;margin:0 -4px}
   .pbl-links a{padding:8px 8px;font-size:14px}
   .pbl-long{display:none}.pbl-short{display:inline}
+}
+@media(max-width:440px){
+  .pbl-links{flex-wrap:wrap;overflow:visible;row-gap:2px;gap:0;justify-content:space-between;margin:0 -6px;width:calc(100% + 12px)}
+  .pbl-links a{padding:6px 5px;font-size:13px}
+  .pbl-links a.pbl-cta{margin-left:0;padding:6px 7px}
 }
 </style>
 </head>
@@ -164,77 +185,40 @@ footer a{color:var(--blue);font-weight:600}
 <header class="herowrap">
  <div class="hero band">
   <div class="card">
-    <span class="season">Season 0 · Dec 28 – Jan 13</span>
+    <span class="season">Season 0 · Dec 28, 2026 – Jan 13, 2027</span>
     <h1>College Poker Bot League</h1>
     <p class="lede">You write a poker bot. Every night it plays bots from other schools, and you wake up to a new leaderboard.</p>
-    <p class="facts">Free, online, solo or with one friend.</p>
+    <p class="facts">Free and online. Any college student, solo or with one friend.</p>
     <div class="btns">
-      <a class="btn main" data-link="signup">I'm in</a>
-      <a class="btn" data-link="discord">Join the Discord</a>
+      <a class="btn main" data-link="signup">Sign up</a>
     </div>
   </div>
   <canvas class="trail" data-kind="hero" aria-hidden="true"></canvas>
  </div>
 </header>
 
-<section class="band" id="dates">
-  <div class="wrap">
-    <canvas class="trail strip" data-kind="chips" aria-hidden="true"></canvas>
-    <h2>The dates</h2>
-    <div class="dates">
-      <div class="d"><b>Dec 28</b><small>Mon</small><span>First night of games</span></div>
-      <div class="d"><b>Every night</b><small>Dec 28 – Jan 10</small><span>Games at 2 AM Pacific, a new leaderboard each morning. Tweak your bot and upload again whenever you want.</span></div>
-      <div class="d hot"><b>Jan 10</b><small>Sun</small><span>Last upload, by 11:59 PM Pacific</span></div>
-      <div class="d"><b>Jan 11–13</b><small>Mon – Wed</small><span>Top 32 play the finals, picked by the Jan 8–10 nights</span></div>
-    </div>
-    <p class="tz">You can join any night. Upload before midnight Pacific and your bot plays in that night's 2 AM games.</p>
-  </div>
+<section class="band dateline-band" aria-label="Dates">
+  <ul class="dateline">
+    <li><b>Dec 28, 2026</b> first night of games</li>
+    <li><b>Every night</b> games at 2 AM Pacific, new leaderboard each morning</li>
+    <li class="hot"><b>Jan 10, 2027</b> last upload, 11:59 PM Pacific</li>
+    <li><b>Jan 11 – 13, 2027</b> top 32 play the finals</li>
+  </ul>
 </section>
 
 <section class="band" id="how">
   <div class="wrap">
     <canvas class="trail strip" data-kind="bots" aria-hidden="true"></canvas>
-    <div class="two">
-      <div>
-        <h2>How it works</h2>
-        <ol class="steps">
-          <li><span>Grab the Python starter bot and play it against our house bots on your laptop.</span></li>
-          <li><span>Sign up and you get your upload token right away. Upload a zip, we check that it runs, and it's in that night's games.</span></li>
-          <li><span>Overnight, every bot plays 6,000 hands of 6-max No-Limit Hold'em: 10 tables of 600 hands, with new random opponents at each table.</span></li>
-          <li><span>In the morning, see where you landed, look through your hand logs, tweak, upload again.</span></li>
-        </ol>
-      </div>
-      <aside class="who">
-        <h2>Who can play</h2>
-        <p><b>Any college student, any school.</b> Solo or with one teammate, and it's free.</p>
-        <p><b>Built a bot for another pokerbots contest?</b> Bring it and see how it does against other schools.</p>
-      </aside>
-    </div>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span>Grab the Python <a data-link="kit">starter bot</a> and test it against our house bots on your laptop.</span></li>
+      <li><span>Sign up, get your upload token right away, and upload a zip. Upload before midnight Pacific to play that night.</span></li>
+      <li><span>Every night your bot plays 6,000 hands of 6-max No-Limit Hold'em against other teams. Check the leaderboard in the morning, tweak, upload again.</span></li>
+    </ol>
+    <p class="more">Stacks reset every hand, every deal is played from all 6 seats so luck mostly cancels out, and the leaderboard ranks your last 3 nights. The <a data-link="rules">full rules</a> have the rest.</p>
   </div>
 </section>
 
-<section class="band" id="rules">
-  <div class="wrap">
-    <canvas class="trail strip" data-kind="cards" aria-hidden="true"></canvas>
-    <h2>The rules, quickly</h2>
-    <dl class="rules">
-      <div class="r"><dt>Game</dt><dd>No-Limit Hold'em, 6 players a table</dd></div>
-      <div class="r"><dt>Stacks</dt><dd>100 big blinds, reset every hand</dd></div>
-      <div class="r"><dt>Hands per night</dt><dd>6,000 per bot, at randomly drawn tables</dd></div>
-      <div class="r"><dt>Score</dt><dd>Big blinds won per 1,000 hands, over your last 3 nights</dd></div>
-      <div class="r"><dt>Speed</dt><dd>1 second to make each move</dd></div>
-      <div class="r"><dt>Sandbox</dt><dd>No internet, 1 GB memory, 1 CPU</dd></div>
-      <div class="r"><dt>Language</dt><dd>Python 3.12, with numpy and pokerkit</dd></div>
-      <div class="r"><dt>If your bot breaks</dt><dd>It checks or folds for that move</dd></div>
-    </dl>
-    <div class="why">
-      <div><b>Why 6 players a table</b><p>It's the most common online format, and pots with several players are a lot harder to play than heads-up.</p></div>
-      <div><b>Why stacks reset every hand</b><p>Every hand starts fresh, so one lucky double-up doesn't snowball. Research bot matches score bots the same way, and results settle in days instead of weeks.</p></div>
-      <div><b>Why every deal is played 6 times</b><p>Each bot plays the same cards from every seat, so luck mostly cancels out. If you're on top, your bot's actually better, not just getting aces.</p></div>
-    </div>
-    <p class="more">The <a data-link="rules">full rules</a> have the rest.</p>
-  </div>
-</section>
 
 <section class="band" id="hand">
   <div class="wrap">
@@ -252,38 +236,21 @@ footer a{color:var(--blue);font-weight:600}
   </div>
 </section>
 
-<section class="band links" id="links">
-  <div class="wrap">
-    <canvas class="trail strip" data-kind="dots" aria-hidden="true"></canvas>
-    <h2>Links</h2>
-    <div class="btns">
-      <a class="btn main" data-link="signup">Sign up</a>
-      <a class="btn" data-link="upload">Upload your bot</a>
-      <a class="btn" data-link="discord">Discord</a>
-      <a class="btn" data-link="kit">Starter kit</a>
-      <a class="btn" data-link="rules">Full rules</a>
-      <a class="btn" data-link="board">Leaderboard</a>
-      <a class="btn" data-link="github">Code on GitHub</a>
-    </div>
-    <p class="mail">Questions? Ask in #help on the Discord, or email <a data-link="email"></a>.</p>
-    <p class="mail">Sponsors, schools and anyone else who wants to get involved: email <a data-link="email"></a>.</p>
-  </div>
-</section>
-
-<section class="band" id="faq">
-  <div class="wrap faq">
-    <h2>Stuff people ask</h2>
-    <div>
-    <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
-    <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night.</p></details>
-    <details><summary>How do I upload?</summary><p><a data-link="signup">Sign up</a> and your upload token shows on the next screen, and we email you a copy. Then zip your bot and send it on the <a data-link="upload">upload page</a>. Lost your token? <a data-link="lost">Get a new one</a>.</p></details>
-    <details><summary>What happens after Jan 10?</summary><p>Uploads lock, and the top 32 on the final leaderboard play a longer finals run Jan 11 to 13. The leaderboard ranks each bot's last 3 nights, so finalists are picked by the nights of Jan 8, 9 and 10 combined.</p></details>
-    </div>
-  </div>
-</section>
 
 <footer class="band">
-  <div class="wrap">Made by <a data-link="linkedin">Alex Wang</a> at Berkeley.</div>
+  <div class="wrap foot">
+    <div class="foot-faq">
+      <h2>Stuff people ask</h2>
+      <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
+      <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night. Lost your token? <a data-link="lost">Get a new one</a>.</p></details>
+      <details><summary>How are the finalists picked?</summary><p>Uploads lock on Jan 10. The leaderboard ranks each bot's last 3 nights, so the top 32 over the nights of Jan 8, 9 and 10 play a longer finals run Jan 11 to 13.</p></details>
+    </div>
+    <div class="foot-contact">
+      <p><b>Questions?</b> Ask in #help on the <a data-link="discord">Discord</a>, or email <a data-link="email"></a>.</p>
+      <p><b>Sponsors and schools:</b> email <a data-link="email"></a>.</p>
+      <p class="by">Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></p>
+    </div>
+  </div>
 </footer>
 
 <script>

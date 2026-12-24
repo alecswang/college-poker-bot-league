@@ -59,6 +59,11 @@ td,th{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);ve
 th{color:var(--soft);font-weight:600}
 .scroll{overflow-x:auto}
 .note{color:var(--soft);font-size:15px}
+.cmdrow.prompt pre{white-space:pre-wrap;word-break:break-word;max-height:none;font-size:14px;line-height:1.5}
+.cmdrow.prompt{flex-direction:column;gap:0}
+.cmdrow.prompt button{order:-1;align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px}
+.cmdrow.prompt pre{margin-top:0}
+.codelink{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--blue);font:700 12px ui-monospace,Menlo,monospace;text-decoration:none;vertical-align:1px}
 footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 @media(max-width:600px){dl.rules div{grid-template-columns:minmax(0,1fr)}ol.steps>li{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){canvas.trail{display:none}}
@@ -73,7 +78,7 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pbl-links::-webkit-scrollbar{display:none}
-.pbl-links a{padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
 .pbl-links a:hover{background:#eef2fb}
 .pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
 .pbl-links a.pbl-cta{background:#d7262e;color:#fff;margin-left:6px;border-radius:0}
@@ -84,6 +89,11 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
   .pbl-links{width:100%;margin:0 -4px}
   .pbl-links a{padding:8px 8px;font-size:14px}
   .pbl-long{display:none}.pbl-short{display:inline}
+}
+@media(max-width:440px){
+  .pbl-links{flex-wrap:wrap;overflow:visible;row-gap:2px;gap:0;justify-content:space-between;margin:0 -6px;width:calc(100% + 12px)}
+  .pbl-links a{padding:6px 5px;font-size:13px}
+  .pbl-links a.pbl-cta{margin-left:0;padding:6px 7px}
 }
 </style>
 </head>
@@ -103,32 +113,151 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 <header class="band">
   <div class="wrap">
     <canvas class="trail" aria-hidden="true"></canvas>
-    <h1>Starter kit and rules</h1>
+    <h1>Starter kit, rules and bot docs</h1>
     <p class="lede">Everything you need to get a bot into the College Poker Bot League, and every rule it plays by.</p>
-    <nav class="toc"><a href="#kit">Quick start</a><a href="#files">The files</a><a href="#write">Writing your bot</a><a href="#submit">Uploading</a><a href="#rules">Full rules</a><a href="#protocol">Protocol</a></nav>
+    <nav class="toc"><a href="#kit">Build it with your agent</a><a href="#write">Bot docs</a><a href="#submit">Uploading</a><a href="#rules">Full rules</a><a href="#files">The files</a></nav>
     <a class="back" data-link="site">Back to the league site</a>
   </div>
 </header>
 
 <section class="band" id="kit">
   <div class="wrap">
-    <h2>Quick start</h2>
-    <p>You need Python 3.9 or newer. Nothing else to install for local testing.</p>
-    <p>Quickest way is to clone the <a data-link="github">GitHub repo</a>, which already has everything set up in <code>starter-kit/</code>:</p>
-    <div class="cmdrow"><pre class="cmd" id="c0">git clone https://github.com/alecswang/college-poker-bot-league
-cd college-poker-bot-league/starter-kit</pre><button class="copy" data-copy="c0">Copy</button></div>
-    <p>Or copy the files from this page instead:</p>
-    <ol class="steps">
-      <li><b>Skip this if you cloned the repo.</b> Otherwise make a folder called <code>mybot</code> and save <code>bot.py</code>, <code>pokerbot.py</code> and <code>equity.py</code> from below into it. Save <code>localplay.py</code> next to the folder, not inside it.</li>
-      <li><b>Play a test match.</b> This puts your bot at a table with 5 house bots for 600 hands. It takes a few seconds.
-        <div class="cmdrow"><pre class="cmd" id="c1">python localplay.py mybot</pre><button class="copy" data-copy="c1">Copy</button></div>
-      </li>
-      <li><b>Make it better.</b> Change <code>act()</code> in <code>bot.py</code>, run it again and watch your score. Add <code>--deals 500</code> for a longer, less noisy run, or pass your folder twice to play two versions against each other.</li>
-      <li><b>Upload it.</b> Zip the folder so <code>bot.py</code> is at the top, and upload it with the token you get when you sign up. Details are under <a href="#submit">Uploading</a>.</li>
-    </ol>
-    <p class="note">The local table uses the league's format and protocol, so a bot that runs here should run there. It's a practice table, though: the official nightly matches run on the league engine, which also enforces the time bank and the sandbox.</p>
+    <h2>Build it with your coding agent</h2>
+    <p>Copy this and paste it into Claude Code, Cursor, Codex or any coding agent. It gets the starter kit, reads the bot docs, builds and tests a bot against house bots, and uploads it for your team.</p>
+    <p>First <a data-link="signup">sign up</a> to get your team token, then run <code>export LEAGUE_TOKEN=your-token</code> in the terminal your agent uses.</p>
+    <div class="cmdrow prompt"><pre class="cmd" id="c0">Build a poker bot for the College Poker Bot League and upload it for my team. Do every step yourself.
+
+1. Run: git clone https://github.com/alecswang/college-poker-bot-league
+   Then work in college-poker-bot-league/starter-kit.
+2. Read starter-kit/BOT_DOCS.md before writing any code. It has the rules, the bot interface, the time limits and the upload API.
+3. The starter bot is in mybot/. Run python localplay.py mybot --deals 500 and note its score (mbb/hand).
+4. Improve mybot/bot.py. Use only the Python standard library, numpy and pokerkit. Keep decisions fast (well under 100 ms per hand on average) and print debug output to stderr only. Keep a copy of the previous version and only keep a change if it scores better over 500 deals or more, for example: python localplay.py mybot mybot_old --deals 500
+5. When it clearly beats the starter bot, zip the mybot folder so bot.py is at the top of the zip.
+6. Upload it: curl -H &quot;Authorization: Bearer $LEAGUE_TOKEN&quot; -F file=@mybot.zip https://league.pokerbotleague.com/api/submit
+7. Check it passed: curl -H &quot;Authorization: Bearer $LEAGUE_TOKEN&quot; https://league.pokerbotleague.com/api/me/submissions
+   If it failed, read the report, fix the bot and upload again (one upload per 5 minutes).
+
+My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set, ask me for it. Never print it, commit it or save it in a file.</pre><button class="copy" data-copy="c0">Copy prompt</button></div>
+    <p class="note">Rather do it by hand? It's the same steps: everything is in the bot docs below, and in <a data-link="docsmd">BOT_DOCS.md</a> in the starter kit.</p>
   </div>
 </section>
+
+
+<section class="band" id="write">
+  <div class="wrap">
+    <h2>Bot docs</h2>
+    <p>Your bot is <code>mybot/bot.py</code>. Subclass <code>Bot</code>, write <code>act(self, s)</code> and return one action. The SDK in <code>pokerbot.py</code> handles all the messaging. The same docs, in one file for your agent: <a data-link="docsmd">BOT_DOCS.md</a>.</p>
+    <h3>Actions you can return</h3>
+    <div class="scroll"><table>
+      <tr><th>Call</th><th>What it does</th></tr>
+      <tr><td><code>fold()</code></td><td>Folds. If you could have checked, it counts as a check.</td></tr>
+      <tr><td><code>check()</code></td><td>Checks.</td></tr>
+      <tr><td><code>call()</code></td><td>Calls. With nothing to call, it counts as a check.</td></tr>
+      <tr><td><code>raise_to(x)</code></td><td>Bets or raises so your total bet on this street is <code>x</code>.</td></tr>
+      <tr><td><code>s.clamp_raise(x)</code></td><td>Same, but squeezed into the legal range. Calls or checks if you can't raise.</td></tr>
+      <tr><td><code>all_in()</code></td><td>Puts your whole stack in.</td></tr>
+    </table></div>
+    <h3>What <code>s</code> tells you</h3>
+    <div class="scroll"><table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>s.hole_cards</code>, <code>s.board</code></td><td>Cards like <code>"As"</code>, <code>"Td"</code>, <code>"7c"</code></td></tr>
+      <tr><td><code>s.street</code></td><td><code>preflop</code>, <code>flop</code>, <code>turn</code> or <code>river</code></td></tr>
+      <tr><td><code>s.seat</code></td><td>0 is the small blind, 1 the big blind, 5 the button</td></tr>
+      <tr><td><code>s.pot</code>, <code>s.to_call</code></td><td>Chips in the pot, and what it costs you to call</td></tr>
+      <tr><td><code>s.stacks</code>, <code>s.bets</code>, <code>s.folded</code></td><td>One entry per seat; bets are for this street</td></tr>
+      <tr><td><code>s.can_check</code>, <code>s.can_raise</code>, <code>s.min_raise</code>, <code>s.max_raise</code></td><td>What's legal right now</td></tr>
+      <tr><td><code>s.history</code></td><td>Every action so far this hand</td></tr>
+      <tr><td><code>s.players</code></td><td>Opponent ids by seat; they stay the same for a whole match, so you can track opponents</td></tr>
+      <tr><td><code>s.time_bank_ms</code></td><td>Time bank left, in milliseconds</td></tr>
+    </table></div>
+    <h3>Good to know</h3>
+    <ul>
+      <li>You can also use <code>on_start</code>, <code>on_hand_start</code> and <code>on_hand_end</code> to keep notes between hands. <code>on_hand_end</code> shows everyone's cards that reached showdown.</li>
+      <li>Print debug output to stderr only: <code>print(x, file=sys.stderr)</code>. stdout is how your bot talks to the engine.</li>
+      <li>You can import the Python standard library, <code>numpy</code> and <code>pokerkit</code>.</li>
+      <li>If your <code>act()</code> throws an error, the SDK checks or folds for you and keeps going.</li>
+    </ul>
+    <h3>Opponents and memory</h3>
+    <ul>
+      <li>Your bot runs as one process for a whole 600-hand match, so whatever it keeps in memory lasts for that match. Opponent ids (<code>p0</code> to <code>p5</code>) stay the same all match, and cards at showdown are shown to everyone, so you can model how each opponent plays.</li>
+      <li>Ids aren't team names, and nothing carries over between matches: each match starts a fresh process and your code folder is read-only.</li>
+      <li>You can still learn between nights: download your hand logs from My bot, study them, and ship precomputed tables or model weights in your zip (up to 200 MB unzipped).</li>
+    </ul>
+    <h3>Testing locally</h3>
+    <div class="cmdrow"><pre class="cmd" id="c1">python localplay.py mybot --deals 500</pre><button class="copy" data-copy="c1">Copy</button></div>
+    <p>Your bot plus 5 house bots, with the league's format and protocol. Pass two folders to play two versions at the same table. Scores swing a lot over a few hundred hands, so compare over 500 deals or more. The nightly games run on the league engine, which also enforces the time bank and the sandbox.</p>
+  </div>
+</section>
+
+<section class="band" id="protocol">
+  <div class="wrap">
+    <h2>Protocol</h2>
+    <p>You only need this if you skip the SDK. The engine sends one JSON object per line on stdin; your bot answers on stdout with one JSON line, echoing <code>id</code>.</p>
+    <pre>-&gt; {&quot;type&quot;:&quot;start&quot;,&quot;id&quot;:1,&quot;protocol&quot;:1,&quot;players&quot;:6,&quot;small_blind&quot;:50,&quot;big_blind&quot;:100,
+    &quot;starting_stack&quot;:10000,&quot;hands&quot;:600,&quot;you&quot;:&quot;p3&quot;}
+&lt;- {&quot;ready&quot;:true,&quot;id&quot;:1}                                  (within 10 s)
+-&gt; {&quot;type&quot;:&quot;hand_start&quot;,&quot;hand&quot;:0,&quot;seat&quot;:2,&quot;hole_cards&quot;:[&quot;As&quot;,&quot;Kd&quot;],&quot;players&quot;:[&quot;p1&quot;,...],&quot;button&quot;:5}
+-&gt; {&quot;type&quot;:&quot;act&quot;,&quot;id&quot;:2,&quot;hand&quot;:0,&quot;street&quot;:&quot;preflop&quot;,&quot;seat&quot;:2,&quot;hole_cards&quot;:[&quot;As&quot;,&quot;Kd&quot;],&quot;board&quot;:[],
+    &quot;pot&quot;:150,&quot;stacks&quot;:[9950,9900,10000,...],&quot;bets&quot;:[50,100,0,...],&quot;folded&quot;:[false,...],
+    &quot;to_call&quot;:100,&quot;legal&quot;:{&quot;fold&quot;:true,&quot;check&quot;:false,&quot;call&quot;:true,&quot;raise&quot;:{&quot;min&quot;:200,&quot;max&quot;:10000}},
+    &quot;history&quot;:[{&quot;seat&quot;:2,&quot;street&quot;:&quot;preflop&quot;,&quot;action&quot;:&quot;raise&quot;,&quot;amount&quot;:300}, ...],
+    &quot;players&quot;:[&quot;p1&quot;,...],&quot;time_bank_ms&quot;:59000}
+&lt;- {&quot;action&quot;:&quot;raise&quot;,&quot;amount&quot;:300,&quot;id&quot;:2}                 (fold | check | call | raise | allin)
+-&gt; {&quot;type&quot;:&quot;hand_end&quot;,&quot;hand&quot;:0,&quot;board&quot;:[...],&quot;payoffs&quot;:[...],&quot;shown&quot;:{&quot;2&quot;:[&quot;As&quot;,&quot;Kd&quot;]},&quot;history&quot;:[...]}
+-&gt; {&quot;type&quot;:&quot;end&quot;}
+</pre>
+    <ul>
+      <li>Seats: 0 is the small blind, 1 the big blind, and so on up to 5, the button.</li>
+      <li><code>raise.amount</code> is your total bet on this street after raising, between <code>legal.raise.min</code> and <code>legal.raise.max</code> (all-in). <code>bet</code> works the same as <code>raise</code>.</li>
+      <li>Answer <code>start</code> within 10 seconds.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="submit">
+  <div class="wrap">
+    <h2>Uploading</h2>
+    <ol class="steps">
+      <li><b><a data-link="signup">Sign up</a></b> on the league site. One signup per team.</li>
+      <li><b>Get your token.</b> It shows on screen right after you sign up, and we email you a copy. Keep it private, since anyone with it can upload as your team.</li>
+      <li><b>Zip your bot folder</b> with <code>bot.py</code> at the top of the zip (or inside one folder).</li>
+      <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it's in. Upload before midnight Pacific to play in that night's 2 AM games. Your latest working upload is the one that plays.</li>
+    </ol>
+    <p><a class="btn" data-link="upload">Upload your bot</a></p>
+    <h3>Or upload from the terminal</h3>
+    <div class="cmdrow"><pre class="cmd" id="c2">curl -H "Authorization: Bearer $LEAGUE_TOKEN" -F file=@mybot.zip https://league.pokerbotleague.com/api/submit
+curl -H "Authorization: Bearer $LEAGUE_TOKEN" https://league.pokerbotleague.com/api/me/submissions</pre><button class="copy" data-copy="c2">Copy</button></div>
+    <p>The first line uploads; the second shows each upload's status and test report. One upload per 5 minutes.</p>
+    <p class="note">Lost your token? <a data-link="lost">Get a new one</a>. Your uploads, match results and hand logs are on <a data-link="status">My bot</a>, using the same token.</p>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>Full rules</h2>
+    <dl class="rules">
+      <div><dt>Who can enter</dt><dd>College students from any school, solo or in a team of 2. One bot per team. It's free.</dd></div>
+      <div><dt>Dates</dt><dd><ul><li>Dec 28, 2026: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10, 2027: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13, 2027: finals for the top 32, picked by the nights of Jan 8 to 10</li></ul>You can join any night before uploads close.</dd></div>
+      <div><dt>Game</dt><dd>No-Limit Texas Hold'em, 6 players per table, blinds 50/100.</dd></div>
+      <div><dt>Stacks</dt><dd>10,000 chips (100 big blinds), reset to full at the start of every hand.</dd></div>
+      <div><dt>Why this format</dt><dd>6 players a table is the most common online format, and multiway pots are much harder than heads-up. Stacks reset every hand so one lucky double-up doesn't snowball and results settle in days instead of weeks, the same way research bot matches score bots.</dd></div>
+      <div><dt>Seating</dt><dd>Every deal is played 6 times, and each time every bot moves one seat. Each bot plays every seat's cards against the same opponents, so card luck mostly cancels out.</dd></div>
+      <div><dt>Nightly games</dt><dd>Games run once a night at 2 AM Pacific. Every working bot plays 10 tables of 600 hands (6,000 hands), with new randomly drawn opponents at each table. Uploads that pass their check by then play that night.</dd></div>
+      <div><dt>Score</dt><dd>Milli-big-blinds won per hand (mbb/hand), shown with a 95% confidence range.</dd></div>
+      <div><dt>Ranking</dt><dd>The leaderboard ranks bots on their last 3 nights.</dd></div>
+      <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the final leaderboard play a separate, longer run on Jan 11, 12 and 13. Since the leaderboard ranks each bot's last 3 nights, finalists are picked by the nights of Jan 8, 9 and 10 combined.</dd></div>
+      <div><dt>Time</dt><dd>1 second per decision, and a time bank of 100 seconds per 1,000 hands (about 100 ms a hand on average). If your time bank runs out, the engine checks or folds for your bot for the rest of that match.</dd></div>
+      <div><dt>Mistakes</dt><dd>A timeout, crash, unreadable reply or illegal move becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match. After that, or after 50 timeouts and illegal moves in one match, it's benched for the rest of that match.</dd></div>
+      <div><dt>Sandbox</dt><dd>Each bot runs in its own container: no internet, 1 GB memory, 1 CPU, 64 processes, read-only code and a small scratch folder in <code>/tmp</code>.</dd></div>
+      <div><dt>Language</dt><dd>Python 3.12 with <code>numpy</code> and <code>pokerkit</code>.</dd></div>
+      <div><dt>Uploads</dt><dd>A zip with <code>bot.py</code> at the top or inside one folder. At most 50 MB zipped, 200 MB unzipped and 2,000 files, with no symlinks or absolute paths. Every upload is tested against house bots before it can play.</dd></div>
+      <div><dt>Hand logs</dt><dd>After each match your team can download its hand history (your own cards plus any cards shown at showdown) and your bot's stderr. The full log with every card stays on the server in case of disputes.</dd></div>
+      <div><dt>Questions</dt><dd>Ask in #help on the <a data-link="discord">league Discord</a>, or email <a data-link="email"></a>.</dd></div>
+      <div><dt>Sponsors and other inquiries</dt><dd>Email <a data-link="email"></a>.</dd></div>
+    </dl>
+  </div>
+</section>
+
 
 <section class="band" id="files">
   <div class="wrap">
@@ -831,108 +960,7 @@ if __name__ == &quot;__main__&quot;:
   </div>
 </section>
 
-<section class="band" id="write">
-  <div class="wrap">
-    <h2>Writing your bot</h2>
-    <p>Subclass <code>Bot</code>, write <code>act(self, s)</code> and return one action. The SDK handles all the messaging.</p>
-    <h3>Actions you can return</h3>
-    <div class="scroll"><table>
-      <tr><th>Call</th><th>What it does</th></tr>
-      <tr><td><code>fold()</code></td><td>Folds. If you could have checked, it counts as a check.</td></tr>
-      <tr><td><code>check()</code></td><td>Checks.</td></tr>
-      <tr><td><code>call()</code></td><td>Calls. With nothing to call, it counts as a check.</td></tr>
-      <tr><td><code>raise_to(x)</code></td><td>Bets or raises so your total bet on this street is <code>x</code>.</td></tr>
-      <tr><td><code>s.clamp_raise(x)</code></td><td>Same, but squeezed into the legal range. Calls or checks if you can't raise.</td></tr>
-      <tr><td><code>all_in()</code></td><td>Puts your whole stack in.</td></tr>
-    </table></div>
-    <h3>What <code>s</code> tells you</h3>
-    <div class="scroll"><table>
-      <tr><th>Field</th><th>Meaning</th></tr>
-      <tr><td><code>s.hole_cards</code>, <code>s.board</code></td><td>Cards like <code>"As"</code>, <code>"Td"</code>, <code>"7c"</code></td></tr>
-      <tr><td><code>s.street</code></td><td><code>preflop</code>, <code>flop</code>, <code>turn</code> or <code>river</code></td></tr>
-      <tr><td><code>s.seat</code></td><td>0 is the small blind, 1 the big blind, 5 the button</td></tr>
-      <tr><td><code>s.pot</code>, <code>s.to_call</code></td><td>Chips in the pot, and what it costs you to call</td></tr>
-      <tr><td><code>s.stacks</code>, <code>s.bets</code>, <code>s.folded</code></td><td>One entry per seat; bets are for this street</td></tr>
-      <tr><td><code>s.can_check</code>, <code>s.can_raise</code>, <code>s.min_raise</code>, <code>s.max_raise</code></td><td>What's legal right now</td></tr>
-      <tr><td><code>s.history</code></td><td>Every action so far this hand</td></tr>
-      <tr><td><code>s.players</code></td><td>Opponent ids by seat; they stay the same for a whole match, so you can track opponents</td></tr>
-    </table></div>
-    <h3>Good to know</h3>
-    <ul>
-      <li>You can also use <code>on_start</code>, <code>on_hand_start</code> and <code>on_hand_end</code> to keep notes between hands. <code>on_hand_end</code> shows everyone's cards that reached showdown.</li>
-      <li>Print debug output to stderr only: <code>print(x, file=sys.stderr)</code>. stdout is how your bot talks to the engine.</li>
-      <li>You can import the Python standard library, <code>numpy</code> and <code>pokerkit</code>.</li>
-      <li>If your <code>act()</code> throws an error, the SDK checks or folds for you and keeps going.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="submit">
-  <div class="wrap">
-    <h2>Uploading</h2>
-    <ol class="steps">
-      <li><b><a data-link="signup">Sign up</a></b> on the league site. One signup per team.</li>
-      <li><b>Get your token.</b> It shows on screen right after you sign up, and we email you a copy. Keep it private, since anyone with it can upload as your team.</li>
-      <li><b>Zip your bot folder</b> with <code>bot.py</code> at the top of the zip (or inside one folder).</li>
-      <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it's in. Upload before midnight Pacific to play in that night's 2 AM games. Your latest working upload is the one that plays.</li>
-    </ol>
-    <p><a class="btn" data-link="upload">Upload your bot</a></p>
-    <p class="note">Lost your token? <a data-link="lost">Get a new one</a>. Your uploads, match results and hand logs are on <a data-link="status">My bot</a>, using the same token.</p>
-  </div>
-</section>
-
-<section class="band" id="rules">
-  <div class="wrap">
-    <h2>Full rules</h2>
-    <dl class="rules">
-      <div><dt>Who can enter</dt><dd>College students from any school, solo or in a team of 2. One bot per team. It's free.</dd></div>
-      <div><dt>Dates</dt><dd><ul><li>Dec 28: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13: finals for the top 32, picked by the nights of Jan 8 to 10</li></ul>You can join any night before uploads close.</dd></div>
-      <div><dt>Game</dt><dd>No-Limit Texas Hold'em, 6 players per table, blinds 50/100.</dd></div>
-      <div><dt>Stacks</dt><dd>10,000 chips (100 big blinds), reset to full at the start of every hand.</dd></div>
-      <div><dt>Why this format</dt><dd>6 players a table is the most common online format, and multiway pots are much harder than heads-up. Stacks reset every hand so one lucky double-up doesn't snowball and results settle in days instead of weeks, the same way research bot matches score bots.</dd></div>
-      <div><dt>Seating</dt><dd>Every deal is played 6 times, and each time every bot moves one seat. Each bot plays every seat's cards against the same opponents, so card luck mostly cancels out.</dd></div>
-      <div><dt>Nightly games</dt><dd>Games run once a night at 2 AM Pacific. Every working bot plays 10 tables of 600 hands (6,000 hands), with new randomly drawn opponents at each table. Uploads that pass their check by then play that night.</dd></div>
-      <div><dt>Score</dt><dd>Milli-big-blinds won per hand (mbb/hand), shown with a 95% confidence range.</dd></div>
-      <div><dt>Ranking</dt><dd>The leaderboard ranks bots on their last 3 nights.</dd></div>
-      <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the final leaderboard play a separate, longer run on Jan 11, 12 and 13. Since the leaderboard ranks each bot's last 3 nights, finalists are picked by the nights of Jan 8, 9 and 10 combined.</dd></div>
-      <div><dt>Time</dt><dd>1 second per decision, and a time bank of 100 seconds per 1,000 hands (about 100 ms a hand on average). If your time bank runs out, the engine checks or folds for your bot for the rest of that match.</dd></div>
-      <div><dt>Mistakes</dt><dd>A timeout, crash, unreadable reply or illegal move becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match. After that, or after 50 timeouts and illegal moves in one match, it's benched for the rest of that match.</dd></div>
-      <div><dt>Sandbox</dt><dd>Each bot runs in its own container: no internet, 1 GB memory, 1 CPU, 64 processes, read-only code and a small scratch folder in <code>/tmp</code>.</dd></div>
-      <div><dt>Language</dt><dd>Python 3.12 with <code>numpy</code> and <code>pokerkit</code>.</dd></div>
-      <div><dt>Uploads</dt><dd>A zip with <code>bot.py</code> at the top or inside one folder. At most 50 MB zipped, 200 MB unzipped and 2,000 files, with no symlinks or absolute paths. Every upload is tested against house bots before it can play.</dd></div>
-      <div><dt>Hand logs</dt><dd>After each match your team can download its hand history (your own cards plus any cards shown at showdown) and your bot's stderr. The full log with every card stays on the server in case of disputes.</dd></div>
-      <div><dt>Questions</dt><dd>Ask in #help on the <a data-link="discord">league Discord</a>, or email <a data-link="email"></a>.</dd></div>
-      <div><dt>Sponsors and other inquiries</dt><dd>Email <a data-link="email"></a>.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="band" id="protocol">
-  <div class="wrap">
-    <h2>Protocol</h2>
-    <p>You only need this if you skip the SDK. The engine sends one JSON object per line on stdin; your bot answers on stdout with one JSON line, echoing <code>id</code>.</p>
-    <pre>-&gt; {&quot;type&quot;:&quot;start&quot;,&quot;id&quot;:1,&quot;protocol&quot;:1,&quot;players&quot;:6,&quot;small_blind&quot;:50,&quot;big_blind&quot;:100,
-    &quot;starting_stack&quot;:10000,&quot;hands&quot;:600,&quot;you&quot;:&quot;p3&quot;}
-&lt;- {&quot;ready&quot;:true,&quot;id&quot;:1}                                  (within 10 s)
--&gt; {&quot;type&quot;:&quot;hand_start&quot;,&quot;hand&quot;:0,&quot;seat&quot;:2,&quot;hole_cards&quot;:[&quot;As&quot;,&quot;Kd&quot;],&quot;players&quot;:[&quot;p1&quot;,...],&quot;button&quot;:5}
--&gt; {&quot;type&quot;:&quot;act&quot;,&quot;id&quot;:2,&quot;hand&quot;:0,&quot;street&quot;:&quot;preflop&quot;,&quot;seat&quot;:2,&quot;hole_cards&quot;:[&quot;As&quot;,&quot;Kd&quot;],&quot;board&quot;:[],
-    &quot;pot&quot;:150,&quot;stacks&quot;:[9950,9900,10000,...],&quot;bets&quot;:[50,100,0,...],&quot;folded&quot;:[false,...],
-    &quot;to_call&quot;:100,&quot;legal&quot;:{&quot;fold&quot;:true,&quot;check&quot;:false,&quot;call&quot;:true,&quot;raise&quot;:{&quot;min&quot;:200,&quot;max&quot;:10000}},
-    &quot;history&quot;:[{&quot;seat&quot;:2,&quot;street&quot;:&quot;preflop&quot;,&quot;action&quot;:&quot;raise&quot;,&quot;amount&quot;:300}, ...],
-    &quot;players&quot;:[&quot;p1&quot;,...],&quot;time_bank_ms&quot;:59000}
-&lt;- {&quot;action&quot;:&quot;raise&quot;,&quot;amount&quot;:300,&quot;id&quot;:2}                 (fold | check | call | raise | allin)
--&gt; {&quot;type&quot;:&quot;hand_end&quot;,&quot;hand&quot;:0,&quot;board&quot;:[...],&quot;payoffs&quot;:[...],&quot;shown&quot;:{&quot;2&quot;:[&quot;As&quot;,&quot;Kd&quot;]},&quot;history&quot;:[...]}
--&gt; {&quot;type&quot;:&quot;end&quot;}
-</pre>
-    <ul>
-      <li>Seats: 0 is the small blind, 1 the big blind, and so on up to 5, the button.</li>
-      <li><code>raise.amount</code> is your total bet on this street after raising, between <code>legal.raise.min</code> and <code>legal.raise.max</code> (all-in). <code>bet</code> works the same as <code>raise</code>.</li>
-      <li>Answer <code>start</code> within 10 seconds.</li>
-    </ul>
-  </div>
-</section>
-
-<footer class="band"><div class="wrap">College Poker Bot League, Season 0. Made by <a data-link="linkedin">Alex Wang</a>. Code on <a data-link="github">GitHub</a>.</div></footer>
+<footer class="band"><div class="wrap">College Poker Bot League, Season 0. Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></div></footer>
 
 <script>
 {
@@ -947,6 +975,7 @@ if __name__ == &quot;__main__&quot;:
     "github": "https://github.com/alecswang/college-poker-bot-league",
     "linkedin": "https://www.linkedin.com/in/alecswang/",
     "email": "alecs_wang@berkeley.edu",
+    "docsmd": "https://github.com/alecswang/college-poker-bot-league/blob/main/starter-kit/BOT_DOCS.md",
     "site": "../"
 };
 
@@ -958,11 +987,12 @@ if __name__ == &quot;__main__&quot;:
   }
 
   for (const b of document.querySelectorAll("button.copy")) {
+    const label = b.textContent;
     b.addEventListener("click", async () => {
       const text = document.getElementById(b.dataset.copy).textContent;
       try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
       catch (e) { b.textContent = "Select and copy"; }
-      setTimeout(() => { b.textContent = "Copy"; }, 1600);
+      setTimeout(() => { b.textContent = label; }, 1600);
     });
   }
 
