@@ -69,6 +69,17 @@ th{color:var(--soft);font-weight:600}
 footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 @media(max-width:600px){dl.rules div{grid-template-columns:minmax(0,1fr)}ol.steps>li{padding-left:44px}}
 @media(prefers-reduced-motion:reduce){canvas.trail{display:none}}
+@media(max-width:600px){
+ .band{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:28px}
+ ol.steps>li{padding-left:36px;padding-bottom:16px}
+ pre{font-size:12.5px;padding:10px 12px}
+ pre.cmd{border-left-width:3px}
+ .cmdrow.prompt pre{font-size:12.5px;line-height:1.5;max-height:340px;overflow-y:auto}
+ dl.rules div{padding:14px 0;gap:4px}
+ dl.rules dd ul{margin-bottom:8px}
+ dl.rules dd li{margin:3px 0}
+ table{font-size:14px}
+}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");

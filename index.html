@@ -126,6 +126,14 @@ footer a{color:var(--blue);font-weight:600}
 .dateline li.hot b{color:#fff}
 #how .steps,#how .more{max-width:min(820px,62%)}
 @media(max-width:960px){#how .steps,#how .more{max-width:820px}}
+@media(max-width:600px){
+ .band{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:30px}
+ .dateline-band{padding-top:22px;padding-bottom:0}
+ .dateline{gap:8px}.dateline li{padding:10px 12px;font-size:14px}
+ ol.steps li{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:14px 0}
+ ol.steps li::before{font-size:28px}
+ h2{margin-bottom:12px}
+}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
