@@ -85,6 +85,12 @@ a{color:var(--blue)}
 p.sub{color:var(--ink);font-size:var(--t3);line-height:1.5;margin:14px 0 32px}
 h1{margin:0;line-height:1.02}
 .season{display:none}
+/* the same small moving cards beside the title as the starter kit and rules pages */
+main.wrap{position:relative}
+main.wrap>h1,main.wrap>p.sub{max-width:820px}
+canvas.trail{position:absolute;top:56px;right:max(20px,5vw,calc((100% - 1200px)/2));width:min(340px,calc(100% - 2 * max(20px,5vw,calc((100% - 1200px)/2)) - 860px));height:130px;pointer-events:none;max-width:none}
+@media(max-width:1240px){canvas.trail{display:none}}
+@media(prefers-reduced-motion:reduce){canvas.trail{display:none}}
 h1+.err,h1+form{margin-top:24px}
 @media(max-width:600px){.wrap{padding-top:36px}p.sub{font-size:var(--t4)}}
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
@@ -126,6 +132,43 @@ def nav(active: str = "") -> str:
     return out
 
 
+TRAIL_JS = """{
+  // A card flipping along its path, drawn again at earlier points as echo frames.
+  const cv = document.querySelector("canvas.trail");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (cv && !still) {
+    const c = cv.getContext("2d");
+    const INK = "#16201b", RED = "#c8262c", BLUE = "#0d5c43";
+    let W = 0, H = 0;
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
+    };
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    let clock = 0, last = 0;
+    const draw = dt => {
+      clock += dt * (1 + 0.4 * Math.sin(clock * 0.0003));
+      c.clearRect(0, 0, W, H);
+      const s = H * 0.58, head = (clock / 12000) % 1, n = 18;
+      for (let i = n - 1; i >= 0; i--) {
+        const u = ((head - i * 0.035) % 1 + 1) % 1, t = u < 0.5 ? u * 2 : 2 - u * 2, m = s * 0.65;
+        const x = m + (W - 2 * m) * t, y = H * 0.52 + Math.sin(u * Math.PI * 2) * H * 0.1, rot = u * Math.PI * 4;
+        c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = i === 0 ? 1 : 0.1 + 0.55 * (1 - i / n) ** 1.5;
+        rr(-s * 0.35, -s / 2, s * 0.7, s, s * 0.07); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke();
+        rr(-s * 0.29, -s * 0.44, s * 0.58, s * 0.88, s * 0.04); c.fillStyle = i % 2 ? RED : BLUE; c.fill();
+        c.restore();
+      }
+      c.globalAlpha = 1;
+    };
+    const ro = new ResizeObserver(() => { size(); draw(0); });
+    ro.observe(cv); size(); draw(0);
+    const loop = t => { if (t - last > 33) { draw(Math.min(t - last, 100)); last = t; } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+}"""
+
+
 def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
     e = html.escape
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -134,7 +177,8 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>{NAV_CSS}
 {CSS}</style></head><body>{nav(active)}
-<main class="wrap{' wide' if wide else ''}">{inner}</main>
+<main class="wrap{' wide' if wide else ''}"><canvas class="trail" aria-hidden="true"></canvas>{inner}</main>
+<script>{TRAIL_JS}</script>
 </body></html>"""
 
 
