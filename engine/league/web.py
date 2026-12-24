@@ -5,6 +5,7 @@ Run:  python -m league serve --port 8080
 from __future__ import annotations
 
 import gzip
+import hmac
 import html
 import io
 import json
@@ -29,7 +30,7 @@ PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport con
 <title>{title}</title><style>body{{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}}
 input,button{{font:inherit;padding:.4rem;margin:.2rem 0}}label{{display:block;margin-top:.6rem}}code,pre{{background:#f4f4f4;padding:.1rem .3rem}}
 pre{{padding:.6rem;overflow:auto}}nav a{{margin-right:1rem}}</style></head><body>
-<nav><a href="/">Leaderboard</a><a href="/register">Register</a><a href="/submit">Submit a bot</a><a href="/status">My bot</a><a href="/starter.zip">Starter bot</a></nav>
+<nav><a href="/">Leaderboard</a><a href="/register">Sign up</a><a href="/submit">Submit a bot</a><a href="/status">My bot</a><a href="/starter.zip">Starter bot</a></nav>
 {body}</body></html>"""
 
 
@@ -67,12 +68,15 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     def index():
         return HTMLResponse(render_html(compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind))
-                            .replace("<body>", '<body><nav><a href="/register">Register</a> &middot; '
+                            .replace("<body>", '<body><nav><a href="/register">Sign up</a> &middot; '
                                      '<a href="/submit">Submit a bot</a> &middot; <a href="/status">My bot</a> &middot; '
                                      '<a href="/starter.zip">Starter bot</a></nav>', 1))
 
     @app.get("/register", response_class=HTMLResponse)
     def register_page():
+        if not cfg.public_registration:
+            return page("Register", f"""<h1>Sign up</h1><p>Teams sign up with the <a href="{html.escape(cfg.signup_url)}">signup form</a>.
+We email your team's upload token within a few minutes (or when uploads open on Dec 27).</p>""")
         code = '<label>Registration code <input name=code required></label>' if cfg.registration_code else ""
         return page("Register", f"""<h1>Register a team</h1><form method=post action="/register">
 <label>Team name <input name=team_name required maxlength=40></label>
@@ -82,6 +86,8 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
 
     @app.post("/register", response_class=HTMLResponse)
     def register_form(team_name: str = Form(...), school: str = Form(""), contact: str = Form(""), code: str = Form("")):
+        if not cfg.public_registration:
+            raise HTTPException(404)
         try:
             _, token = _register(team_name, school, contact, code)
         except HTTPException as e:
@@ -160,6 +166,8 @@ Every upload is smoke-tested against house bots before it can play.</p>
 
     @app.post("/api/register")
     async def api_register(req: Request):
+        if not cfg.public_registration:
+            raise HTTPException(404, "registration is through the signup form")
         body = await req.json()
         team_id, token = _register(body.get("team_name", ""), body.get("school", ""),
                                    body.get("contact", ""), body.get("code", ""))
@@ -205,6 +213,51 @@ Every upload is smoke-tested against house bots before it can play.</p>
     @app.get("/api/leaderboard")
     def api_leaderboard(label: str = "nightly"):
         return JSONResponse(compute(store, label, cfg.nightly.rank_window_nights, cfg.game.big_blind))
+
+    # ---------- admin API (used by the signup form's Apps Script) ----------
+    def require_admin(key: str | None):
+        if not cfg.admin_token:
+            raise HTTPException(404)
+        if not key or not hmac.compare_digest(key.encode(), cfg.admin_token.encode()):
+            raise HTTPException(401, "bad admin key")
+
+    @app.post("/api/admin/teams")
+    async def admin_upsert_team(req: Request, x_admin_key: str | None = Header(None)):
+        """Create a team from one signup (or re-issue its token). Body: response_id, team_name,
+        school, email, name, and optional teammate_name / teammate_email / teammate_school."""
+        require_admin(x_admin_key)
+        b = await req.json()
+        email = str(b.get("email", "")).strip()
+        team_name = str(b.get("team_name", "")).strip()
+        if not email or not team_name:
+            raise HTTPException(400, "team_name and email are required")
+        members = [{"name": str(b.get("name", ""))[:80], "email": email[:120], "school": str(b.get("school", ""))[:60]}]
+        if b.get("teammate_email") or b.get("teammate_name"):
+            members.append({"name": str(b.get("teammate_name", ""))[:80], "email": str(b.get("teammate_email", ""))[:120],
+                            "school": str(b.get("teammate_school", ""))[:60]})
+        schools = sorted({m["school"].strip() for m in members if m["school"].strip()})
+        res = store.upsert_team_from_signup(str(b.get("response_id", ""))[:100], team_name, " / ".join(schools),
+                                            email, members)
+        log.info("admin: team %s %s (%s)", res["team_id"], "re-issued" if res["existing"] else "created", res["team_name"])
+        return res
+
+    @app.post("/api/admin/teams/{team_id}/token")
+    def admin_rotate(team_id: int, x_admin_key: str | None = Header(None)):
+        require_admin(x_admin_key)
+        team = store.team(team_id)
+        if not team:
+            raise HTTPException(404, "no such team")
+        return {"team_id": team_id, "team_name": team["name"], "token": store.rotate_token(team_id)}
+
+    @app.get("/api/admin/teams")
+    def admin_list(x_admin_key: str | None = Header(None)):
+        require_admin(x_admin_key)
+        out = []
+        for t in store.teams():
+            subs = store.submissions_for(t["id"])
+            out.append({"team_id": t["id"], "team_name": t["name"], "school": t["school"], "contact": t["contact"],
+                        "submissions": len(subs), "active": any(s["status"] == "active" for s in subs)})
+        return out
 
     @app.get("/healthz")
     def healthz():

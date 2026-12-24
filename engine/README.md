@@ -97,16 +97,18 @@ One JSON object per line on stdin; answer on stdout with one JSON line, echoing 
 
 ## Running the league
 
-Signup flow for Season 0: teams sign up with the Google Form. For each signup, an organizer runs
-`python -m league register "<team>" --school "<school>" --contact "<email>"`, which prints the team's
-upload token, and emails that token to the team. Set `registration_code` in the config so the site's
-public /register page needs a code and only organizers can create teams.
+Teams sign up on the Google Form. A script bound to the form (`deploy/signup-form/Code.gs`) calls
+`POST /api/admin/teams` with the admin key, which creates the team (or re-issues the token if the same
+person signs up again) and returns a token; the script then emails it from the form owner's Gmail.
+The public `/register` page is off by default (`public_registration`). Go-live steps: deploy/SETUP.md.
 
 ```bash
 pip install -r requirements.txt
 export LEAGUE_CONFIG=deploy/config.example.json     # or edit league/config.py defaults
 python -m league serve --port 8080                  # web app + background submission checks
 python -m league register "Golden Bears" --school Berkeley --contact team@example.edu   # prints the team token
+python -m league import-signups responses.csv       # fallback: form CSV export -> teams + tokens.csv
+python -m league token TEAM_ID                      # new token for a team that lost theirs
 python -m league submit TOKEN mybot.zip && python -m league worker --once
 python -m league nightly                            # all active bots; writes data/public/leaderboard_nightly.html
 python -m league finals --top 32 --rounds 50        # top 32 on the leaderboard (last 3 nights), label "finals"
@@ -129,24 +131,18 @@ cards stays on the server for disputes.
   each table takes 6 minutes, so about 2.5 hours on 4 vCPU or 1.25 hours on 8 vCPU.
 * Finals, top 32 x 50 rounds: 300 tables, roughly 15 minutes typical and under 4 hours worst case on 8 vCPU.
 
-## Hosting options (prices read on the providers' pages, Dec 2026)
+## Hosting (prices read on the providers' pages, Dec 24, 2026)
 
-One server runs everything: web app, submission checks and nightly matches, with each bot in its
-own docker container. Recommended: 4 vCPU / 8 GB.
+One server runs everything: web app, upload checks and nightly matches, each bot in its own docker
+container. Go-live steps, DNS record and the signup email script: **[deploy/SETUP.md](deploy/SETUP.md)**.
 
 | Option | Specs | Price | Notes |
 |---|---|---|---|
-| Hetzner CPX32, Helsinki or Nuremberg | 4 vCPU, 8 GB | €30.49-35.99/mo | cheapest; servers in Europe add latency to the web page only |
-| Hetzner CPX31, Ashburn or Hillsboro | 4 vCPU, 8 GB | €62.99/mo | US location |
-| DigitalOcean Basic droplet | 4 vCPU, 8 GB | $48/mo | US locations; new accounts often get trial credit |
-| Oracle Cloud Always Free (Arm) | 2 OCPU, 12 GB | $0 | fine for a pilot of ~20 teams; free capacity is often hard to get |
-| Your laptop / a lab machine | - | $0 | fine for the first nights; needs to stay on and be reachable |
-
-Billing is hourly on Hetzner and DigitalOcean, so running Dec 28 - Jan 13 costs about half a month.
-Domain plus HTTPS: Caddy issues certificates for free; a domain is optional (an IP works for a pilot).
-
-Deploy (after review): copy this folder to the server and run `sudo deploy/setup.sh`, then put the
-domain in `/etc/caddy/Caddyfile`.
+| DigitalOcean Basic | 4 vCPU, 8 GB | $48/mo | billed per second with a monthly cap |
+| Vultr Regular Performance | 4 vCPU, 8 GB | $40/mo ($0.06/hr) | |
+| DigitalOcean / Vultr | 2 vCPU, 4 GB | $24 / $20 per month | enough for a small field, little slack |
+| Hetzner CPX32 (EU) | 4 vCPU, 8 GB | €30.49-35.99/mo | every plan showed "currently unavailable"; Hetzner has limited new customers since June 2026 |
+| Oracle Cloud Always Free | 2 OCPU, 12 GB (Arm) | $0 | free capacity is often hard to get |
 
 ## Security model
 

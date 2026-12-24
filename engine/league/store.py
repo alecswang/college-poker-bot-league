@@ -50,6 +50,10 @@ class Store:
         self.path = self.data_dir / "league.sqlite3"
         with self.conn() as c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(teams)")}
+            if "external_id" not in cols:  # added Dec 24: link a team to its signup form response
+                c.execute("ALTER TABLE teams ADD COLUMN external_id TEXT DEFAULT ''")
+                c.execute("ALTER TABLE teams ADD COLUMN members TEXT DEFAULT '[]'")
 
     @contextmanager
     def conn(self):
@@ -69,6 +73,46 @@ class Store:
             cur = c.execute("INSERT INTO teams(name, school, contact, token_hash, created_at) VALUES (?,?,?,?,?)",
                             (name, school, contact, hash_token(token), time.time()))
             return cur.lastrowid, token
+
+    def upsert_team_from_signup(self, external_id: str, name: str, school: str, contact: str,
+                                members: list[dict]) -> dict:
+        """Create (or re-issue) a team for one signup. Matching is by form response id, then by
+        contact email, so a resubmitted or edited form never makes a second team. A taken team
+        name gets a number added. Always returns a fresh token (the old one stops working)."""
+        name = " ".join(name.split())[:40] or "Unnamed team"
+        token = secrets.token_urlsafe(24)
+        with self.conn() as c:
+            row = None
+            if external_id:
+                row = c.execute("SELECT * FROM teams WHERE external_id=?", (external_id,)).fetchone()
+            if row is None and contact:
+                row = c.execute("SELECT * FROM teams WHERE lower(contact)=lower(?) ORDER BY id LIMIT 1",
+                                (contact,)).fetchone()
+            final = name
+            k = 2
+            while True:
+                clash = c.execute("SELECT id FROM teams WHERE lower(name)=lower(?)", (final,)).fetchone()
+                if clash is None or (row is not None and clash[0] == row["id"]):
+                    break
+                final = f"{name[:36]} {k}"
+                k += 1
+            if row is None:
+                cur = c.execute(
+                    "INSERT INTO teams(name, school, contact, token_hash, created_at, external_id, members)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (final, school[:60], contact[:120], hash_token(token), time.time(), external_id,
+                     json.dumps(members)))
+                return {"team_id": cur.lastrowid, "team_name": final, "token": token, "existing": False}
+            c.execute("UPDATE teams SET name=?, school=?, contact=?, token_hash=?, external_id=?, members=? WHERE id=?",
+                      (final, school[:60], contact[:120], hash_token(token), external_id or row["external_id"],
+                       json.dumps(members), row["id"]))
+            return {"team_id": row["id"], "team_name": final, "token": token, "existing": True}
+
+    def rotate_token(self, team_id: int) -> str:
+        token = secrets.token_urlsafe(24)
+        with self.conn() as c:
+            c.execute("UPDATE teams SET token_hash=? WHERE id=?", (hash_token(token), team_id))
+        return token
 
     def team_by_token(self, token: str):
         with self.conn() as c:

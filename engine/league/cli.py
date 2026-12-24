@@ -2,6 +2,8 @@
 
   play BOT_DIR [BOT_DIR ...]   local simulator (fills empty seats with house bots)
   register NAME                create a team, print its token
+  import-signups CSV           create teams from the signup form's CSV export, write their tokens
+  token TEAM_ID                issue a new token for a team (the old one stops working)
   submit TEAM_TOKEN ZIP        submit a bot zip
   worker [--once]              smoke-test pending submissions
   nightly                      run tonight's matches for all active bots
@@ -94,6 +96,13 @@ def main(argv=None):
     p.add_argument("--school", default="")
     p.add_argument("--contact", default="")
 
+    p = sub.add_parser("import-signups")
+    p.add_argument("csv", help="CSV export of the signup form responses")
+    p.add_argument("--out", default="tokens.csv", help="where to write team, email, token")
+
+    p = sub.add_parser("token")
+    p.add_argument("team_id", type=int)
+
     p = sub.add_parser("submit")
     p.add_argument("token")
     p.add_argument("zip")
@@ -133,6 +142,40 @@ def main(argv=None):
     if a.cmd == "register":
         team_id, token = store.create_team(a.name, a.school, a.contact)
         print(f"team {team_id} '{a.name}' token: {token}")
+    elif a.cmd == "import-signups":
+        import csv
+        rows = list(csv.DictReader(open(a.csv, newline="", encoding="utf-8-sig")))
+
+        def col(row, *words, exclude="teammate"):
+            for k, v in row.items():
+                lk = (k or "").lower()
+                if all(w in lk for w in words) and (exclude is None or exclude not in lk):
+                    return (v or "").strip()
+            return ""
+
+        with open(a.out, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["team_id", "team_name", "email", "teammate_email", "token", "existing"])
+            for row in rows:
+                email = col(row, "email")
+                if not email:
+                    continue
+                members = [{"name": col(row, "full name"), "email": email, "school": col(row, "school")}]
+                t_email = col(row, "teammate", "email", exclude=None)
+                if t_email or col(row, "teammate", "name", exclude=None):
+                    members.append({"name": col(row, "teammate", "name", exclude=None), "email": t_email,
+                                    "school": col(row, "teammate", "school", exclude=None)})
+                schools = " / ".join(sorted({m["school"] for m in members if m["school"]}))
+                ext = "csv:" + (col(row, "timestamp") + "|" + email).lower()
+                r = store.upsert_team_from_signup(ext, col(row, "team name"), schools, email, members)
+                w.writerow([r["team_id"], r["team_name"], email, t_email, r["token"], r["existing"]])
+                print(f"team {r['team_id']:>4} {r['team_name']:30} {email}{' (re-issued)' if r['existing'] else ''}")
+        print(f"tokens written to {a.out} (keep it private)")
+    elif a.cmd == "token":
+        team = store.team(a.team_id)
+        if not team:
+            sys.exit("no such team")
+        print(f"team {a.team_id} '{team['name']}' new token: {store.rotate_token(a.team_id)}")
     elif a.cmd == "submit":
         team = store.team_by_token(a.token)
         if not team:

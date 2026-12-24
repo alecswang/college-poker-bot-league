@@ -1,7 +1,8 @@
-# Replace with your domain; Caddy gets the HTTPS certificate automatically.
+# setup.sh swaps in your domain. Caddy gets and renews the HTTPS certificate by itself.
 league.example.org {
     request_body {
         max_size 60MB
     }
+    encode gzip
     reverse_proxy 127.0.0.1:8080
 }

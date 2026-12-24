@@ -1,6 +1,7 @@
 [Unit]
-Description=Poker bot league web app (registration, uploads, leaderboard)
+Description=Poker bot league web app (uploads, team pages, leaderboard, admin API)
 After=network-online.target docker.service
+Wants=docker.service
 
 [Service]
 User=league
@@ -8,6 +9,8 @@ WorkingDirectory=/srv/league/engine
 Environment=LEAGUE_CONFIG=/srv/league/config.json
 ExecStart=/srv/league/venv/bin/python -m league serve --host 127.0.0.1 --port 8080
 Restart=always
+# if memory runs out, the kernel kills a bot container, not the web app
+OOMScoreAdjust=-500
 
 [Install]
 WantedBy=multi-user.target

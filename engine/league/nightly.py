@@ -61,6 +61,10 @@ def run_night(store: Store, cfg: Config, label: str = "nightly", rounds: int | N
     deals = deals or nc.deals_per_table
     workers = workers or nc.workers
     seed = seed if seed is not None else int(time.time())
+    from .sandbox import healthy
+    ok, why = healthy(cfg)
+    if not ok:
+        raise RuntimeError(f"sandbox not ready, nightly run not started: {why}")
     subs = store.active_submissions()
     if team_ids:
         subs = [s for s in subs if s["team_id"] in team_ids]

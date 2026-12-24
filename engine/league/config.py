@@ -60,8 +60,11 @@ class SubmissionConfig:
 @dataclass
 class Config:
     data_dir: str = "data"
-    registration_code: str = ""   # if set, teams need this code to register
-    admin_token: str = ""         # for admin endpoints
+    public_registration: bool = False  # off: teams come from the signup form via the admin API
+    registration_code: str = ""   # if set (and public registration is on), teams need this code
+    admin_token: str = ""         # secret for /api/admin/* (the form script sends it); empty = admin API off
+    site_url: str = "https://pokerbotleague.com"
+    signup_url: str = "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform"
     game: GameConfig = field(default_factory=GameConfig)
     limits: LimitsConfig = field(default_factory=LimitsConfig)
     sandbox: SandboxConfig = field(default_factory=SandboxConfig)

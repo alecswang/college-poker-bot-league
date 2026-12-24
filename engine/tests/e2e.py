@@ -45,6 +45,7 @@ def main():
         shutil.rmtree(data)
     cfg = Config(data_dir=str(data))
     cfg.submission.min_seconds_between = 0
+    cfg.admin_token = "test-admin-key"
     cfg.nightly.rounds = 4
     cfg.nightly.deals_per_table = 40
     app = create_app(cfg, run_worker=False)
@@ -64,11 +65,13 @@ def main():
         "Network Ninja": (ROOT / "tests/bad_bots/network", True),
     }
     tokens = {}
-    for name in teams:
-        r = c.post("/api/register", json={"team_name": name, "school": "Test U"})
+    admin = {"X-Admin-Key": "test-admin-key"}
+    for i, name in enumerate(teams):
+        r = c.post("/api/admin/teams", headers=admin, json={"response_id": f"resp{i}", "team_name": name,
+                                                            "school": "Test U", "email": f"p{i}@test.edu"})
         assert r.status_code == 200, r.text
         tokens[name] = r.json()["token"]
-    assert c.post("/api/register", json={"team_name": "Golden Bears"}).status_code == 409
+    assert c.post("/api/register", json={"team_name": "x"}).status_code == 404  # public signup is off
 
     hdr = lambda n: {"Authorization": f"Bearer {tokens[n]}"}  # noqa: E731
     for i, (name, (d, _)) in enumerate(teams.items()):

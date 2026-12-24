@@ -147,6 +147,12 @@ def check(store: Store, cfg: Config, sub_id: int) -> dict:
 
 
 def process_pending(store: Store, cfg: Config) -> int:
+    from .sandbox import healthy
+    ok, why = healthy(cfg)
+    if not ok:
+        import logging
+        logging.getLogger("league.submissions").error("sandbox not ready, leaving uploads pending: %s", why)
+        return 0
     n = 0
     for sub in store.pending_submissions():
         check(store, cfg, sub["id"])

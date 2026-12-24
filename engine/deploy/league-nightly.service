@@ -7,4 +7,8 @@ Type=oneshot
 User=league
 WorkingDirectory=/srv/league/engine
 Environment=LEAGUE_CONFIG=/srv/league/config.json
+OOMScoreAdjust=-500
+# back up the database first (keeps 14 days)
+ExecStartPre=/bin/sh -c 'sqlite3 /srv/league/data/league.sqlite3 ".backup /srv/league/backups/league-$(date +%%F).sqlite3" && find /srv/league/backups -name "*.sqlite3" -mtime +14 -delete'
 ExecStart=/srv/league/venv/bin/python -m league nightly
+TimeoutStartSec=6h

@@ -67,3 +67,18 @@ def bot_command(cfg: Config, bot_dir: Path, *, network: bool = False) -> tuple[l
         argv += ["unshare", "-rn", "--"]
     argv += [cfg.sandbox.python, "-E", "-s", "-u", "bot.py"]
     return argv, str(bot_dir), None
+
+
+def healthy(cfg: Config) -> tuple[bool, str]:
+    """Can bots be started at all? Checked before smoke tests and nightly runs, so a broken
+    docker daemon never gets blamed on (and scored against) the teams."""
+    if cfg.sandbox.mode != "docker":
+        return True, ""
+    try:
+        r = subprocess.run(["docker", "image", "inspect", cfg.sandbox.docker_image],
+                           capture_output=True, text=True, timeout=30)
+    except Exception as e:
+        return False, f"docker not usable: {e}"
+    if r.returncode != 0:
+        return False, (r.stderr or r.stdout).strip()[:300] or "runner image missing"
+    return True, ""

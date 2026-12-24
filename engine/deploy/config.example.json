@@ -2,8 +2,24 @@
   "data_dir": "/srv/league/data",
   "registration_code": "",
   "admin_token": "",
-  "submission": {"closes_at": "2027-01-10T23:59:00-08:00"},
-  "sandbox": {"mode": "docker", "docker_image": "pokerbot-runner:latest", "docker_runtime": ""},
-  "nightly": {"rounds": 10, "deals_per_table": 100, "workers": 4, "rank_window_nights": 3},
-  "limits": {"action_timeout_ms": 1000, "time_bank_s_per_1000_hands": 100.0, "memory_mb": 1024}
+  "submission": {
+    "closes_at": "2027-01-10T23:59:00-08:00"
+  },
+  "sandbox": {
+    "mode": "docker",
+    "docker_image": "pokerbot-runner:latest",
+    "docker_runtime": ""
+  },
+  "nightly": {
+    "rounds": 10,
+    "deals_per_table": 100,
+    "workers": 4,
+    "rank_window_nights": 3
+  },
+  "limits": {
+    "action_timeout_ms": 1000,
+    "time_bank_s_per_1000_hands": 100.0,
+    "memory_mb": 1024
+  },
+  "public_registration": false
 }
