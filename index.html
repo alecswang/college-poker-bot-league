@@ -189,12 +189,14 @@ summary::marker{color:var(--soft)}
  ol.steps li{grid-template-columns:30px minmax(0,1fr);gap:10px}
  ol.steps li::before{font-size:24px}
 }
-/* How it works: steps on the left, bot art filling the column beside them */
-.how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,38%);gap:clamp(24px,4vw,56px);align-items:stretch}
-#how .steps{max-width:none}
-.how-art{position:relative;min-height:280px}
-.how-art canvas.trail{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:960px){.how-grid{grid-template-columns:minmax(0,1fr)}.how-art{display:none}}
+/* How it works: chips and cards bounce along the bottom of the section across the whole page,
+   behind the text (the heading and steps sit on white, so nothing covers them) */
+#how .wrap{position:relative;z-index:1}
+#how h2{display:table;background:var(--bg);padding-right:.2em}
+#how .steps{max-width:780px;background:var(--bg)}
+canvas.trail.floor{position:absolute;inset:0;width:100%;height:100%;z-index:0;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+@media(max-width:960px){canvas.trail.floor{display:none}}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -296,9 +298,9 @@ html{overflow-y:scroll}
 </section>
 
 <section class="band" id="how">
+  <canvas class="trail floor" data-kind="bounce" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="how-grid">
-      <div class="how-main"><h2>How it works</h2>
+    <h2>How it works</h2>
     <ol class="steps">
       <li><span><a data-link="signup">Sign up</a> with your school email, solo or with a friend.</span></li>
       <li><span>Get your upload token by email. It's your team's password.</span></li>
@@ -306,9 +308,7 @@ html{overflow-y:scroll}
       <li><span>Build your bot and test it on your laptop against our house bots.</span></li>
       <li><span><a data-link="upload">Upload</a> your zip with your token before midnight Pacific.</span></li>
       <li><span>Your bot plays overnight. Check the <a data-link="board">leaderboard</a> in the morning, improve it, upload again.</span></li>
-    </ol></div>
-      <div class="how-art" aria-hidden="true"><canvas class="trail" data-kind="bounce"></canvas></div>
-    </div>
+    </ol>
   </div>
 </section>
 
@@ -408,22 +408,6 @@ html{overflow-y:scroll}
     c.beginPath(); c.arc(0, 0, r * 0.44, 0, 7); c.lineWidth = Math.max(1, r * 0.08); c.stroke();
     c.restore();
   }
-  function bot(c, s, color, lead) {
-    const w = s, h = s * 0.78;
-    c.strokeStyle = INK; c.lineWidth = Math.max(1, s * 0.045);
-    c.beginPath(); c.moveTo(0, -h / 2); c.lineTo(0, -h / 2 - s * 0.2); c.stroke();
-    c.beginPath(); c.arc(0, -h / 2 - s * 0.24, s * 0.06, 0, 7); c.fillStyle = color === RED ? BLUE : RED; c.fill();
-    rr(c, -w / 2, -h / 2, w, h, s * 0.16); c.fillStyle = color; c.fill(); c.strokeStyle = INK; c.stroke();
-    c.fillStyle = WHITE;
-    c.beginPath(); c.arc(-w * 0.2, -h * 0.05, s * 0.1, 0, 7); c.fill();
-    c.beginPath(); c.arc(w * 0.2, -h * 0.05, s * 0.1, 0, 7); c.fill();
-    if (lead) {
-      c.fillStyle = INK;
-      c.beginPath(); c.arc(-w * 0.17, -h * 0.05, s * 0.045, 0, 7); c.fill();
-      c.beginPath(); c.arc(w * 0.23, -h * 0.05, s * 0.045, 0, 7); c.fill();
-    }
-    c.fillStyle = WHITE; c.fillRect(-w * 0.22, h * 0.2, w * 0.44, s * 0.06);
-  }
 
   // Actors: each one runs its own path once, with its own size, speed, arc and spacing,
   // then a new one with fresh random settings takes its place. Nothing repeats exactly.
@@ -440,36 +424,7 @@ html{overflow-y:scroll}
           n: Math.round(rnd(8, 16)), gap: rnd(0.035, 0.07) };
       },
       at: (a, q) => [lerp(a.x0, a.x1, q), lerp(a.y0, a.y1, q) - 4 * a.arc * q * (1 - q), 0],
-      draw: (c, a, q) => chip(c, a.s, a.color, Math.abs(Math.cos(q * a.spins * Math.PI))) },
-    botcol: {
-      // bots hopping across a tall column, each in its own lane, so the art fills the height beside the steps
-      count: (W, H) => Math.max(3, Math.min(7, Math.round((H || 300) / 85))),
-      make: (W, H) => {
-        const ltr = Math.random() < 0.5, s = Math.min(W * rnd(0.13, 0.22), H * 0.22), m = s * 0.65;
-        const base = rnd(s * 1.25, H - s * 0.45), room = Math.max(0, base - s * 0.69 - 4);
-        return { s, ltr, x0: ltr ? m : W - m, x1: ltr ? W - m : m, base,
-          hops: Math.round(rnd(2, 6)), hop: Math.min(room, s * rnd(0.5, 1.6)), color: pick([RED, BLUE]),
-          dur: rnd(3500, 8000), n: Math.round(rnd(6, 12)), gap: rnd(0.012, 0.03), wob: rnd(0.05, 0.25) };
-      },
-      at: (a, q) => {
-        const ph = q * a.hops;
-        return [lerp(a.x0, a.x1, q), a.base - Math.abs(Math.sin(ph * Math.PI)) * a.hop, Math.sin(ph * Math.PI * 2) * a.wob * (a.ltr ? 1 : -1)];
-      },
-      draw: (c, a, q, lead) => bot(c, a.s, a.color, lead) },
-    bots: {
-      count: W => (W < 600 ? 2 : 4),
-      make: (W, H) => {
-        const ltr = Math.random() < 0.5, s = H * rnd(0.22, 0.4), m = s * 0.65, base = H - s * 0.45;
-        const room = Math.max(0, base - s * 0.69 - 4);
-        return { s, ltr, x0: ltr ? m : W - m, x1: ltr ? W - m : m, base,
-          hops: Math.round(rnd(2, 7)), hop: Math.min(room, H * rnd(0.1, 0.45)), color: pick([RED, BLUE]),
-          dur: rnd(3500, 8000), n: Math.round(rnd(6, 13)), gap: rnd(0.012, 0.03), wob: rnd(0.05, 0.25) };
-      },
-      at: (a, q) => {
-        const ph = q * a.hops;
-        return [lerp(a.x0, a.x1, q), a.base - Math.abs(Math.sin(ph * Math.PI)) * a.hop, Math.sin(ph * Math.PI * 2) * a.wob * (a.ltr ? 1 : -1)];
-      },
-      draw: (c, a, q, lead) => bot(c, a.s, a.color, lead) }
+      draw: (c, a, q) => chip(c, a.s, a.color, Math.abs(Math.cos(q * a.spins * Math.PI))) }
   };
 
   // Fixed-path kinds (hero, cards, dots); their speed drifts over time so they don't loop evenly.
@@ -550,59 +505,60 @@ html{overflow-y:scroll}
     }
   }
 
-  // Bounce: bots and chips drop in, bounce down the column and leave every frame on screen,
-  // so the trail builds up (a victory-lap feel). After a while it fades out and starts again.
+  // Bounce: chips and cards drop in, bounce along the floor across the page and leave every frame on screen,
+  // so a dense trail builds up behind the text. After a while it fades out and starts again.
   function bounceActor(it) {
-    const W = it.W, H = it.H, isBot = Math.random() < 0.7;
-    const s = isBot ? Math.min(W * rnd(0.12, 0.18), 64) : Math.min(W * rnd(0.08, 0.12), 44);
-    const ltr = Math.random() < 0.5;
-    return { isBot, s, color: isBot ? pick([RED, BLUE]) : pick([RED, BLUE, WHITE]),
-      x: ltr ? rnd(s, W * 0.3) : rnd(W * 0.7, W - s), y: -s, vx: (ltr ? 1 : -1) * rnd(0.16, 0.26) * W / 400,
-      vy: rnd(0, 0.15), spin: rnd(0.004, 0.012), age: 0, lx: -1e9, ly: -1e9 };
+    const W = it.W, H = it.H, isCard = Math.random() < 0.45, ltr = Math.random() < 0.6;
+    const s = isCard ? rnd(46, 60) : rnd(30, 40);
+    return { isCard, s, color: isCard ? pick([RED, BLUE]) : pick([RED, BLUE, RED, BLUE, WHITE]),
+      x: ltr ? rnd(-s, W * 0.25) : rnd(W * 0.75, W + s), y: rnd(-s, H * 0.15), vx: (ltr ? 1 : -1) * rnd(0.22, 0.34),
+      vy: rnd(-0.05, 0.1), spin: rnd(0.003, 0.009), age: 0, lx: -1e9, ly: -1e9 };
   }
   function stepBounce(it, a, dt) {
-    const H = it.H, floor = H - a.s * (a.isBot ? 0.45 : 0.5), g = 0.0016 * H / 400;
+    const floor = it.H - a.s * (a.isCard ? 0.72 : 0.52) - 4, g = 0.0018;
     a.age += dt; a.vy += g * dt; a.x += a.vx * dt; a.y += a.vy * dt;
-    if (a.y > floor) { a.y = floor; a.vy = -Math.abs(a.vy) * 0.72; }
+    if (a.y > floor) { a.y = floor; a.vy = -Math.abs(a.vy) * 0.74; }
   }
-  function stampBounce(it, a, alpha) {
+  function stampBounce(it, a) {
     const c = it.ctx;
-    c.save(); c.translate(a.x, a.y); c.globalAlpha = alpha;
-    if (a.isBot) { c.rotate(Math.sin(a.age * 0.006) * 0.15); bot(c, a.s, a.color, true); }
+    c.save(); c.translate(a.x, a.y); c.globalAlpha = 0.9;
+    if (a.isCard) { c.rotate(a.age * a.spin * (a.vx > 0 ? 1 : -1)); card(c, a.s, false, a.color); }
     else chip(c, a.s, a.color, Math.abs(Math.cos(a.age * a.spin)));
     c.restore();
   }
-  function maybeStamp(it, a) {   // leave a copy each time it has moved about one body length
-    if (Math.hypot(a.x - a.lx, a.y - a.ly) > a.s * 0.8) { stampBounce(it, a, 0.6); a.lx = a.x; a.ly = a.y; }
+  function maybeStamp(it, a) {   // a copy every few pixels, so the trail reads as one solid ribbon
+    if (Math.hypot(a.x - a.lx, a.y - a.ly) > Math.max(5, a.s * 0.16)) { stampBounce(it, a); a.lx = a.x; a.ly = a.y; }
   }
   function drawBounce(it, t, dt) {
     const c = it.ctx, W = it.W, H = it.H;
     if (!it.b) {
       c.clearRect(0, 0, W, H);
       it.b = { actors: [], next: 0, launched: 0, fade: 0 };
-      // start with one finished trail so the column is never empty (and stays as a still picture with reduced motion)
-      const a = bounceActor(it);
-      for (let k = 0; k < 200 && a.x > -a.s && a.x < W + a.s; k++) { stepBounce(it, a, 33); maybeStamp(it, a); }
+      // start with two finished trails so it's never empty (and stays as a still picture with reduced motion)
+      for (let n = 0; n < 2; n++) {
+        const a = bounceActor(it);
+        for (let k = 0; k < 400 && a.x > -a.s * 2 && a.x < W + a.s * 2; k++) { stepBounce(it, a, 16); maybeStamp(it, a); }
+      }
     }
     const b = it.b;
     if (!dt) return;
-    if (b.fade > 0) {                       // wipe the build-up softly, then start over
-      c.fillStyle = "rgba(255,255,255,0.09)"; c.fillRect(0, 0, W, H);
-      if (--b.fade === 0) { c.clearRect(0, 0, W, H); b.actors = []; b.launched = 0; b.next = t + 600; }
+    if (b.fade > 0) {
+      c.fillStyle = "rgba(255,255,255,0.07)"; c.fillRect(0, 0, W, H);
+      if (--b.fade === 0) { c.clearRect(0, 0, W, H); b.actors = []; b.launched = 0; b.next = t + 500; }
       return;
     }
-    if (t > b.next && !b.actors.length) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(900, 1800); }
+    if (t > b.next && b.actors.length < 2) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(1500, 3200); }
     b.actors = b.actors.filter(a => {
-      stepBounce(it, a, dt);
-      maybeStamp(it, a);
-      return a.x > -a.s * 1.5 && a.x < W + a.s * 1.5;
+      for (let k = 0; k < Math.ceil(dt / 16); k++) { stepBounce(it, a, dt / Math.ceil(dt / 16)); maybeStamp(it, a); }
+      return a.x > -a.s * 2 && a.x < W + a.s * 2;
     });
-    if (b.launched >= 5 && !b.actors.length) b.fade = 36;
+    if (b.launched >= 8 && !b.actors.length) b.fade = 50;
   }
 
   function draw(it, t, dt) {
     if (!it.W || !it.H) return;
     if (it.kind === "bounce") { drawBounce(it, t, dt); it.ctx.globalAlpha = 1; return; }
+    if (!it.W || !it.H) return;
     it.ctx.clearRect(0, 0, it.W, it.H);
     if (KINDS[it.kind]) drawActors(it, t); else drawLoop(it, dt);
     it.ctx.globalAlpha = 1;
