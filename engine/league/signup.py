@@ -221,7 +221,7 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
 Still nothing? Email league@pokerbotleague.com.</p>"""
         return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>You're in, {e(v['team_name'])}</h1>
 {inbox}
-<p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit and rules</a></p>
+<p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit</a><a class="btn" href="{e(cfg.rules_url)}">Rules</a></p>
 <p>First games run Dec 28 at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}, up to {cfg.submission.max_per_day} times a day.</p>"""
 
     @app.get("/lost-token", response_class=HTMLResponse)

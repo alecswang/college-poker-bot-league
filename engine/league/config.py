@@ -84,6 +84,7 @@ class Config:
     site_url: str = "https://pokerbotleague.com"
     public_url: str = "https://league.pokerbotleague.com"   # this server, used in emails
     kit_url: str = "https://pokerbotleague.com/kit/"
+    rules_url: str = "https://pokerbotleague.com/rules/"
     discord_url: str = "https://discord.gg/2YMnwurePp"
     logo_url: str = "https://pokerbotleague.com/apple-touch-icon.png"
     signup_url: str = "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform"

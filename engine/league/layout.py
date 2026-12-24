@@ -1,5 +1,5 @@
 """One page shell for every page on the league server, with the same top navigation as
-pokerbotleague.com: logo (home), Starter kit & rules, Leaderboard, Sign up, Upload, My bot, Discord.
+pokerbotleague.com: logo, Home, Starter kit, Rules, Leaderboard, Upload, My bot, Discord, Sign up.
 Colors and font match the marketing site (white, ink #0e1a40, red #d7262e, blue #1e47c9, Inter Tight)."""
 from __future__ import annotations
 
@@ -54,6 +54,7 @@ NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
 </nav>"""
 
 CSS = """
+html{scrollbar-gutter:stable}
 :root{--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif}
 .wrap{max-width:640px;margin:34px auto 0;padding:0 20px 60px}.wrap.wide{max-width:1080px}

@@ -49,7 +49,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
     text = "\n".join([
         hi, "", intro, "", f"Your upload token: {token}", "",
         "It's your team's password, so keep it private. Paste it on the upload page, and use it to see your match results and hand logs.",
-        "", f"Upload your bot: {upload}", f"Your results: {results}", f"Starter kit and rules: {cfg.kit_url}",
+        "", f"Upload your bot: {upload}", f"Your results: {results}", f"Starter kit: {cfg.kit_url}", f"Rules: {cfg.rules_url}",
         f"Discord: {cfg.discord_url}", "", dates, "", "Questions? Just reply to this email.", "", "Alex",
     ])
 
@@ -88,7 +88,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
 </td></tr>
 <tr><td style="padding:0 32px 12px 32px">
   {button("Upload your bot", upload, True)}{button("Your results", results)}<br>
-  {button("Starter kit and rules", cfg.kit_url)}{button("Discord", cfg.discord_url)}
+  {button("Starter kit", cfg.kit_url)}{button("Rules", cfg.rules_url)}{button("Discord", cfg.discord_url)}
 </td></tr>
 <tr><td style="padding:6px 32px 26px 32px;font:15px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{e(dates)}</p>
