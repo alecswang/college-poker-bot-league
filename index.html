@@ -360,9 +360,7 @@ html{overflow-y:scroll}
       <details><summary>How are the finalists picked?</summary><p>Uploads lock on Jan 10. The leaderboard ranks each bot's last 3 nights, so the top 32 over the nights of Jan 8, 9 and 10 play a longer finals run Jan 11 to 13.</p></details>
     </div>
     <div class="foot-contact">
-      <p><b>Questions?</b> Ask in #help on the <a data-link="discord">Discord</a>, or email <a data-link="email"></a>.</p>
-      <p><b>No school email?</b> Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> with a few lines on why you want in, and I'll add you.</p>
-      <p><b>Sponsors and schools:</b> email <a data-link="email"></a>.</p>
+      <p><b>Questions?</b> Ask in #help on the <a data-link="discord">Discord</a>, or email <a data-link="email"></a>. Sponsors, schools and anyone without a school email can write there too.</p>
       <p class="by">Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></p>
     </div>
   </div>
@@ -381,7 +379,7 @@ html{overflow-y:scroll}
     board: "https://league.pokerbotleague.com/",
     github: "https://github.com/alecswang/college-poker-bot-league",
     linkedin: "https://www.linkedin.com/in/alecswang/",
-    email: "alecs_wang@berkeley.edu"
+    email: "league@pokerbotleague.com"
   };
 
   for (const a of document.querySelectorAll("[data-link]")) {
@@ -408,7 +406,7 @@ html{overflow-y:scroll}
     rr(c, -w / 2, -h / 2, w, h, s * 0.07);
     c.fillStyle = WHITE; c.fill(); c.lineWidth = Math.max(1, s * 0.018); c.strokeStyle = INK; c.stroke();
     if (face) {
-      c.fillStyle = BLUE; c.font = `800 ${s * 0.2}px "Instrument Sans", sans-serif`; c.textAlign = "left"; c.textBaseline = "top";
+      c.fillStyle = INK; c.font = `800 ${s * 0.2}px "Instrument Sans", sans-serif`; c.textAlign = "left"; c.textBaseline = "top";
       c.fillText("A", -w / 2 + s * 0.06, -h / 2 + s * 0.05);
       c.fillStyle = INK; c.font = `${s * 0.42}px serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("\u2660", 0, s * 0.04);
     } else {
