@@ -74,7 +74,7 @@ NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
 CSS = """
 :root{--ink:#16201b;--soft:#5d6862;--line:#e2e6e3;--red:#c8262c;--blue:#0d5c43}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif}
-.wrap{margin:28px 0 0;padding:0 max(20px,5vw,calc((100% - 1200px)/2)) 48px}.wrap>*{max-width:820px}.wrap.wide>*{max-width:980px}
+.wrap{margin:0;padding:56px max(20px,5vw,calc((100% - 1200px)/2)) 48px}.wrap>*{max-width:820px}.wrap.wide>*{max-width:980px}
 h1,h2,h3{font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;letter-spacing:-0.005em}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.02;margin:0 0 6px}
 :root{--t1:clamp(40px,5.6vw,68px);--t2:clamp(26px,2.8vw,34px);--t3:20px;--t4:17px;--t5:15px}
@@ -82,7 +82,11 @@ h1{font-size:var(--t1)}
 h2{font-size:var(--t3);margin:22px 0 6px}
 a{color:var(--blue)}
 .season{display:inline-block;color:var(--soft);font-weight:600;font-size:15px;margin-bottom:12px}
-p.sub{color:var(--soft);margin:0 0 16px}
+p.sub{color:var(--ink);font-size:var(--t3);line-height:1.5;margin:14px 0 32px}
+h1{margin:0;line-height:1.02}
+.season{display:none}
+h1+.err,h1+form{margin-top:24px}
+@media(max-width:600px){.wrap{padding-top:36px}p.sub{font-size:var(--t4)}}
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}label small{color:var(--soft);font-weight:400}
 input[type=text],input[type=email],input[type=url],input[type=password]{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);background:#fff;color:var(--ink)}

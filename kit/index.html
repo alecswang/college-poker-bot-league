@@ -134,6 +134,12 @@ pre,.cmdrow.prompt pre{font-size:14px}
 .btn{transition:background .15s,border-color .15s}
 .btn:hover{background:#a81f25;border-color:#a81f25}
 @media(max-width:600px){.lede{font-size:var(--t4)}}
+/* Shared page header for every inner page (same on the league pages): 56px from the menu to the title,
+   title at t1, intro at t3 right under it, then 32px to the content */
+header.band{padding-top:56px;padding-bottom:40px}
+header h1{margin:0;line-height:1.02}
+header .lede{margin:14px 0 0;color:var(--ink)}
+@media(max-width:600px){header.band{padding-top:36px;padding-bottom:28px}}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
