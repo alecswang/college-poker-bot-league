@@ -784,6 +784,7 @@ html{overflow-y:scroll}
     for (let i = 0; i < N; i++) {
       const [x, y] = seatPt(i), w = SEATW(), h = SEATH();
       const out = s.folded[i], win = s.winner === i, act = s.acting === i;
+      rr(x - w / 2, y - h / 2, w, h, h / 2); ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fill();   // solid base, so the table rim never shows through a folded seat
       ctx.globalAlpha = out ? 0.35 : 1;
       rr(x - w / 2, y - h / 2, w, h, h / 2);
       ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
