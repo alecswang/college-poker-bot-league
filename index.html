@@ -189,17 +189,12 @@ summary::marker{color:var(--soft)}
  ol.steps li{grid-template-columns:30px minmax(0,1fr);gap:10px}
  ol.steps li::before{font-size:24px}
 }
-/* How it works: steps use the full width in two columns; bot art sits next to the heading */
-.headrow{display:flex;align-items:center;gap:24px;margin-bottom:18px}
-.headrow h2{margin-bottom:0}
-canvas.trail.strip{position:static;width:200px;height:64px;flex:none}
-#how .steps{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:clamp(24px,4vw,56px)}
-#how .steps li:nth-child(3){border-bottom:1px solid var(--line)}
-@media(max-width:760px){
- #how .steps{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
- #how .steps li:nth-child(3){border-bottom:0}
- canvas.trail.strip{width:120px;height:48px}
-}
+/* How it works: steps on the left, bot art filling the column beside them */
+.how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,38%);gap:clamp(24px,4vw,56px);align-items:stretch}
+#how .steps{max-width:none}
+.how-art{position:relative;min-height:280px}
+.how-art canvas.trail{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:960px){.how-grid{grid-template-columns:minmax(0,1fr)}.how-art{display:none}}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -302,7 +297,8 @@ html{overflow-y:scroll}
 
 <section class="band" id="how">
   <div class="wrap">
-    <div class="headrow"><h2>How it works</h2><canvas class="trail strip" data-kind="bots" aria-hidden="true"></canvas></div>
+    <div class="how-grid">
+      <div class="how-main"><h2>How it works</h2>
     <ol class="steps">
       <li><span><a data-link="signup">Sign up</a> with your school email, solo or with a friend.</span></li>
       <li><span>Get your upload token by email. It's your team's password.</span></li>
@@ -310,7 +306,9 @@ html{overflow-y:scroll}
       <li><span>Build your bot and test it on your laptop against our house bots.</span></li>
       <li><span><a data-link="upload">Upload</a> your zip with your token before midnight Pacific.</span></li>
       <li><span>Your bot plays overnight. Check the <a data-link="board">leaderboard</a> in the morning, improve it, upload again.</span></li>
-    </ol>
+    </ol></div>
+      <div class="how-art" aria-hidden="true"><canvas class="trail" data-kind="botcol"></canvas></div>
+    </div>
   </div>
 </section>
 
@@ -443,6 +441,21 @@ html{overflow-y:scroll}
       },
       at: (a, q) => [lerp(a.x0, a.x1, q), lerp(a.y0, a.y1, q) - 4 * a.arc * q * (1 - q), 0],
       draw: (c, a, q) => chip(c, a.s, a.color, Math.abs(Math.cos(q * a.spins * Math.PI))) },
+    botcol: {
+      // bots hopping across a tall column, each in its own lane, so the art fills the height beside the steps
+      count: (W, H) => Math.max(3, Math.min(7, Math.round((H || 300) / 85))),
+      make: (W, H) => {
+        const ltr = Math.random() < 0.5, s = Math.min(W * rnd(0.13, 0.22), H * 0.22), m = s * 0.65;
+        const base = rnd(s * 1.25, H - s * 0.45), room = Math.max(0, base - s * 0.69 - 4);
+        return { s, ltr, x0: ltr ? m : W - m, x1: ltr ? W - m : m, base,
+          hops: Math.round(rnd(2, 6)), hop: Math.min(room, s * rnd(0.5, 1.6)), color: pick([RED, BLUE]),
+          dur: rnd(3500, 8000), n: Math.round(rnd(6, 12)), gap: rnd(0.012, 0.03), wob: rnd(0.05, 0.25) };
+      },
+      at: (a, q) => {
+        const ph = q * a.hops;
+        return [lerp(a.x0, a.x1, q), a.base - Math.abs(Math.sin(ph * Math.PI)) * a.hop, Math.sin(ph * Math.PI * 2) * a.wob * (a.ltr ? 1 : -1)];
+      },
+      draw: (c, a, q, lead) => bot(c, a.s, a.color, lead) },
     bots: {
       count: W => (W < 600 ? 2 : 4),
       make: (W, H) => {
@@ -497,7 +510,7 @@ html{overflow-y:scroll}
   }
 
   function drawActors(it, t) {
-    const k = KINDS[it.kind], c = it.ctx, want = k.count(it.W);
+    const k = KINDS[it.kind], c = it.ctx, want = k.count(it.W, it.H);
     if (!it.actors || it.actors.length !== want) it.actors = Array.from({ length: want }, () => spawn(it, t, true));
     it.actors.forEach((a, idx) => {
       const p = (t - a.start) / a.dur;
