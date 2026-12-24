@@ -15,7 +15,7 @@ NAV_CSS = """
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
-  padding:8px max(5vw,16px);background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
   font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
@@ -35,7 +35,7 @@ html{overflow-y:scroll}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
-  .pbl-nav{flex-wrap:wrap;padding:8px 12px}
+  .pbl-nav{flex-wrap:wrap;padding:8px 20px}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:14px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
@@ -74,7 +74,7 @@ NAV_HTML = """<nav class="pbl-nav" aria-label="College Poker Bot League">
 CSS = """
 :root{--ink:#0e1a40;--soft:#5a6380;--line:#dfe2ea;--red:#d7262e;--blue:#1e47c9}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif}
-.wrap{max-width:calc(820px + 2*max(5vw,16px));margin:22px auto 0;padding:0 max(5vw,16px) 44px}.wrap.wide{max-width:calc(980px + 2*max(5vw,16px))}
+.wrap{margin:28px 0 0;padding:0 max(20px,5vw,calc((100% - 1200px)/2)) 48px}.wrap>*{max-width:820px}.wrap.wide>*{max-width:980px}
 h1{font-size:clamp(30px,5vw,42px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;margin:0 0 6px}
 h2{font-size:22px;margin:22px 0 6px}
 a{color:var(--blue)}

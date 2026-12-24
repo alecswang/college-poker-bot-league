@@ -134,6 +134,38 @@ footer a{color:var(--blue);font-weight:600}
  ol.steps li::before{font-size:28px}
  h2{margin-bottom:12px}
 }
+
+/* Dec 24 simplification: one content width for every section (lines up with the menu), fewer colors, less small print */
+:root{--gutter:max(20px,5vw,calc((100% - 1200px)/2))}
+.band{padding-inline:max(var(--gutter),env(safe-area-inset-left,0px));padding-block:clamp(36px,5vw,64px)}
+.wrap,.dateline{max-width:none}
+.hero{max-width:none;margin:0;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(24px,3vw,40px)}
+.herowrap{border-bottom:0;box-shadow:none}
+.season{background:none;color:var(--soft);padding:0;font-size:15px;font-weight:600;margin-bottom:14px}
+.lede{max-width:34ch}
+.dateline-band{padding-top:0;padding-bottom:0}
+.dateline{gap:12px}
+.dateline li{border:1px solid var(--line);padding:14px 16px;font-size:15px;color:var(--soft)}
+.dateline li b{color:var(--ink);font-size:20px}
+.dateline li.hot{background:none;border-color:var(--line);color:var(--soft)}
+.dateline li.hot b{color:var(--red)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:18px;text-shadow:-0.06em 0 0 rgba(215,38,46,.35),-0.12em 0 0 rgba(30,71,201,.18)}
+ol.steps li{grid-template-columns:44px minmax(0,1fr);gap:14px}
+ol.steps li::before{font-size:28px;text-shadow:none;padding-left:0}
+#how .steps{max-width:760px}
+canvas.trail.strip{top:0;width:230px;height:90px}
+#hand .wrap{text-align:left}
+.replay{margin:0}
+footer{border-top:1px solid var(--line)}
+summary::marker{color:var(--soft)}
+@media(max-width:960px){canvas.trail.strip{display:none}}
+@media(max-width:760px){.dateline li b{font-size:clamp(15px,4.4vw,18px)}}
+@media(max-width:600px){
+ .band{padding-block:32px}
+ .dateline{gap:8px}.dateline li{padding:10px 12px;font-size:14px}
+ ol.steps li{grid-template-columns:30px minmax(0,1fr);gap:10px}
+ ol.steps li::before{font-size:24px}
+}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -154,7 +186,7 @@ footer details summary{color:var(--ink)}
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
-  padding:8px max(5vw,16px);background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
   font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
@@ -174,7 +206,7 @@ html{overflow-y:scroll}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
-  .pbl-nav{flex-wrap:wrap;padding:8px 12px}
+  .pbl-nav{flex-wrap:wrap;padding:8px 20px}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:14px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
@@ -216,8 +248,7 @@ html{overflow-y:scroll}
   <div class="card">
     <span class="season">Season 0 · Dec 28, 2026 – Jan 13, 2027</span>
     <h1>College Poker Bot League</h1>
-    <p class="lede">You write a poker bot. Every night it plays bots from other schools, and you wake up to a new leaderboard.</p>
-    <p class="facts">Free and online. Any college student, solo or with one friend.</p>
+    <p class="lede">Write a poker bot. Every night it plays bots from other schools, and you wake up to a new leaderboard. Free for any college student, solo or with a friend.</p>
     <div class="btns">
       <a class="btn main" data-link="signup">Sign up</a>
     </div>
@@ -228,10 +259,10 @@ html{overflow-y:scroll}
 
 <section class="band dateline-band" aria-label="Dates">
   <ul class="dateline">
-    <li><b>Dec 28, 2026</b> first night of games</li>
-    <li><b>Every night</b> games at 2 AM Pacific, new leaderboard each morning</li>
-    <li class="hot"><b>Jan 10, 2027</b> last upload, 11:59 PM Pacific</li>
-    <li><b>Jan 11 – 13, 2027</b> top 32 play the finals</li>
+    <li><b>Dec 28, 2026</b> first games</li>
+    <li><b>Every night</b> games at 2 AM Pacific</li>
+    <li class="hot"><b>Jan 10, 2027</b> last upload</li>
+    <li><b>Jan 11 – 13, 2027</b> finals for the top 32</li>
   </ul>
 </section>
 
@@ -241,10 +272,9 @@ html{overflow-y:scroll}
     <h2>How it works</h2>
     <ol class="steps">
       <li><span>Grab the Python <a data-link="kit">starter bot</a> and test it against our house bots on your laptop.</span></li>
-      <li><span>Sign up with your school email, get your upload token in your inbox, and upload a zip. Upload before midnight Pacific to play that night.</span></li>
-      <li><span>Every night your bot plays 6,000 hands of 6-max No-Limit Hold'em against other teams. Check the leaderboard in the morning, tweak, upload again.</span></li>
+      <li><span>Sign up with your school email, get your upload token by email, and upload a zip before midnight Pacific.</span></li>
+      <li><span>Your bot plays 6,000 hands of 6-player No-Limit Hold'em overnight. Check the leaderboard, improve it, upload again.</span></li>
     </ol>
-    <p class="more">Stacks reset every hand, every deal is played from all 6 seats so luck mostly cancels out, and the leaderboard ranks your last 3 nights. The <a data-link="rules">full rules</a> have the rest.</p>
   </div>
 </section>
 
@@ -252,7 +282,6 @@ html{overflow-y:scroll}
 <section class="band" id="hand">
   <div class="wrap">
     <h2>Watch a hand</h2>
-    <p class="sub">A real hand from our practice table, with six bots that each play a different style.</p>
     <div class="replay">
       <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
       <div class="rpbar">
