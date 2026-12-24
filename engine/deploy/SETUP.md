@@ -82,8 +82,25 @@ systemctl status league-web league-nightly.timer      # running? next nightly ru
 journalctl -u league-nightly -n 50                    # last night's log
 sudo -u league /srv/league/venv/bin/python -m league --config /srv/league/config.json leaderboard
 sudo -u league /srv/league/venv/bin/python -m league --config /srv/league/config.json token TEAM_ID   # lost token
+```
+
+Adding a team by hand (no school email, e.g. a recent grad who emailed league@). In the AWS
+"EC2 Instance Connect" terminal:
+
+```bash
+sudo -u league -H bash -c 'cd /srv/league/engine && /srv/league/venv/bin/python -m league --config /srv/league/config.json add-team "Team Name" --email them@gmail.com --name "Their Name" --school "Their School"'
+```
+
+It emails them their token (add `--teammate-name/--teammate-email` for a pair).
+
+```bash
 sudo -u league /srv/league/venv/bin/python -m league --config /srv/league/config.json finals --top 32 --rounds 50
 ```
+
+Signup only takes school emails (.edu, .ac.xx, .edu.xx and a few known schools). To accept
+another school's domain, add it to `extra_school_domains` in /srv/league/config.json and run
+`sudo systemctl restart league-web`. Uploads are capped at 20 per team per Pacific day
+(`submission.max_per_day`), at least 5 minutes apart.
 
 After the Jan 10 night: `systemctl disable --now league-nightly.timer`, then run the finals command
 on Jan 11, 12 and 13 (or once with more rounds).

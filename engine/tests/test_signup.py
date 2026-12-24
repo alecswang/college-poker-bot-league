@@ -29,17 +29,33 @@ def env(tmp_path, monkeypatch):
     return TestClient(create_app(cfg, run_worker=False)), sent, cfg
 
 
-def token_of(html):
-    return re.search(r'<code id="tok">([^<]+)</code>', html).group(1)
+def token_of(sent_item):
+    return re.search(r"\b([A-Za-z0-9_-]{32})\b", sent_item[3]).group(1)
 
 
-def test_signup_shows_token_and_emails_both(env):
+def test_signup_emails_token_and_hides_it(env):
     c, sent, _ = env
     r = c.post("/register", data=GOOD)
-    assert r.status_code == 200 and "You're in, Golden Bears" in r.text
-    tok = token_of(r.text)
-    assert sent[0][0] == "ann@berkeley.edu" and sent[0][1] == ["bo@mit.edu"] and tok in sent[0][3]
+    assert r.status_code == 200 and "You're in, Golden Bears" in r.text and "Check your school inbox" in r.text
+    tok = token_of(sent[0])
+    assert tok not in r.text and 'id="tok"' not in r.text
+    assert sent[0][0] == "ann@berkeley.edu" and sent[0][1] == ["bo@mit.edu"]
     assert c.get("/api/me/submissions", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
+
+
+def test_school_email_required(env):
+    c, sent, _ = env
+    r = c.post("/register", data=dict(GOOD, email="ann@gmail.com"))
+    assert "school email" in r.text and "league@pokerbotleague.com" in r.text and not sent
+    r = c.post("/register", data=dict(GOOD, teammate_email="bo@yahoo.com"))
+    assert "teammate needs to use their school email" in r.text and not sent
+    from league.signup import is_school_email
+    for ok in ["a@berkeley.edu", "a@cs.stanford.edu", "a@ox.ac.uk", "a@student.unsw.edu.au", "a@mail.utoronto.ca",
+               "a@pku.edu.cn", "a@u-tokyo.ac.jp", "a@ethz.ch"]:
+        assert is_school_email(ok), ok
+    for bad in ["a@gmail.com", "a@edu.com", "a@education.org", "a@berkeley.edu.evil.com", "a@ac.com", "nope"]:
+        assert not is_school_email(bad), bad
+    assert is_school_email("a@college.example", extra=["college.example"])
 
 
 def test_duplicate_team_name_and_email_are_rejected(env):
@@ -74,7 +90,8 @@ def test_honeypot_and_rate_limit(env):
 
 def test_lost_token_rotates_and_emails(env):
     c, sent, _ = env
-    old = token_of(c.post("/register", data=GOOD).text)
+    c.post("/register", data=GOOD)
+    old = token_of(sent[0])
     r = c.post("/lost-token", data={"email": "ann@berkeley.edu"})
     assert "Check your email" in r.text and sent[-1][2].startswith("New upload token")
     assert c.get("/api/me/submissions", headers={"Authorization": f"Bearer {old}"}).status_code == 401
@@ -91,8 +108,27 @@ def test_closed(env):
     assert c.post("/register", data=GOOD).status_code == 403
 
 
-def test_without_mail_token_is_still_shown(env):
+def test_without_mail_says_so_and_hides_token(env):
     c, sent, cfg = env
     cfg.mail.host = ""
     r = c.post("/register", data=GOOD)
-    assert token_of(r.text) and "couldn't email" in r.text and not sent
+    assert "couldn't send the token email" in r.text and "/lost-token" in r.text and not sent
+
+
+def test_daily_upload_cap(env):
+    import io
+    import zipfile
+    from league.store import Store
+    from league.submissions import SubmissionError, accept
+    c, sent, cfg = env
+    cfg.submission.min_seconds_between = 0
+    cfg.submission.max_per_day = 2
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("bot.py", "print('hi')\n")
+    store = Store(cfg.data)
+    team_id, _ = store.create_team("Cap Team", "", "cap@x.edu")
+    accept(store, cfg, team_id, buf.getvalue())
+    accept(store, cfg, team_id, buf.getvalue())
+    with pytest.raises(SubmissionError, match="today's 2 uploads"):
+        accept(store, cfg, team_id, buf.getvalue())

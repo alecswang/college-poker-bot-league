@@ -193,6 +193,11 @@ class Store:
         with self.conn() as c:
             return c.execute("SELECT * FROM submissions WHERE team_id=? ORDER BY id DESC", (team_id,)).fetchall()
 
+    def submissions_since(self, team_id: int, since: float) -> int:
+        with self.conn() as c:
+            return c.execute("SELECT COUNT(*) FROM submissions WHERE team_id=? AND created_at>=?",
+                             (team_id, since)).fetchone()[0]
+
     def last_submission_time(self, team_id: int) -> float:
         with self.conn() as c:
             r = c.execute("SELECT MAX(created_at) FROM submissions WHERE team_id=?", (team_id,)).fetchone()

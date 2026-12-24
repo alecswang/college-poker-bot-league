@@ -127,6 +127,16 @@ def main(argv=None):
     p.add_argument("--email", action="store_true", help="email each new team its token (mail settings needed)")
     p.add_argument("--reissue", action="store_true", help="also re-issue tokens for rows imported before")
 
+    p = sub.add_parser("add-team", help="add a team by hand (any email, e.g. a recent grad) and email its token")
+    p.add_argument("team_name")
+    p.add_argument("--email", required=True, help="contact email; the token goes here")
+    p.add_argument("--name", default="", help="contact's full name")
+    p.add_argument("--school", default="")
+    p.add_argument("--teammate-name", default="")
+    p.add_argument("--teammate-email", default="")
+    p.add_argument("--teammate-school", default="")
+    p.add_argument("--no-email", action="store_true", help="only print the token, don't email it")
+
     p = sub.add_parser("token")
     p.add_argument("team_id", type=int)
     p.add_argument("--email", action="store_true", help="email the new token to the team")
@@ -183,6 +193,22 @@ def main(argv=None):
     if a.cmd == "register":
         team_id, token = store.create_team(a.name, a.school, a.contact)
         print(f"team {team_id} '{a.name}' token: {token}")
+    elif a.cmd == "add-team":
+        if store.team_by_contact(a.email):
+            raise SystemExit(f"{a.email} is already on a team; use: token TEAM_ID --email")
+        if store.name_taken(a.team_name):
+            raise SystemExit(f"team name '{a.team_name}' is taken")
+        members = [{"name": a.name, "email": a.email, "school": a.school}]
+        if a.teammate_email or a.teammate_name:
+            members.append({"name": a.teammate_name, "email": a.teammate_email, "school": a.teammate_school})
+        schools = " / ".join(sorted({m["school"] for m in members if m["school"]}))
+        res = store.upsert_team_from_signup("manual:" + a.email.lower(), a.team_name, schools, a.email, members)
+        print(f"team {res['team_id']} '{res['team_name']}' added")
+        if a.no_email:
+            print(f"token: {res['token']}")
+        else:
+            sent, err = send_token_email(cfg, store, res["team_id"], res["token"])
+            print(f"token emailed to {a.email}" if sent else f"email failed ({err}); token: {res['token']}")
     elif a.cmd == "import-signups":
         import csv
         rows = list(csv.DictReader(open(a.csv, newline="", encoding="utf-8-sig")))

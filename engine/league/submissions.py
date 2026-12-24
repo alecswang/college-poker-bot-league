@@ -37,6 +37,14 @@ def accept(store: Store, cfg: Config, team_id: int, data: bytes) -> int:
     wait = sc.min_seconds_between - (time.time() - store.last_submission_time(team_id))
     if wait > 0:
         raise SubmissionError(f"one submission per {sc.min_seconds_between // 60} minutes; try again in {int(wait)} s")
+    if sc.max_per_day:
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo("America/Los_Angeles"))
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if store.submissions_since(team_id, midnight.timestamp()) >= sc.max_per_day:
+            raise SubmissionError(f"you've used today's {sc.max_per_day} uploads. "
+                                  f"You can upload again after midnight Pacific")
     _inspect_zip(cfg, data)  # fail fast on obviously broken uploads
     sub_id = store.add_submission(team_id, hashlib.sha256(data).hexdigest())
     d = sub_dir(cfg, team_id, sub_id)

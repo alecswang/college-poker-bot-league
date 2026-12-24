@@ -1,7 +1,8 @@
 """Team signup on the league site: /register, /lost-token and the team-name check.
 
 Replaces the Google Form once the server is up. Same fields as the form; team names are unique
-(checked as you type and again on submit); the token is shown on screen and emailed.
+(checked as you type and again on submit). Public signup needs a school email, and the token is only
+emailed (never shown on screen), which proves the address is theirs. Others are added by hand (cli add-team).
 Abuse protection without a CAPTCHA service: per-IP rate limits, a hidden honeypot field,
 email/URL format checks, and a cap on how often a token can be re-sent to one address.
 """
@@ -23,6 +24,30 @@ from .mailer import mail_enabled, send_token_email
 from .store import Store
 
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"']{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
+# School addresses: any .edu, academic second-level domains abroad (.ac.uk, .edu.au, .ac.jp, .edu.cn ...),
+# and a short list of big schools whose domains follow no pattern (mostly Canada and Europe).
+ACADEMIC_RE = re.compile(r"(^|\.)(edu|(ac|edu)\.[a-z]{2})$")
+KNOWN_SCHOOL_DOMAINS = {
+    "utoronto.ca", "ubc.ca", "mcgill.ca", "uwaterloo.ca", "mail.utoronto.ca", "queensu.ca", "ualberta.ca",
+    "umontreal.ca", "uottawa.ca", "yorku.ca", "sfu.ca", "mcmaster.ca", "uwo.ca", "ucalgary.ca", "dal.ca",
+    "ethz.ch", "epfl.ch", "uzh.ch", "tum.de", "lmu.de", "uni-heidelberg.de", "kth.se", "chalmers.se",
+    "polytechnique.edu", "ens.fr", "uva.nl", "tudelft.nl", "ku.dk", "unimelb.edu.au", "nus.edu.sg", "ntu.edu.sg",
+}
+
+
+def is_school_email(addr: str, extra=()) -> bool:
+    if not EMAIL_RE.match(addr or ""):
+        return False
+    dom = addr.rsplit("@", 1)[1].lower().rstrip(".")
+    if ACADEMIC_RE.search(dom):
+        return True
+    known = KNOWN_SCHOOL_DOMAINS | {d.lower().lstrip("@") for d in extra}
+    return any(dom == d or dom.endswith("." + d) for d in known)
+
+
+NO_SCHOOL_EMAIL = ("Please use your school email (for example name@berkeley.edu). No school email? "
+                   "Email league@pokerbotleague.com and we'll add you by hand.")
+
 LINKEDIN_RE = re.compile(r"^(https?://)?([a-z]{2,3}\.)?linkedin\.com/\S+$", re.I)
 
 def page(cfg: Config, title: str, inner: str) -> HTMLResponse:
@@ -60,14 +85,18 @@ def client_ip(req: Request) -> str:
     return peer
 
 
-def validate(v: dict[str, str]) -> list[str]:
+def validate(v: dict[str, str], cfg: Config | None = None) -> list[str]:
     errs = []
+    school_only = cfg.school_email_only if cfg else False
+    extra = cfg.extra_school_domains if cfg else ()
     if not 2 <= len(v["team_name"]) <= 40:
         errs.append("Team name needs 2 to 40 characters.")
     if not v["full_name"]:
         errs.append("Add your full name.")
     if not EMAIL_RE.match(v["email"]):
         errs.append("That email doesn't look right.")
+    elif school_only and not is_school_email(v["email"], extra):
+        errs.append(NO_SCHOOL_EMAIL)
     if not v["school"]:
         errs.append("Add your school.")
     if not LINKEDIN_RE.match(v["linkedin"]):
@@ -80,6 +109,9 @@ def validate(v: dict[str, str]) -> list[str]:
             errs.append("Your teammate's email doesn't look right.")
         elif v["teammate_email"].lower() == v["email"].lower():
             errs.append("Your teammate needs their own email.")
+        elif school_only and not is_school_email(v["teammate_email"], extra):
+            errs.append("Your teammate needs to use their school email too. No school email? "
+                        "Email league@pokerbotleague.com and we'll add them by hand.")
         if v["teammate_linkedin"] and not LINKEDIN_RE.match(v["teammate_linkedin"]):
             errs.append("Your teammate's LinkedIn URL doesn't look right.")
     for k in ("links", "teammate_links"):
@@ -101,7 +133,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
         return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
-<p class="sub">Solo or a team of 2, from any college. You get your upload token on the next screen and by email.</p>
+<p class="sub">Solo or a team of 2, from any college. Sign up with your school email, and we'll email your upload token there.</p>
 {err}<form method="post" action="/register" novalidate>
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <fieldset><legend>Team</legend>
@@ -110,14 +142,14 @@ def install(app: FastAPI, cfg: Config, store: Store):
 <div class="hint" id="name_hint"></div></fieldset>
 <fieldset><legend>You</legend>
 <label for="full_name">Full name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
-<label for="email">Email</label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
+<label for="email">School email <small>(your token goes here)</small></label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
 <label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}">
 <label for="linkedin">LinkedIn URL</label><input type="url" id="linkedin" name="linkedin" maxlength="200" required value="{val('linkedin')}" placeholder="linkedin.com/in/...">
 <label for="links">Other links <small>(GitHub, X, personal website, optional)</small></label><input type="text" id="links" name="links" maxlength="300" value="{val('links')}">
 </fieldset>
 <fieldset><legend>Teammate <small style="font-weight:400;color:var(--soft)">(optional)</small></legend>
 <label for="teammate_name">Teammate name</label><input type="text" id="teammate_name" name="teammate_name" maxlength="80" value="{val('teammate_name')}">
-<label for="teammate_email">Teammate email</label><input type="email" id="teammate_email" name="teammate_email" maxlength="120" value="{val('teammate_email')}">
+<label for="teammate_email">Teammate school email</label><input type="email" id="teammate_email" name="teammate_email" maxlength="120" value="{val('teammate_email')}">
 <label for="teammate_school">Teammate school</label><input type="text" id="teammate_school" name="teammate_school" maxlength="60" value="{val('teammate_school')}">
 <label for="teammate_linkedin">Teammate LinkedIn URL</label><input type="url" id="teammate_linkedin" name="teammate_linkedin" maxlength="200" value="{val('teammate_linkedin')}">
 <label for="teammate_links">Teammate other links</label><input type="text" id="teammate_links" name="teammate_links" maxlength="300" value="{val('teammate_links')}">
@@ -156,7 +188,7 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
         ip = client_ip(request)
         if not limiter.allow("reg-try:" + ip, 30, 3600):
             return page(cfg, "Sign up", form_html(v, ["Too many tries from your network. Try again in an hour."]))
-        errors = validate(v)
+        errors = validate(v, cfg)
         if not errors and store.name_taken(v["team_name"]):
             errors.append(f"The team name \u201c{v['team_name']}\u201d is taken. Pick another one.")
         if errors:
@@ -176,18 +208,21 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
                    "That email is already on a team. Lost your token? Use the link at the bottom to get a new one.")
             return page(cfg, "Sign up", form_html(v, [msg]))
         sent, _ = send_token_email(cfg, store, team_id, token)
-        return page(cfg, "You're in", confirmation(v, members, token, sent))
+        return page(cfg, "You're in", confirmation(v, members, sent))
 
-    def confirmation(v, members, token, sent):
+    def confirmation(v, members, sent):
         mate = f" and {e(members[1]['email'])}" if len(members) > 1 else ""
-        mailed = (f"We also emailed it to {e(v['email'])}{mate}." if sent else
-                  "Save it now: we couldn't email it this time.")
+        if sent:
+            inbox = f"""<p class="sub">We emailed your upload token to <b>{e(v['email'])}</b>{mate}. Check your school inbox
+(and spam, just in case). The token is your team's password, so keep it private.</p>"""
+        else:
+            inbox = f"""<div class="err">Your team is saved, but we couldn't send the token email just now.</div>
+<p class="sub">In a few minutes, <a href="/lost-token">ask for a new token</a> with {e(v['email'])}.
+Still nothing? Email league@pokerbotleague.com.</p>"""
         return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>You're in, {e(v['team_name'])}</h1>
-<p class="sub">This is your upload token. It's your team's password, so keep it private.</p>
-<div class="token"><code id="tok">{e(token)}</code><button class="btn" style="margin:0" onclick="navigator.clipboard.writeText(document.getElementById('tok').textContent);this.textContent='Copied'">Copy</button></div>
-<p class="soft">{mailed}</p>
-<p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit and rules</a><a class="btn" href="{e(cfg.discord_url)}">Discord</a></p>
-<p>First games run Dec 28 at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}.</p>"""
+{inbox}
+<p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit and rules</a></p>
+<p>First games run Dec 28 at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}, up to {cfg.submission.max_per_day} times a day.</p>"""
 
     @app.get("/lost-token", response_class=HTMLResponse)
     def lost_page():

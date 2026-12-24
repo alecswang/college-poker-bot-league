@@ -51,6 +51,7 @@ class SubmissionConfig:
     max_unzipped_bytes: int = 200 * 1024 * 1024
     max_files: int = 2000
     min_seconds_between: int = 300
+    max_per_day: int = 20         # uploads per team per Pacific calendar day (0 = no cap)
     smoke_deals: int = 20
     smoke_max_timeouts: int = 2
     smoke_max_invalid: int = 2
@@ -75,6 +76,8 @@ class MailConfig:
 @dataclass
 class Config:
     data_dir: str = "data"
+    school_email_only: bool = True     # public signup needs a school address (see signup.is_school_email)
+    extra_school_domains: list = field(default_factory=list)  # more accepted domains, e.g. ["utoronto.ca"]
     public_registration: bool = True   # signup page at /register (closes with submission.closes_at)
     registration_code: str = ""   # if set (and public registration is on), teams need this code
     admin_token: str = ""         # secret for /api/admin/* (the form script sends it); empty = admin API off
