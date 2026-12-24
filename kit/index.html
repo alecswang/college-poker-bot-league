@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Starter kit and rules</title>
+<title>Starter kit · College Poker Bot League</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%2236%22%20fill%3D%22%23C8363B%22/%3E%3Cg%20transform%3D%22translate%2864%2056%29%22%3E%3Ccircle%20r%3D%2236%22%20fill%3D%22%232A44C3%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%2217%22%20fill%3D%22%23ffffff%22/%3E%3C/g%3E%3C/svg%3E%0A">
@@ -61,7 +61,7 @@ th{color:var(--soft);font-weight:600}
 .note{color:var(--soft);font-size:15px}
 .cmdrow.prompt pre{white-space:pre-wrap;word-break:break-word;max-height:none;font-size:14px;line-height:1.5}
 .cmdrow.prompt{flex-direction:column;gap:0}
-.cmdrow.prompt button{order:-1;align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px}
+.cmdrow.prompt button{order:-1;align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px;margin-bottom:12px}
 .cmdrow.prompt pre{margin-top:0}
 .codelink{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--blue);font:700 12px ui-monospace,Menlo,monospace;text-decoration:none;vertical-align:1px}
 footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
@@ -90,10 +90,10 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
   .pbl-links a{padding:8px 8px;font-size:14px}
   .pbl-long{display:none}.pbl-short{display:inline}
 }
-@media(max-width:440px){
-  .pbl-links{flex-wrap:wrap;overflow:visible;row-gap:2px;gap:0;justify-content:space-between;margin:0 -6px;width:calc(100% + 12px)}
-  .pbl-links a{padding:6px 5px;font-size:13px}
-  .pbl-links a.pbl-cta{margin-left:0;padding:6px 7px}
+@media(max-width:640px){
+  .pbl-links{flex-wrap:wrap;overflow:visible;gap:0;justify-content:flex-start;margin:0 -6px;width:calc(100% + 12px)}
+  .pbl-links a{padding:6px 7px;font-size:13.5px}
+  .pbl-links a.pbl-cta{margin-left:4px;padding:6px 9px}
 }
 </style>
 </head>
@@ -101,7 +101,9 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 <nav class="pbl-nav" aria-label="College Poker Bot League">
   <a class="pbl-home" href="https://pokerbotleague.com/"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%2236%22%20fill%3D%22%23C8363B%22/%3E%3Cg%20transform%3D%22translate%2864%2056%29%22%3E%3Ccircle%20r%3D%2236%22%20fill%3D%22%232A44C3%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%2217%22%20fill%3D%22%23ffffff%22/%3E%3C/g%3E%3C/svg%3E%0A" alt="" width="24" height="24"><span>College Poker Bot League</span></a>
   <div class="pbl-links">
-    <a href="https://pokerbotleague.com/kit/" aria-current="page"><span class="pbl-long">Starter kit &amp; rules</span><span class="pbl-short">Kit &amp; rules</span></a>
+    <a href="https://pokerbotleague.com/">Home</a>
+    <a href="https://pokerbotleague.com/kit/" aria-current="page">Starter kit</a>
+    <a href="https://pokerbotleague.com/rules/">Rules</a>
     <a href="https://league.pokerbotleague.com/">Leaderboard</a>
     <a href="https://league.pokerbotleague.com/submit">Upload</a>
     <a href="https://league.pokerbotleague.com/status">My bot</a>
@@ -113,10 +115,9 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 <header class="band">
   <div class="wrap">
     <canvas class="trail" aria-hidden="true"></canvas>
-    <h1>Starter kit, rules and bot docs</h1>
-    <p class="lede">Everything you need to get a bot into the College Poker Bot League, and every rule it plays by.</p>
-    <nav class="toc"><a href="#kit">Build it with your agent</a><a href="#write">Bot docs</a><a href="#submit">Uploading</a><a href="#rules">Full rules</a><a href="#files">The files</a></nav>
-    <a class="back" data-link="site">Back to the league site</a>
+    <h1>Starter kit</h1>
+    <p class="lede">Everything you need to build a bot for the College Poker Bot League: an agent prompt, the bot docs and the starter files. The rules and how to upload are on the <a data-link="rulespage">Rules</a> page.</p>
+    <nav class="toc"><a href="#kit">Build it with your agent</a><a href="#write">Bot docs</a><a href="#protocol">Protocol</a><a href="#files">The files</a><a data-link="rulespage">Rules and uploading</a></nav>
   </div>
 </header>
 
@@ -137,7 +138,7 @@ footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
 7. Check it passed: curl -H &quot;Authorization: Bearer $LEAGUE_TOKEN&quot; https://league.pokerbotleague.com/api/me/submissions
    If it failed, read the report, fix the bot and upload again (5 minutes between uploads, 20 per day).
 
-My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set, ask me for it. Never print it, commit it or save it in a file.</pre><button class="copy" data-copy="c0">Copy prompt</button></div>
+My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set, ask me for it. Never print it, commit it or save it in a file.</pre><button class="copy" data-copy="c0">Copy instructions for your agent</button></div>
     <p class="note">Rather do it by hand? It's the same steps: everything is in the bot docs below, and in <a data-link="docsmd">BOT_DOCS.md</a> in the starter kit.</p>
   </div>
 </section>
@@ -214,49 +215,7 @@ My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set,
   </div>
 </section>
 
-<section class="band" id="submit">
-  <div class="wrap">
-    <h2>Uploading</h2>
-    <ol class="steps">
-      <li><b><a data-link="signup">Sign up</a></b> on the league site with your school email (.edu, or your school's address abroad). One signup per team. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll add you by hand.</li>
-      <li><b>Get your token.</b> We email it to your school inbox. Keep it private, since anyone with it can upload as your team.</li>
-      <li><b>Zip your bot folder</b> with <code>bot.py</code> at the top of the zip (or inside one folder).</li>
-      <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it's in. Upload before midnight Pacific to play in that night's 2 AM games. Your latest working upload is the one that plays.</li>
-    </ol>
-    <p><a class="btn" data-link="upload">Upload your bot</a></p>
-    <h3>Or upload from the terminal</h3>
-    <div class="cmdrow"><pre class="cmd" id="c2">curl -H "Authorization: Bearer $LEAGUE_TOKEN" -F file=@mybot.zip https://league.pokerbotleague.com/api/submit
-curl -H "Authorization: Bearer $LEAGUE_TOKEN" https://league.pokerbotleague.com/api/me/submissions</pre><button class="copy" data-copy="c2">Copy</button></div>
-    <p>The first line uploads; the second shows each upload's status and test report. Up to 20 uploads a day per team, 5 minutes apart.</p>
-    <p class="note">Lost your token? <a data-link="lost">Get a new one</a>. Your uploads, match results and hand logs are on <a data-link="status">My bot</a>, using the same token.</p>
-  </div>
-</section>
 
-<section class="band" id="rules">
-  <div class="wrap">
-    <h2>Full rules</h2>
-    <dl class="rules">
-      <div><dt>Who can enter</dt><dd>College students from any school, solo or in a team of 2. One bot per team. It's free. Sign up with your school email; recent grads and others without one can email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> to be added by hand.</dd></div>
-      <div><dt>Dates</dt><dd><ul><li>Dec 28, 2026: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10, 2027: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13, 2027: finals for the top 32, picked by the nights of Jan 8 to 10</li></ul>You can join any night before uploads close.</dd></div>
-      <div><dt>Game</dt><dd>No-Limit Texas Hold'em, 6 players per table, blinds 50/100.</dd></div>
-      <div><dt>Stacks</dt><dd>10,000 chips (100 big blinds), reset to full at the start of every hand.</dd></div>
-      <div><dt>Why this format</dt><dd>6 players a table is the most common online format, and multiway pots are much harder than heads-up. Stacks reset every hand so one lucky double-up doesn't snowball and results settle in days instead of weeks, the same way research bot matches score bots.</dd></div>
-      <div><dt>Seating</dt><dd>Every deal is played 6 times, and each time every bot moves one seat. Each bot plays every seat's cards against the same opponents, so card luck mostly cancels out.</dd></div>
-      <div><dt>Nightly games</dt><dd>Games run once a night at 2 AM Pacific. Every working bot plays 10 tables of 600 hands (6,000 hands), with new randomly drawn opponents at each table. Uploads that pass their check by then play that night.</dd></div>
-      <div><dt>Score</dt><dd>Milli-big-blinds won per hand (mbb/hand), shown with a 95% confidence range.</dd></div>
-      <div><dt>Ranking</dt><dd>The leaderboard ranks bots on their last 3 nights.</dd></div>
-      <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the final leaderboard play a separate, longer run on Jan 11, 12 and 13. Since the leaderboard ranks each bot's last 3 nights, finalists are picked by the nights of Jan 8, 9 and 10 combined.</dd></div>
-      <div><dt>Time</dt><dd>1 second per decision, and a time bank of 100 seconds per 1,000 hands (about 100 ms a hand on average). If your time bank runs out, the engine checks or folds for your bot for the rest of that match.</dd></div>
-      <div><dt>Mistakes</dt><dd>A timeout, crash, unreadable reply or illegal move becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match. After that, or after 50 timeouts and illegal moves in one match, it's benched for the rest of that match.</dd></div>
-      <div><dt>Sandbox</dt><dd>Each bot runs in its own container: no internet, 1 GB memory, 1 CPU, 64 processes, read-only code and a small scratch folder in <code>/tmp</code>.</dd></div>
-      <div><dt>Language</dt><dd>Python 3.12 with <code>numpy</code> and <code>pokerkit</code>.</dd></div>
-      <div><dt>Uploads</dt><dd>Up to 20 uploads per team per day (counted from midnight Pacific), at least 5 minutes apart. A zip with <code>bot.py</code> at the top or inside one folder. At most 50 MB zipped, 200 MB unzipped and 2,000 files, with no symlinks or absolute paths. Every upload is tested against house bots before it can play.</dd></div>
-      <div><dt>Hand logs</dt><dd>After each match your team can download its hand history (your own cards plus any cards shown at showdown) and your bot's stderr. The full log with every card stays on the server in case of disputes.</dd></div>
-      <div><dt>Questions</dt><dd>Ask in #help on the <a data-link="discord">league Discord</a>, or email <a data-link="email"></a>.</dd></div>
-      <div><dt>Sponsors and other inquiries</dt><dd>Email <a data-link="email"></a>.</dd></div>
-    </dl>
-  </div>
-</section>
 
 
 <section class="band" id="files">
@@ -963,6 +922,7 @@ if __name__ == &quot;__main__&quot;:
 <footer class="band"><div class="wrap">College Poker Bot League, Season 0. Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></div></footer>
 
 <script>
+if (/^#(rules|submit)$/.test(location.hash)) location.replace((window.RULES_URL || "../rules/") + location.hash);
 {
   // Fill these in when each link exists. An empty one shows as "link soon".
   const LINKS = {
@@ -976,6 +936,8 @@ if __name__ == &quot;__main__&quot;:
     "linkedin": "https://www.linkedin.com/in/alecswang/",
     "email": "alecs_wang@berkeley.edu",
     "docsmd": "https://github.com/alecswang/college-poker-bot-league/blob/main/starter-kit/BOT_DOCS.md",
+    "kitpage": "../kit/",
+    "rulespage": "../rules/",
     "site": "../"
 };
 
