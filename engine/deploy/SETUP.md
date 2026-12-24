@@ -38,20 +38,41 @@ Check https://league.pokerbotleague.com loads (HTTPS can take a minute after DNS
 Later updates: `cd /root/league-src && git pull && bash engine/deploy/setup.sh league.pokerbotleague.com`
 (keeps data, config and the admin key).
 
-## 4. Signup form script (you, Berkeley Google account)
+## 4. Signup and token emails
 
-1. Open the signup form in edit mode > ⋮ menu > **Apps Script**.
-2. Replace the editor's contents with `deploy/signup-form/Code.gs`. Save.
-3. Project Settings (gear) > tick "Show appsscript.json manifest file", then replace that file
-   with `deploy/signup-form/appsscript.json`.
-4. Project Settings > Script Properties > add `ADMIN_KEY` = the key setup.sh printed.
-5. Pick `previewEmail` in the function menu > Run. Approve the permissions (read this form, send
-   email as you, connect to the league server, manage its own triggers). You get one sample email.
-6. Run `dryRun`, then `setupTriggers`. Test mode is on: the next signup's email goes only to you.
-7. When the test email looks right, set `TEST_MODE: false` and save. Within 15 minutes everyone who
-   signed up so far gets their token, and new signups get theirs within seconds.
+Teams sign up at https://league.pokerbotleague.com/register: same questions as the Google Form,
+team names must be unique (checked as they type), and the token shows on screen right away.
 
-Mail is sent from your Berkeley Gmail (Workspace limit: 1,500 recipients a day). Replies come to you.
+To also email the token, the server needs an SMTP sender. Recommended: a free Resend account
+(3,000 emails a month, 100 a day) sending from `league@pokerbotleague.com`:
+1. Sign up at resend.com, add the domain `pokerbotleague.com`, and add the DNS records it shows on Porkbun.
+2. Create an API key, then on the server put it in `/srv/league/config.json`:
+   `"mail": {"host": "smtp.resend.com", "port": 465, "username": "resend", "password": "<API key>", "reply_to": "<your email>"}`
+3. `systemctl restart league-web`, then send yourself a sample:
+   `sudo -u league /srv/league/venv/bin/python -m league --config /srv/league/config.json test-email you@example.com`
+
+(A personal Gmail with an app password also works: host `smtp.gmail.com`, port 465, your address and
+the app password. Berkeley accounts sign in through CalNet, so they can't be used this way.)
+
+Move the Google Form signups over once mail works: File > Download responses (.csv) from the form, copy
+it to the server, then
+`sudo -u league /srv/league/venv/bin/python -m league --config /srv/league/config.json import-signups responses.csv --email`.
+It skips anyone who already has a team, so running it again is safe. Then point the site's signup
+buttons at /register and close the form.
+
+## Oracle Cloud Always Free
+
+* Shape `VM.Standard.A1.Flex`, 2 OCPU / 12 GB, Ubuntu 24.04 (aarch64). Paste `deploy/cloud-init.sh`
+  into the cloud-init box and the server installs itself on first boot (no SSH needed).
+* Open ports 80 and 443: the instance's subnet > security list > add ingress rules for TCP 80 and 443
+  from 0.0.0.0/0. setup.sh opens them in the server's own firewall.
+* The bot image (numpy, PokerKit) runs on Arm; tested here under arm64 emulation.
+* Night length on 2 cores: ~5-10 minutes for 60 typical teams; about 5 hours if every bot used
+  its whole time bank (still done before morning).
+* "Out of host capacity" when creating it: try another availability domain, or retry later.
+* Oracle may reclaim an Always Free server that looks idle over 7 days (95th-percentile CPU, network
+  and, on A1, memory all under 20%). Short nightly runs may not keep it above that, so keep the
+  backups (/srv/league/backups) and be ready to move to a $20-24/month server if it is reclaimed.
 
 ## Day-to-day
 

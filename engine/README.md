@@ -97,10 +97,9 @@ One JSON object per line on stdin; answer on stdout with one JSON line, echoing 
 
 ## Running the league
 
-Teams sign up on the Google Form. A script bound to the form (`deploy/signup-form/Code.gs`) calls
-`POST /api/admin/teams` with the admin key, which creates the team (or re-issues the token if the same
-person signs up again) and returns a token; the script then emails it from the form owner's Gmail.
-The public `/register` page is off by default (`public_registration`). Go-live steps: deploy/SETUP.md.
+Teams sign up at `/register` on the league server (`league/signup.py`): unique team names, token shown
+on screen and emailed (designed HTML email in `league/mailer.py`, sent over SMTP). Signups from the
+earlier Google Form are moved over with `import-signups responses.csv --email`. Go-live steps: deploy/SETUP.md.
 
 ```bash
 pip install -r requirements.txt

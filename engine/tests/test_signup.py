@@ -1,0 +1,98 @@
+"""Signup page on the league site: python -m pytest tests/test_signup.py -q"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+import league.mailer as mailer  # noqa: E402
+from league.config import Config  # noqa: E402
+from league.web import create_app  # noqa: E402
+
+GOOD = {"team_name": "Golden Bears", "full_name": "Ann Lee", "email": "ann@berkeley.edu", "school": "UC Berkeley",
+        "linkedin": "https://www.linkedin.com/in/annlee", "links": "github.com/ann",
+        "teammate_name": "Bo Chen", "teammate_email": "bo@mit.edu", "teammate_school": "MIT",
+        "teammate_linkedin": "linkedin.com/in/bochen", "teammate_links": ""}
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(mailer, "send", lambda cfg, to, subject, text, html, cc=None: sent.append((to, cc, subject, text)))
+    cfg = Config(data_dir=str(tmp_path))
+    cfg.mail.host = "smtp.example.com"
+    cfg.submission.closes_at = "2099-01-01T00:00:00-08:00"
+    return TestClient(create_app(cfg, run_worker=False)), sent, cfg
+
+
+def token_of(html):
+    return re.search(r'<code id="tok">([^<]+)</code>', html).group(1)
+
+
+def test_signup_shows_token_and_emails_both(env):
+    c, sent, _ = env
+    r = c.post("/register", data=GOOD)
+    assert r.status_code == 200 and "You're in, Golden Bears" in r.text
+    tok = token_of(r.text)
+    assert sent[0][0] == "ann@berkeley.edu" and sent[0][1] == ["bo@mit.edu"] and tok in sent[0][3]
+    assert c.get("/api/me/submissions", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
+
+
+def test_duplicate_team_name_and_email_are_rejected(env):
+    c, sent, _ = env
+    c.post("/register", data=GOOD)
+    r = c.post("/register", data=dict(GOOD, team_name="golden  bears", email="z@x.edu", teammate_email="q@x.edu"))
+    assert "is taken" in r.text and len(sent) == 1
+    r = c.post("/register", data=dict(GOOD, team_name="Other", email="BO@mit.edu", teammate_name="", teammate_email="",
+                                      teammate_school="", teammate_linkedin=""))
+    assert "already on a team" in r.text
+    assert c.get("/api/team-name", params={"name": "GOLDEN BEARS"}).json()["available"] is False
+    assert c.get("/api/team-name", params={"name": "New Name"}).json()["available"] is True
+
+
+def test_validation_keeps_answers(env):
+    c, sent, _ = env
+    r = c.post("/register", data=dict(GOOD, email="not-an-email", linkedin="twitter.com/x"))
+    assert "email doesn" in r.text and "LinkedIn" in r.text and 'value="Golden Bears"' in r.text and not sent
+
+
+def test_honeypot_and_rate_limit(env):
+    c, sent, _ = env
+    r = c.post("/register", data=dict(GOOD, website="spam.example"))
+    assert "Thanks" in r.text and not sent
+    for i in range(5):
+        c.post("/register", data=dict(GOOD, team_name=f"T{i}", email=f"a{i}@x.edu", teammate_name="", teammate_email="",
+                                      teammate_school="", teammate_linkedin=""))
+    r = c.post("/register", data=dict(GOOD, team_name="T9", email="a9@x.edu", teammate_name="", teammate_email="",
+                                      teammate_school="", teammate_linkedin=""))
+    assert "Too many signups" in r.text
+
+
+def test_lost_token_rotates_and_emails(env):
+    c, sent, _ = env
+    old = token_of(c.post("/register", data=GOOD).text)
+    r = c.post("/lost-token", data={"email": "ann@berkeley.edu"})
+    assert "Check your email" in r.text and sent[-1][2].startswith("New upload token")
+    assert c.get("/api/me/submissions", headers={"Authorization": f"Bearer {old}"}).status_code == 401
+    n = len(sent)
+    c.post("/lost-token", data={"email": "ann@berkeley.edu"})  # second ask within 10 minutes: no email
+    c.post("/lost-token", data={"email": "nobody@x.edu"})       # unknown email: same answer, no email
+    assert len(sent) == n
+
+
+def test_closed(env):
+    c, sent, cfg = env
+    cfg.submission.closes_at = "2020-01-01T00:00:00-08:00"
+    assert "closed" in c.get("/register").text
+    assert c.post("/register", data=GOOD).status_code == 403
+
+
+def test_without_mail_token_is_still_shown(env):
+    c, sent, cfg = env
+    cfg.mail.host = ""
+    r = c.post("/register", data=GOOD)
+    assert token_of(r.text) and "couldn't email" in r.text and not sent

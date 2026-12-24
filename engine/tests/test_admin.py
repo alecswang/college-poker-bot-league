@@ -48,12 +48,10 @@ def test_taken_name_gets_a_number(tmp_path):
     assert r["team_name"] == "aces 2" and not r["existing"]
 
 
-def test_admin_needs_key_and_public_register_is_off(tmp_path):
+def test_admin_needs_key(tmp_path):
     c = client(tmp_path)
     assert c.post("/api/admin/teams", json={"team_name": "x", "email": "e@x"}).status_code == 401
     assert c.post("/api/admin/teams", headers={"X-Admin-Key": "nope"}, json={"team_name": "x", "email": "e"}).status_code == 401
-    assert c.post("/api/register", json={"team_name": "x"}).status_code == 404
-    assert "signup form" in c.get("/register").text
     c2 = client(tmp_path / "b", key="")
     assert c2.post("/api/admin/teams", headers=KEY, json={"team_name": "x", "email": "e"}).status_code == 404
 

@@ -71,7 +71,7 @@ def main():
                                                             "school": "Test U", "email": f"p{i}@test.edu"})
         assert r.status_code == 200, r.text
         tokens[name] = r.json()["token"]
-    assert c.post("/api/register", json={"team_name": "x"}).status_code == 404  # public signup is off
+    assert c.post("/api/admin/teams", json={"team_name": "x", "email": "x@y.edu"}).status_code == 401
 
     hdr = lambda n: {"Authorization": f"Bearer {tokens[n]}"}  # noqa: E731
     for i, (name, (d, _)) in enumerate(teams.items()):

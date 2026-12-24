@@ -58,18 +58,38 @@ class SubmissionConfig:
 
 
 @dataclass
+class MailConfig:
+    """Outgoing mail over SMTP. Works with Resend (host smtp.resend.com, user "resend",
+    password = API key) or a Gmail account with an app password (smtp.gmail.com)."""
+    host: str = ""                # empty = mail off (tokens are still shown on screen)
+    port: int = 465               # 465 = SSL, 587 = STARTTLS
+    username: str = ""
+    password: str = ""
+    from_addr: str = "College Poker Bot League <league@pokerbotleague.com>"
+    reply_to: str = ""
+    first_games: str = "2026-12-28T02:00:00-08:00"
+    last_upload_text: str = "Jan 10 at 11:59 PM Pacific"
+    finals_text: str = "Jan 11 to 13"
+
+
+@dataclass
 class Config:
     data_dir: str = "data"
-    public_registration: bool = False  # off: teams come from the signup form via the admin API
+    public_registration: bool = True   # signup page at /register (closes with submission.closes_at)
     registration_code: str = ""   # if set (and public registration is on), teams need this code
     admin_token: str = ""         # secret for /api/admin/* (the form script sends it); empty = admin API off
     site_url: str = "https://pokerbotleague.com"
+    public_url: str = "https://league.pokerbotleague.com"   # this server, used in emails
+    kit_url: str = "https://pokerbotleague.com/kit/"
+    discord_url: str = "https://discord.gg/2YMnwurePp"
+    logo_url: str = "https://pokerbotleague.com/apple-touch-icon.png"
     signup_url: str = "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform"
     game: GameConfig = field(default_factory=GameConfig)
     limits: LimitsConfig = field(default_factory=LimitsConfig)
     sandbox: SandboxConfig = field(default_factory=SandboxConfig)
     nightly: NightlyConfig = field(default_factory=NightlyConfig)
     submission: SubmissionConfig = field(default_factory=SubmissionConfig)
+    mail: MailConfig = field(default_factory=MailConfig)
 
     @property
     def data(self) -> Path:
@@ -97,6 +117,8 @@ def load_config(path: str | None = None) -> Config:
                       ("LEAGUE_REGISTRATION_CODE", "registration_code")):
         if os.environ.get(env):
             setattr(cfg, attr, os.environ[env])
+    if os.environ.get("LEAGUE_SMTP_PASSWORD"):
+        cfg.mail.password = os.environ["LEAGUE_SMTP_PASSWORD"]
     if os.environ.get("LEAGUE_SANDBOX"):
         cfg.sandbox.mode = os.environ["LEAGUE_SANDBOX"]
     return cfg

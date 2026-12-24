@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS results (
   hands INTEGER, chips INTEGER, groups INTEGER, group_sum REAL, group_sumsq REAL,
   vpip INTEGER, pfr INTEGER, timeouts INTEGER, invalid INTEGER, crashes INTEGER, benched TEXT
 );
+CREATE TABLE IF NOT EXISTS emails (
+  id INTEGER PRIMARY KEY, team_id INTEGER, to_addr TEXT, subject TEXT, status TEXT, error TEXT, at REAL
+);
 CREATE INDEX IF NOT EXISTS results_night ON results(night_id);
 CREATE INDEX IF NOT EXISTS subs_team ON submissions(team_id);
 """
@@ -107,6 +110,41 @@ class Store:
                       (final, school[:60], contact[:120], hash_token(token), external_id or row["external_id"],
                        json.dumps(members), row["id"]))
             return {"team_id": row["id"], "team_name": final, "token": token, "existing": True}
+
+    def name_taken(self, name: str) -> bool:
+        with self.conn() as c:
+            return c.execute("SELECT 1 FROM teams WHERE lower(name)=lower(?)", (" ".join(name.split()),)).fetchone() is not None
+
+    def team_by_contact(self, email: str):
+        with self.conn() as c:
+            return c.execute("SELECT * FROM teams WHERE lower(contact)=lower(?) ORDER BY id LIMIT 1", (email,)).fetchone()
+
+    def register_team(self, name: str, school: str, contact: str, members: list[dict]) -> tuple[int, str]:
+        """Public signup. Raises ValueError('name_taken' | 'email_taken')."""
+        name = " ".join(name.split())
+        token = secrets.token_urlsafe(24)
+        with self.conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            if c.execute("SELECT 1 FROM teams WHERE lower(name)=lower(?)", (name,)).fetchone():
+                raise ValueError("name_taken")
+            emails = [m["email"].lower() for m in members if m.get("email")]
+            for row in c.execute("SELECT contact, members FROM teams"):
+                taken = {row[0].lower()} | {m.get("email", "").lower() for m in json.loads(row[1] or "[]")}
+                if taken & set(emails):
+                    raise ValueError("email_taken")
+            cur = c.execute(
+                "INSERT INTO teams(name, school, contact, token_hash, created_at, external_id, members) VALUES (?,?,?,?,?,?,?)",
+                (name, school[:60], contact[:120], hash_token(token), time.time(), "web", json.dumps(members)))
+            return cur.lastrowid, token
+
+    def log_email(self, team_id: int, to_addr: str, subject: str, status: str, error: str):
+        with self.conn() as c:
+            c.execute("INSERT INTO emails(team_id, to_addr, subject, status, error, at) VALUES (?,?,?,?,?,?)",
+                      (team_id, to_addr, subject, status, error, time.time()))
+
+    def emails(self, limit: int = 200):
+        with self.conn() as c:
+            return c.execute("SELECT * FROM emails ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
 
     def rotate_token(self, team_id: int) -> str:
         token = secrets.token_urlsafe(24)

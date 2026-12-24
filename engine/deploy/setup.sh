@@ -10,7 +10,8 @@ APP=/srv/league
 
 echo "== packages"
 apt-get update -q
-DEBIAN_FRONTEND=noninteractive apt-get install -yq python3-venv python3-pip docker.io caddy ufw sqlite3 rsync
+DEBIAN_FRONTEND=noninteractive apt-get install -yq python3-venv python3-pip docker.io caddy sqlite3 rsync git
+[ -f /etc/iptables/rules.v4 ] || DEBIAN_FRONTEND=noninteractive apt-get install -yq ufw
 systemctl enable --now docker
 
 echo "== swap (cushion if a few bots use a lot of memory at once)"
@@ -20,7 +21,17 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 echo "== firewall: ssh, http, https only"
-ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+if [ -f /etc/iptables/rules.v4 ] && grep -q REJECT /etc/iptables/rules.v4; then
+  # Oracle Cloud's Ubuntu images ship their own iptables rules (ufw is not used there):
+  # open 80/443 ahead of the REJECT rule and save. Ports must also be open in the VCN security list.
+  for p in 443 80; do
+    iptables -C INPUT -p tcp --dport $p -m conntrack --ctstate NEW -j ACCEPT 2>/dev/null || \
+      iptables -I INPUT -p tcp --dport $p -m conntrack --ctstate NEW -j ACCEPT
+  done
+  netfilter-persistent save
+else
+  ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+fi
 
 echo "== app user and code"
 id league >/dev/null 2>&1 || useradd -r -m -d "$APP" -s /usr/sbin/nologin league

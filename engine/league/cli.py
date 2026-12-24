@@ -3,13 +3,14 @@
   play BOT_DIR [BOT_DIR ...]   local simulator (fills empty seats with house bots)
   register NAME                create a team, print its token
   import-signups CSV           create teams from the signup form's CSV export, write their tokens
-  token TEAM_ID                issue a new token for a team (the old one stops working)
+  token TEAM_ID [--email]      issue a new token for a team (the old one stops working)
+  test-email ADDRESS           send a sample token email to check mail settings
   submit TEAM_TOKEN ZIP        submit a bot zip
   worker [--once]              smoke-test pending submissions
   nightly                      run tonight's matches for all active bots
   finals --top 32              run the finals for the top N teams
   leaderboard                  print / publish the leaderboard
-  serve                        web app (register, upload, status, leaderboard)
+  serve                        web app (signup, upload, status, leaderboard)
 """
 from __future__ import annotations
 
@@ -99,9 +100,15 @@ def main(argv=None):
     p = sub.add_parser("import-signups")
     p.add_argument("csv", help="CSV export of the signup form responses")
     p.add_argument("--out", default="tokens.csv", help="where to write team, email, token")
+    p.add_argument("--email", action="store_true", help="email each new team its token (mail settings needed)")
+    p.add_argument("--reissue", action="store_true", help="also re-issue tokens for rows imported before")
 
     p = sub.add_parser("token")
     p.add_argument("team_id", type=int)
+    p.add_argument("--email", action="store_true", help="email the new token to the team")
+
+    p = sub.add_parser("test-email")
+    p.add_argument("address")
 
     p = sub.add_parser("submit")
     p.add_argument("token")
@@ -137,6 +144,7 @@ def main(argv=None):
     if a.cmd == "play":
         return cmd_play(cfg, a)
 
+    from .mailer import send_token_email
     from .store import Store
     store = Store(cfg.data)
     if a.cmd == "register":
@@ -165,17 +173,38 @@ def main(argv=None):
                 if t_email or col(row, "teammate", "name", exclude=None):
                     members.append({"name": col(row, "teammate", "name", exclude=None), "email": t_email,
                                     "school": col(row, "teammate", "school", exclude=None)})
+                members[0]["linkedin"] = col(row, "linkedin")
+                members[0]["links"] = col(row, "other links")
+                if len(members) > 1:
+                    members[1]["linkedin"] = col(row, "teammate", "linkedin", exclude=None)
+                    members[1]["links"] = col(row, "teammate", "other links", exclude=None)
                 schools = " / ".join(sorted({m["school"] for m in members if m["school"]}))
                 ext = "csv:" + (col(row, "timestamp") + "|" + email).lower()
+                if store.team_by_contact(email) and not a.reissue:
+                    print(f"skip  {email} (already has a team)")
+                    continue
                 r = store.upsert_team_from_signup(ext, col(row, "team name"), schools, email, members)
+                sent = ""
+                if a.email:
+                    ok, err = send_token_email(cfg, store, r["team_id"], r["token"], existing=r["existing"])
+                    sent = "emailed" if ok else f"NOT emailed: {err}"
                 w.writerow([r["team_id"], r["team_name"], email, t_email, r["token"], r["existing"]])
-                print(f"team {r['team_id']:>4} {r['team_name']:30} {email}{' (re-issued)' if r['existing'] else ''}")
+                print(f"team {r['team_id']:>4} {r['team_name']:30} {email}{' (re-issued)' if r['existing'] else ''} {sent}")
         print(f"tokens written to {a.out} (keep it private)")
     elif a.cmd == "token":
         team = store.team(a.team_id)
         if not team:
             sys.exit("no such team")
-        print(f"team {a.team_id} '{team['name']}' new token: {store.rotate_token(a.team_id)}")
+        token = store.rotate_token(a.team_id)
+        print(f"team {a.team_id} '{team['name']}' new token: {token}")
+        if a.email:
+            ok, err = send_token_email(cfg, store, a.team_id, token, existing=True)
+            print("emailed" if ok else f"not emailed: {err}")
+    elif a.cmd == "test-email":
+        from .mailer import render_token_email, send
+        subj, text, body = render_token_email(cfg, "Golden Bears", ["Ann", "Bo"], "EXAMPLE-not-a-real-token")
+        send(cfg, a.address, "[TEST] " + subj, text, body)
+        print(f"sent a sample to {a.address}")
     elif a.cmd == "submit":
         team = store.team_by_token(a.token)
         if not team:

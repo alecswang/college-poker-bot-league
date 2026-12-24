@@ -21,6 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 from .config import Config, load_config
 from .leaderboard import compute, render_html
 from .store import Store
+from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
 
 log = logging.getLogger("league.web")
@@ -56,6 +57,9 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
     if run_worker:
         threading.Thread(target=worker, daemon=True).start()
 
+    from .signup import install as install_signup
+    install_signup(app, cfg, store)
+
     def team_from(token: str | None):
         if token and token.lower().startswith("bearer "):
             token = token[7:]
@@ -71,29 +75,6 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                             .replace("<body>", '<body><nav><a href="/register">Sign up</a> &middot; '
                                      '<a href="/submit">Submit a bot</a> &middot; <a href="/status">My bot</a> &middot; '
                                      '<a href="/starter.zip">Starter bot</a></nav>', 1))
-
-    @app.get("/register", response_class=HTMLResponse)
-    def register_page():
-        if not cfg.public_registration:
-            return page("Register", f"""<h1>Sign up</h1><p>Teams sign up with the <a href="{html.escape(cfg.signup_url)}">signup form</a>.
-We email your team's upload token within a few minutes (or when uploads open on Dec 27).</p>""")
-        code = '<label>Registration code <input name=code required></label>' if cfg.registration_code else ""
-        return page("Register", f"""<h1>Register a team</h1><form method=post action="/register">
-<label>Team name <input name=team_name required maxlength=40></label>
-<label>School <input name=school maxlength=60></label>
-<label>Contact email <input name=contact type=email maxlength=120></label>{code}
-<button>Register</button></form>""")
-
-    @app.post("/register", response_class=HTMLResponse)
-    def register_form(team_name: str = Form(...), school: str = Form(""), contact: str = Form(""), code: str = Form("")):
-        if not cfg.public_registration:
-            raise HTTPException(404)
-        try:
-            _, token = _register(team_name, school, contact, code)
-        except HTTPException as e:
-            return page("Register", f"<p>{html.escape(e.detail)}</p><p><a href=/register>Back</a></p>")
-        return page("Registered", f"""<h1>Team registered</h1><p>Your team token (save it now, it is shown only once):</p>
-<pre>{html.escape(token)}</pre><p>Next: download the <a href=/starter.zip>starter bot</a>, then <a href=/submit>submit</a>.</p>""")
 
     @app.get("/submit", response_class=HTMLResponse)
     def submit_page():
@@ -148,30 +129,10 @@ Every upload is smoke-tested against house bots before it can play.</p>
                         headers={"Content-Disposition": "attachment; filename=starter_bot.zip"})
 
     # ---------- JSON API ----------
-    def _register(team_name, school, contact, code):
-        team_name = team_name.strip()
-        if not (2 <= len(team_name) <= 40):
-            raise HTTPException(400, "team name must be 2-40 characters")
-        if cfg.registration_code and code != cfg.registration_code:
-            raise HTTPException(403, "wrong registration code")
-        try:
-            return store.create_team(team_name, school.strip()[:60], contact.strip()[:120])
-        except Exception:
-            raise HTTPException(409, "that team name is taken")
-
     def _submit(team_id: int, data: bytes) -> int:
         sub_id = accept(store, cfg, team_id, data)
         wake.set()
         return sub_id
-
-    @app.post("/api/register")
-    async def api_register(req: Request):
-        if not cfg.public_registration:
-            raise HTTPException(404, "registration is through the signup form")
-        body = await req.json()
-        team_id, token = _register(body.get("team_name", ""), body.get("school", ""),
-                                   body.get("contact", ""), body.get("code", ""))
-        return {"team_id": team_id, "token": token}
 
     @app.post("/api/submit")
     async def api_submit(file: UploadFile = File(...), authorization: str | None = Header(None)):
@@ -242,12 +203,14 @@ Every upload is smoke-tested against house bots before it can play.</p>
         return res
 
     @app.post("/api/admin/teams/{team_id}/token")
-    def admin_rotate(team_id: int, x_admin_key: str | None = Header(None)):
+    def admin_rotate(team_id: int, email: bool = False, x_admin_key: str | None = Header(None)):
         require_admin(x_admin_key)
         team = store.team(team_id)
         if not team:
             raise HTTPException(404, "no such team")
-        return {"team_id": team_id, "team_name": team["name"], "token": store.rotate_token(team_id)}
+        token = store.rotate_token(team_id)
+        sent = send_token_email(cfg, store, team_id, token, existing=True)[0] if email else False
+        return {"team_id": team_id, "team_name": team["name"], "token": token, "emailed": sent}
 
     @app.get("/api/admin/teams")
     def admin_list(x_admin_key: str | None = Header(None)):
