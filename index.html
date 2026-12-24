@@ -204,7 +204,7 @@ canvas.trail.floor{position:absolute;inset:0;width:100%;height:100%;z-index:0;
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
 .foot-contact .by{color:var(--soft);margin-top:18px}
 .codelink{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--blue);font:700 12px ui-monospace,Menlo,monospace;text-decoration:none;vertical-align:1px}
-footer details summary{color:var(--ink)}
+#faq details summary{color:var(--ink)}
 @media(max-width:760px){
  .dateline{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dateline li b{font-size:clamp(14px,4.3vw,18px)}
@@ -221,33 +221,33 @@ h1,h2{text-shadow:-0.05em 0 0 rgba(200,38,44,.30),-0.10em 0 0 rgba(13,92,67,.16)
 ol.steps li::before{color:var(--blue)}
 .btn,.rpb{border-radius:999px}
 /* Stuff people ask: rows with the question centered in the row and a chevron on the right */
-footer details{border-top:1px solid var(--line);padding:0}
-footer details:last-of-type{border-bottom:1px solid var(--line)}
-footer summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:12px 2px;font-weight:600;font-size:17px;line-height:1.35;color:var(--ink);transition:color .15s}
-footer summary::-webkit-details-marker{display:none}
-footer summary::marker{content:""}
-footer summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
-footer details[open] summary::after{transform:translateY(2px) rotate(225deg)}
-footer summary:hover{color:var(--blue)}
-footer summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-footer details p{margin:-4px 0 18px;padding-right:32px;max-width:62ch;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){footer summary::after{transition:none}}
+#faq details{border-top:1px solid var(--line);padding:0}
+#faq details:last-of-type{border-bottom:1px solid var(--line)}
+#faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:12px 2px;font-weight:600;font-size:17px;line-height:1.35;color:var(--ink);transition:color .15s}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::marker{content:""}
+#faq summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+#faq details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+#faq summary:hover{color:var(--blue)}
+#faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#faq details p{margin:-4px 0 18px;padding-right:32px;max-width:62ch;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){#faq summary::after{transition:none}}
 :root{--t1:clamp(40px,5.6vw,68px);--t2:clamp(26px,2.8vw,34px);--t3:20px;--t4:17px;--t5:15px}
 /* Type scale: five sizes only. t1 page title, t2 section headings, t3 intro, dates and step numbers, t4 body, t5 small print */
 body{font-size:var(--t4)}
 h1{font-size:var(--t1)}
 h2,.who h2,.foot h2{font-size:var(--t2)}
 .lede{font-size:var(--t3);line-height:1.5;margin-top:28px;max-width:36ch}
-.btn,.rpb,footer summary,.why b{font-size:var(--t4)}
+.btn,.rpb,#faq summary,.why b{font-size:var(--t4)}
 .season,.d small,.tz,.r dt,.dateline li,footer,.foot-contact p,.hand-note,details p{font-size:var(--t5)}
 .d b,.dateline li b,ol.steps li::before{font-size:var(--t3)}
 .hand-note{font-size:var(--t4)}
-footer details p{font-size:var(--t4)}
+#faq details p{font-size:var(--t4)}
 @media(max-width:760px){.dateline li b{font-size:var(--t4);white-space:normal}}
 @media(max-width:600px){ol.steps li::before{font-size:var(--t3)}.lede{margin-top:20px}}
 /* question rows: same breathing room above and below the question and the answer */
-footer summary{min-height:0;padding:16px 2px}
-footer details p{margin:0 0 18px;padding-right:32px}
+#faq summary{min-height:0;padding:16px 2px}
+#faq details p{margin:0 0 18px;padding-right:32px}
 /* replay controls: round icon buttons, play/pause in the middle */
 .rpbar{gap:10px;margin-top:14px}
 .rpb{display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
@@ -275,9 +275,9 @@ footer details p{margin:0 0 18px;padding-right:32px}
 @media(max-width:900px){#hand .wrap{align-items:start}}
 /* Watch a hand: the table on the right; heading, the play-by-play, the slider and Sign up stacked on the left,
    so the two columns are about the same height and neither side leaves a gap */
-#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:"intro rp" "bar rp" "cta rp";grid-template-rows:auto auto 1fr;column-gap:clamp(24px,5vw,72px);align-items:start}
+#hand .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:". rp" "intro rp" "bar rp" "cta rp" ". rp";grid-template-rows:1fr auto auto auto 1fr;column-gap:clamp(24px,5vw,72px);align-items:start}
 #hand .replay{display:contents}
-#hand .hand-intro{grid-area:intro;align-self:end}
+#hand .hand-intro{grid-area:intro}
 #hand #rp{grid-area:rp;align-self:center}
 #hand .rpbar{grid-area:bar;justify-content:flex-start;max-width:440px;margin:20px 0 0}
 #hand #rpText{justify-content:flex-start;text-align:left;min-height:3em;margin:0}
@@ -288,6 +288,16 @@ footer details p{margin:0 0 18px;padding-right:32px}
  #hand #rpText{justify-content:center;text-align:center}
  #hand .hand-intro{align-self:start}
 }
+/* FAQ is its own section; the footer is one quiet row of contact and credit */
+#faq .wrap>*{max-width:820px}
+footer.band{padding-block:24px 32px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 40px}
+.foot p{margin:0;font-size:var(--t5);color:var(--soft);max-width:70ch}
+.foot p b{color:var(--ink)}
+/* replay: the play-by-play is drawn in the table itself, so the controls are one row and the height never changes */
+#hand #rpText{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-height:0}
+#hand .rpbar{flex-wrap:nowrap;margin-top:24px}
+#hand .replay{position:relative}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -406,18 +416,19 @@ html{overflow-y:scroll}
 </section>
 
 
-<footer class="band">
-  <div class="wrap foot">
-    <div class="foot-faq">
-      <h2>Stuff people ask</h2>
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2>Stuff people ask</h2>
       <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
       <details><summary>Can I upload more than once?</summary><p>Yep, up to 20 times a day, with 5 minutes between uploads. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night. Lost your token? <a data-link="lost">Get a new one</a>.</p></details>
       <details><summary>How are the finalists picked?</summary><p>Uploads lock on Jan 10. The leaderboard ranks each bot's last 3 nights, so the top 32 over the nights of Jan 8, 9 and 10 play a longer finals run Jan 11 to 13.</p></details>
-    </div>
-    <div class="foot-contact">
-      <p><b>Questions?</b> Ask in #help on the <a data-link="discord">Discord</a>, or email <a data-link="email"></a>. Sponsors, schools and anyone without a school email can write there too.</p>
-      <p class="by">Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></p>
-    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap foot">
+    <p><b>Questions?</b> Ask in #help on the <a data-link="discord">Discord</a>, or email <a data-link="email"></a>. Sponsors, schools and anyone without a school email can write there too.</p>
+    <p class="by">Made by <a data-link="linkedin">Alex Wang</a> at Berkeley. <a class="codelink" data-link="github" aria-label="Code on GitHub" title="Code on GitHub">&lt;/&gt;</a></p>
   </div>
 </footer>
 
@@ -663,11 +674,12 @@ html{overflow-y:scroll}
   const fmt = n => n.toLocaleString("en-US");
   // Table size comes from the width; the canvas height is then whatever the top seat
   // (with its cards above the name) and the bottom seat need, so nothing gets clipped.
-  const SEATW = () => (phone ? 92 : 124);
+  // each seat is one pill: hole cards, name and chips on a single row
+  const SEATW = () => (phone ? 128 : 168), SEATH = () => (phone ? 30 : 36), CAPH = () => (phone ? 34 : 40);
   const dims = () => {
     const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 0.94 : 0.55);
-    const sy = phone ? 1.40 : 1.36, ph = phone ? 38 : 44, hh = Math.round((phone ? 20 : 26) * 1.4);
-    const top = ry * sy + ph / 2 + hh + 3 + 8, bottom = ry * sy + ph / 2 + 8;
+    const sy = phone ? 1.30 : 1.30, ph = SEATH();
+    const top = ry * sy + ph / 2 + 6, bottom = ry * sy + ph / 2 + 6 + CAPH();
     return { rx, ry, sy, top, bottom };
   };
   function size() {
@@ -698,8 +710,8 @@ html{overflow-y:scroll}
     ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
     const tw = ctx.measureText("10,000").width, hb = Math.max(r, 8);
     const blocks = [{ x1: bg.bx, x2: bg.bx + 5 * bg.cw + 4 * bg.gap, y1: bg.by, y2: bg.by + bg.ch }];
-    const w = SEATW(), h = phone ? 38 : 44, hh = Math.round((phone ? 20 : 26) * 1.4);
-    for (let k = 0; k < N; k++) { const [sx, sy] = seatPt(k); blocks.push({ x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2 - hh - 3, y2: sy + h / 2 }); }
+    const w = SEATW(), h = SEATH();
+    for (let k = 0; k < N; k++) { const [sx, sy] = seatPt(k); blocks.push({ x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2, y2: sy + h / 2 }); }
     const box = (x, y, left) => ({ x1: left ? x - r - 4 - tw : x - r, x2: left ? x + r : x + r + 4 + tw, y1: y - hb, y2: y + hb });
     const clear = b => blocks.every(o => b.x2 + m < o.x1 || b.x1 - m > o.x2 || b.y2 + m < o.y1 || b.y1 - m > o.y2)
       && [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].every(([px, py]) => ((px - g.cx) / g.rx) ** 2 + ((py - g.cy) / g.ry) ** 2 <= 1.04);
@@ -762,28 +774,36 @@ html{overflow-y:scroll}
     ctx.font = `700 ${phone ? 13 : 15}px Instrument Sans, system-ui, sans-serif`;
     const [px, py] = potPt();
     if (s.pot) ctx.fillText("Pot " + fmt(s.pot), px, py);
-    // seats
+    // what just happened, on one line under the table
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `600 ${phone ? 13 : 15}px Instrument Sans, system-ui, sans-serif`;
+    let cap = s.text; const maxw = W - 16;
+    while (ctx.measureText(cap).width > maxw && cap.length > 4) cap = cap.slice(0, -2).trimEnd() + "\u2026";
+    ctx.fillText(cap, W / 2, H - CAPH() / 2);
+    // seats: one pill each, cards on the left, then name, then chips on the right
     for (let i = 0; i < N; i++) {
-      const [x, y] = seatPt(i), w = SEATW(), h = phone ? 38 : 44;
+      const [x, y] = seatPt(i), w = SEATW(), h = SEATH();
       const out = s.folded[i], win = s.winner === i, act = s.acting === i;
       ctx.globalAlpha = out ? 0.35 : 1;
-      // hole cards above the name
-      const hw = phone ? 20 : 26, hh = Math.round(hw * 1.4);
+      rr(x - w / 2, y - h / 2, w, h, h / 2);
+      ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
+      ctx.strokeStyle = act ? RED : (out ? SOFT : INK); ctx.lineWidth = act ? 2.5 : 1.5; ctx.stroke();
+      const cw = phone ? 15 : 18, chh = Math.round(cw * 1.35), cx0 = x - w / 2 + h / 2 - 4;
       if (!out) {
         const up = i === RP.focus || (s.reveal && RP.shown.includes(i));
-        card(x - hw - 1, y - h / 2 - hh - 3, hw, hh, RP.hole[i][0], up);
-        card(x + 1, y - h / 2 - hh - 3, hw, hh, RP.hole[i][1], up);
+        card(cx0, y - chh / 2, cw, chh, RP.hole[i][0], up);
+        card(cx0 + cw + 2, y - chh / 2, cw, chh, RP.hole[i][1], up);
       }
-      rr(x - w / 2, y - h / 2, w, h, 6);
-      ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
-      ctx.strokeStyle = act ? RED : INK; ctx.lineWidth = act ? 3 : 2; ctx.stroke();
-      ctx.fillStyle = win ? "#fff" : INK; ctx.textAlign = "center";
+      const tx = cx0 + 2 * cw + (phone ? 7 : 9);
+      ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = win ? "#fff" : INK;
       ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
-      ctx.fillText(RP.names[i], x, y - (phone ? 7 : 8));
+      ctx.fillText(RP.names[i], tx, y + 0.5);
+      ctx.textAlign = "right"; ctx.fillStyle = win ? "#fff" : SOFT;
       ctx.font = `${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
-      ctx.fillStyle = win ? "#fff" : SOFT; ctx.fillText(s.stacks[i] ? fmt(s.stacks[i]) : "all in", x, y + (phone ? 8 : 10));
-      if (i === RP.button) { const dx = x + w / 2 + 2, dy = y - h / 2 + 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx, dy, 9, 0, 7); ctx.fill();
-        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = INK; ctx.font = "700 10px system-ui"; ctx.fillText("D", dx, dy + 0.5); }
+      ctx.fillText(s.stacks[i] ? fmt(s.stacks[i]) : "all in", x + w / 2 - h / 2 + 2, y + 0.5);
+      ctx.textAlign = "center";
+      if (i === RP.button) { const dx = x + w / 2 - 4, dy = y - h / 2 - 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx, dy, 8, 0, 7); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = INK; ctx.font = "700 9px system-ui"; ctx.fillText("D", dx, dy + 0.5); }
       ctx.globalAlpha = 1;
       // bet in front of the seat
       if (s.bets[i]) { const b = betSpot(i); chip(b.x, b.y, b.r, i === RP.focus ? RED : BLUE, 1);
