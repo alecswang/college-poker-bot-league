@@ -156,7 +156,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
 <label for="teammate_links">Teammate other links</label><input type="text" id="teammate_links" name="teammate_links" maxlength="300" value="{val('teammate_links')}">
 </fieldset>
 <p style="margin-top:24px"><button class="btn main" type="submit">Sign up</button></p>
-<p class="soft">Already signed up and lost your token? <a href="/lost-token">Get a new one</a>.</p>
+
 </form>
 <script>
 const f=document.getElementById('team_name'),h=document.getElementById('name_hint');let t;
@@ -206,7 +206,7 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
             team_id, token = store.register_team(v["team_name"], schools, v["email"], members)
         except ValueError as ex:
             msg = (f"The team name \u201c{v['team_name']}\u201d is taken. Pick another one." if str(ex) == "name_taken" else
-                   "That email is already on a team. Lost your token? Use the link at the bottom to get a new one.")
+                   "That email is already on a team. If you lost your token, you can get a new one from the upload page.")
             return page(cfg, "Sign up", form_html(v, [msg]))
         an = getattr(request.app.state, "analytics", None)
         if an:
