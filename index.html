@@ -145,37 +145,52 @@ footer details summary{color:var(--ink)}
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
 html{overflow-y:scroll}
-.pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:8px max(5vw,16px);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+.pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
+  padding:8px max(5vw,16px);background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
   font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#0e1a40;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#0e1a40;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
-.pbl-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.pbl-links::-webkit-scrollbar{display:none}
+.pbl-links{display:flex;align-items:center;gap:2px}
 .pbl-links a{flex:none;padding:8px 10px;color:#0e1a40;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
 .pbl-links a:hover{background:#eef2fb}
 .pbl-links a[aria-current="page"]{color:#1e47c9;box-shadow:inset 0 -2px 0 #1e47c9;border-radius:0}
-.pbl-links a.pbl-cta{background:#d7262e;color:#fff;margin-left:6px;border-radius:0}
-.pbl-links a.pbl-cta:hover{background:#b81f26}
-.pbl-short{display:none}
-@media (max-width:760px){
-  .pbl-nav{flex-wrap:wrap;gap:2px 12px;padding:8px 12px 6px}
-  .pbl-links{width:100%;margin:0 -4px}
-  .pbl-links a{padding:8px 8px;font-size:14px}
-  .pbl-long{display:none}.pbl-short{display:inline}
+.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5a6380;margin-left:8px;padding-left:16px;border-left:1px solid #d6dae5;border-radius:0}
+.pbl-links a.pbl-ext:hover{color:#0e1a40;background:none}
+.pbl-ext svg{width:12px;height:12px;flex:none}
+.pbl-ext-note{display:none}
+.pbl-cta{flex:none;background:#d7262e;color:#fff;font-weight:600;font-size:15px;padding:8px 12px;margin-left:8px;white-space:nowrap}
+.pbl-cta:hover{background:#b81f26}
+.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #0e1a40}
+.pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pbl-burger{display:none}
+@media (max-width:900px){
+  .pbl-nav{flex-wrap:wrap;padding:8px 12px}
+  .pbl-home span{font-size:15px}
+  .pbl-cta{order:2;padding:8px 11px;font-size:14px}
+  .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
+    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #0e1a40}
+  .pbl-burger span{display:block;height:2px;background:#0e1a40;transition:transform .15s,opacity .15s}
+  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #1e47c9;outline-offset:2px}
+  .pbl-toggle:checked~.pbl-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .pbl-toggle:checked~.pbl-burger span:nth-child(2){opacity:0}
+  .pbl-toggle:checked~.pbl-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid #e3e6ee}
+  .pbl-toggle:checked~.pbl-links{display:flex}
+  .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef0f5;border-radius:0}
+  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #1e47c9;padding-left:12px}
+  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#0e1a40}
+  .pbl-ext-note{display:inline;color:#5a6380;font-weight:400;font-size:14px;margin-left:auto}
 }
-@media(max-width:640px){
-  .pbl-links{flex-wrap:wrap;overflow:visible;gap:0;justify-content:flex-start;margin:0 -6px;width:calc(100% + 12px)}
-  .pbl-links a{padding:6px 7px;font-size:13.5px}
-  .pbl-links a.pbl-cta{margin-left:4px;padding:6px 9px}
-}
+@media (max-width:400px){.pbl-home span{font-size:14px}.pbl-home{gap:6px}}
 </style>
 </head>
 <body>
 <nav class="pbl-nav" aria-label="College Poker Bot League">
   <a class="pbl-home" href="https://pokerbotleague.com/"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%2236%22%20fill%3D%22%23C8363B%22/%3E%3Cg%20transform%3D%22translate%2864%2056%29%22%3E%3Ccircle%20r%3D%2236%22%20fill%3D%22%232A44C3%22/%3E%3Cg%20fill%3D%22%23ffffff%22%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%2860%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%22-36%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3Crect%20x%3D%22-7%22%20y%3D%2224%22%20width%3D%2214%22%20height%3D%2212%22%20transform%3D%22rotate%28120%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%2217%22%20fill%3D%22%23ffffff%22/%3E%3C/g%3E%3C/svg%3E%0A" alt="" width="24" height="24"><span>College Poker Bot League</span></a>
+  <input type="checkbox" id="pbl-menu" class="pbl-toggle" aria-label="Menu">
+  <label for="pbl-menu" class="pbl-burger" aria-hidden="true"><span></span><span></span><span></span></label>
   <div class="pbl-links">
     <a href="https://pokerbotleague.com/" aria-current="page">Home</a>
     <a href="https://pokerbotleague.com/kit/">Starter kit</a>
@@ -183,9 +198,9 @@ html{overflow-y:scroll}
     <a href="https://league.pokerbotleague.com/">Leaderboard</a>
     <a href="https://league.pokerbotleague.com/submit">Upload</a>
     <a href="https://league.pokerbotleague.com/status">My bot</a>
-    <a href="https://discord.gg/2YMnwurePp" target="_blank" rel="noopener">Discord</a>
-    <a class="pbl-cta" href="https://league.pokerbotleague.com/register">Sign up</a>
+    <a class="pbl-ext" href="https://discord.gg/2YMnwurePp" target="_blank" rel="noopener" title="Opens Discord in a new tab">Discord<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="pbl-ext-note">opens Discord</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (opens in a new tab)</span></a>
   </div>
+  <a class="pbl-cta" href="https://league.pokerbotleague.com/register">Sign up</a>
 </nav>
 
 <header class="herowrap">
