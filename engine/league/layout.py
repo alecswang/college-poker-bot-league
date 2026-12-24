@@ -76,8 +76,6 @@ ul.list{padding-left:20px}ul.list li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{font-size:13px;color:var(--soft);font-weight:700;border-bottom:2px solid var(--ink)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td small{color:var(--soft)}
-footer.pf{max-width:1080px;margin:40px auto 0;padding:16px 20px 30px;border-top:4px solid var(--blue);color:var(--soft);font-size:14px}
-footer.pf a{font-weight:600}
 """
 
 
@@ -104,7 +102,6 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
 <style>{NAV_CSS}
 {CSS}</style></head><body>{nav(active)}
 <main class="wrap{' wide' if wide else ''}">{inner}</main>
-<footer class="pf"><a href="{SITE}">pokerbotleague.com</a> · <a href="{SITE}/kit/">Starter kit &amp; rules</a> · <a href="{DISCORD}">Discord</a> · <a href="/lost-token">Lost your token?</a></footer>
 </body></html>"""
 
 
