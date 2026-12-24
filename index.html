@@ -557,13 +557,13 @@ html{overflow-y:scroll}
     const s = isBot ? Math.min(W * rnd(0.12, 0.18), 64) : Math.min(W * rnd(0.08, 0.12), 44);
     const ltr = Math.random() < 0.5;
     return { isBot, s, color: isBot ? pick([RED, BLUE]) : pick([RED, BLUE, WHITE]),
-      x: ltr ? rnd(s, W * 0.45) : rnd(W * 0.55, W - s), y: -s, vx: (ltr ? 1 : -1) * rnd(0.05, 0.11) * W / 400,
-      vy: rnd(0, 0.15), spin: rnd(0.004, 0.012), age: 0, last: -1e9 };
+      x: ltr ? rnd(s, W * 0.3) : rnd(W * 0.7, W - s), y: -s, vx: (ltr ? 1 : -1) * rnd(0.16, 0.26) * W / 400,
+      vy: rnd(0, 0.15), spin: rnd(0.004, 0.012), age: 0, lx: -1e9, ly: -1e9 };
   }
   function stepBounce(it, a, dt) {
     const H = it.H, floor = H - a.s * (a.isBot ? 0.45 : 0.5), g = 0.0016 * H / 400;
     a.age += dt; a.vy += g * dt; a.x += a.vx * dt; a.y += a.vy * dt;
-    if (a.y > floor) { a.y = floor; a.vy = -Math.abs(a.vy) * 0.78; if (Math.abs(a.vy) < 0.12) a.vy = -rnd(0.35, 0.5) * H / 400; }
+    if (a.y > floor) { a.y = floor; a.vy = -Math.abs(a.vy) * 0.72; }
   }
   function stampBounce(it, a, alpha) {
     const c = it.ctx;
@@ -572,6 +572,9 @@ html{overflow-y:scroll}
     else chip(c, a.s, a.color, Math.abs(Math.cos(a.age * a.spin)));
     c.restore();
   }
+  function maybeStamp(it, a) {   // leave a copy each time it has moved about one body length
+    if (Math.hypot(a.x - a.lx, a.y - a.ly) > a.s * 0.8) { stampBounce(it, a, 0.6); a.lx = a.x; a.ly = a.y; }
+  }
   function drawBounce(it, t, dt) {
     const c = it.ctx, W = it.W, H = it.H;
     if (!it.b) {
@@ -579,7 +582,7 @@ html{overflow-y:scroll}
       it.b = { actors: [], next: 0, launched: 0, fade: 0 };
       // start with one finished trail so the column is never empty (and stays as a still picture with reduced motion)
       const a = bounceActor(it);
-      for (let k = 0; k < 140 && a.x > -a.s && a.x < W + a.s; k++) { stepBounce(it, a, 33); if (k % 2 === 0) stampBounce(it, a, 0.85); }
+      for (let k = 0; k < 200 && a.x > -a.s && a.x < W + a.s; k++) { stepBounce(it, a, 33); maybeStamp(it, a); }
     }
     const b = it.b;
     if (!dt) return;
@@ -588,13 +591,13 @@ html{overflow-y:scroll}
       if (--b.fade === 0) { c.clearRect(0, 0, W, H); b.actors = []; b.launched = 0; b.next = t + 600; }
       return;
     }
-    if (t > b.next && b.actors.length < 2) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(1400, 2600); }
+    if (t > b.next && !b.actors.length) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(900, 1800); }
     b.actors = b.actors.filter(a => {
       stepBounce(it, a, dt);
-      if (a.age - a.last > 55) { stampBounce(it, a, 0.85); a.last = a.age; }
+      maybeStamp(it, a);
       return a.x > -a.s * 1.5 && a.x < W + a.s * 1.5;
     });
-    if (b.launched >= 9 && !b.actors.length) b.fade = 36;
+    if (b.launched >= 5 && !b.actors.length) b.fade = 36;
   }
 
   function draw(it, t, dt) {
