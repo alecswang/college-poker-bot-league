@@ -140,6 +140,20 @@ header.band{padding-top:56px;padding-bottom:40px}
 header h1{margin:0;line-height:1.02}
 header .lede{margin:14px 0 0;color:var(--ink)}
 @media(max-width:600px){header.band{padding-top:36px;padding-bottom:28px}}
+/* body content spans the full page width, like the menu */
+.wrap>*{max-width:none}
+/* Stuff people ask (moved here from the homepage): rows with the question centered and a chevron */
+#faq details{border-top:1px solid var(--line)}
+#faq details:last-of-type{border-bottom:1px solid var(--line)}
+#faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 2px;font-weight:600;font-size:var(--t4);line-height:1.35;color:var(--ink);cursor:pointer;transition:color .15s}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::marker{content:""}
+#faq summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+#faq details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+#faq summary:hover{color:var(--blue)}
+#faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#faq details p{margin:0 0 18px;padding-right:32px;color:var(--soft);font-size:var(--t4)}
+@media(prefers-reduced-motion:reduce){#faq summary::after{transition:none}}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -207,7 +221,7 @@ html{overflow-y:scroll}
     <canvas class="trail" aria-hidden="true"></canvas>
     <h1>Rules</h1>
     <p class="lede">How the College Poker Bot League works, and how to upload your bot.</p>
-    <nav class="toc"><a href="#rules">League rules</a><a href="#submit">Uploading</a></nav>
+    <nav class="toc"><a href="#rules">League rules</a><a href="#submit">Uploading</a><a href="#faq">Stuff people ask</a></nav>
   </div>
 </header>
 
@@ -251,6 +265,15 @@ html{overflow-y:scroll}
 curl -H "Authorization: Bearer $LEAGUE_TOKEN" https://league.pokerbotleague.com/api/me/submissions</pre><button class="copy" data-copy="c2">Copy</button></div>
     <p>The first line uploads; the second shows each upload's status and test report. Up to 20 uploads a day per team, 5 minutes apart.</p>
     <p class="note">Lost your token? <a data-link="lost">Get a new one</a>. Your uploads, match results and hand logs are on <a data-link="status">My bot</a>, using the same token.</p>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2>Stuff people ask</h2>
+      <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
+      <details><summary>Can I upload more than once?</summary><p>Yep, up to 20 times a day, with 5 minutes between uploads. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night. Lost your token? <a data-link="lost">Get a new one</a>.</p></details>
+      <details><summary>How are the finalists picked?</summary><p>Uploads lock on Jan 10. The leaderboard ranks each bot's last 3 nights, so the top 32 over the nights of Jan 8, 9 and 10 play a longer finals run Jan 11 to 13.</p></details>
   </div>
 </section>
 
