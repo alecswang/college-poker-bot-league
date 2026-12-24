@@ -134,7 +134,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
         return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
-<p class="sub">Solo or a team of 2, from any college. Sign up with your school email, and we'll email your upload token there.</p>
+<p class="sub">Solo or a team of 2, from any college. Sign up with your school email, and we'll email your upload token there. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in.</p>
 {err}<form method="post" action="/register" novalidate>
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <fieldset><legend>Team</legend>
