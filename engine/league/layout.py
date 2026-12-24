@@ -78,7 +78,7 @@ CSS = """
 h1{font-size:clamp(30px,5vw,42px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;margin:0 0 6px}
 h2{font-size:22px;margin:22px 0 6px}
 a{color:var(--blue)}
-.season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:4px 9px;margin-bottom:14px}
+.season{display:inline-block;color:var(--soft);font-weight:600;font-size:15px;margin-bottom:12px}
 p.sub{color:var(--soft);margin:0 0 16px}
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}label small{color:var(--soft);font-weight:400}
