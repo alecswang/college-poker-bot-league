@@ -262,6 +262,14 @@ footer details p{margin:0 0 18px;padding-right:32px}
 .btn.main:hover{background:#a81f25;border-color:#a81f25;color:#fff}
 .rpplay .i-play,.rpplay.paused .i-pause{display:none}.rpplay.paused .i-play{display:block}
 @media(max-width:600px){.lede{font-size:var(--t4)}}
+.rpbar{max-width:520px;margin-inline:auto;gap:14px}
+.rpseek{flex:1 1 auto;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.rpseek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--blue) var(--p),var(--line) var(--p))}
+.rpseek::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.rpseek::-moz-range-progress{height:4px;border-radius:2px;background:var(--blue)}
+.rpseek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.rpseek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.rpseek:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
@@ -371,9 +379,8 @@ html{overflow-y:scroll}
     <div class="replay">
       <canvas id="rp" role="img" aria-label="Animated replay of one poker hand at a 6-player table"></canvas>
       <div class="rpbar">
-        <button class="rpb" id="rpPrev" aria-label="Back one step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.5v13L10 12z"/></svg></button>
         <button class="rpb rpplay" id="rpPlay" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14L19 12z"/></svg></button>
-        <button class="rpb" id="rpNext" aria-label="Forward one step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.5v13l9-6.5z"/></svg></button>
+        <input type="range" id="rpSeek" class="rpseek" min="0" max="0" step="1" value="0" aria-label="Move through the hand">
         <p id="rpText" aria-live="polite"></p>
       </div>
     </div>
@@ -659,8 +666,27 @@ html{overflow-y:scroll}
   function seatPt(i, k) {
     const g = geo(), a = ANG[i] * Math.PI / 180;
     const sx = phone ? 1.42 : 1.30, sy = dims().sy;
-    return k === "bet" ? [g.cx + g.rx * 0.62 * Math.cos(a), g.cy + g.ry * 0.60 * Math.sin(a)]
-                       : [Math.min(W - SEATW() / 2 - 14, Math.max(SEATW() / 2 + 14, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
+    if (k === "bet") { const b = betSpot(i); return [b.x, b.y]; }
+    return [Math.min(W - SEATW() / 2 - 14, Math.max(SEATW() / 2 + 14, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
+  }
+  // the five board cards, shared by the drawing and the bet placement
+  function boardGeo() {
+    const g = geo(), cw = phone ? 26 : 38, ch = Math.round(cw * 1.4), gap = phone ? 4 : 6;
+    return { cw, ch, gap, bx: g.cx - (5 * cw + 4 * gap) / 2, by: g.cy - ch / 2 - (phone ? 10 : 14) };
+  }
+  // a seat's bet: start in front of the seat and move it outward until the chip and its amount clear the board cards
+  function betSpot(i) {
+    const g = geo(), a = ANG[i] * Math.PI / 180, left = Math.cos(a) < -0.1, r = phone ? 7 : 9, bg = boardGeo();
+    ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
+    const tw = ctx.measureText("10,000").width, m = 6;
+    const B = { x1: bg.bx - m, x2: bg.bx + 5 * bg.cw + 4 * bg.gap + m, y1: bg.by - m, y2: bg.by + bg.ch + m };
+    let x = 0, y = 0;
+    for (let k = 0.62; k <= 1.06; k += 0.02) {
+      x = g.cx + g.rx * k * Math.cos(a); y = g.cy + g.ry * k * 0.97 * Math.sin(a);
+      const x1 = left ? x - r - 4 - tw : x - r, x2 = left ? x + r : x + r + 4 + tw, y1 = y - Math.max(r, 8), y2 = y + Math.max(r, 8);
+      if (x2 < B.x1 || x1 > B.x2 || y2 < B.y1 || y1 > B.y2) break;
+    }
+    return { x, y, left, r };
   }
   const potPt = () => { const g = geo(); return [g.cx, g.cy + (phone ? 30 : 36)]; };
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
@@ -691,8 +717,21 @@ html{overflow-y:scroll}
       if (o === 0) { ctx.fillStyle = "#eef4f1"; ctx.fill(); }
       ctx.strokeStyle = o === 10 ? RED : BLUE; ctx.lineWidth = 2.5; ctx.stroke();
     }); ctx.globalAlpha = 1;
+    // chips in flight, drawn under the cards and name boxes so they never sit on top of them
+    if (anim) {
+      const dur = 650, t = Math.min(1, (now - anim.t0) / dur);
+      anim.moves.forEach(([f, to]) => {
+        const a = f === "pot" ? potPt() : (to === "bet" ? seatPt(f) : seatPt(f, "bet"));
+        const b = to === "pot" ? potPt() : (to === "bet" ? seatPt(f, "bet") : seatPt(to));
+        const col = (f === RP.focus || to === RP.focus) ? RED : BLUE;
+        const trail = still ? [0] : [0.32, 0.24, 0.17, 0.11, 0.05, 0];
+        trail.forEach((lag, j) => { const u = Math.max(0, t - lag), e = 1 - Math.pow(1 - u, 3);
+          chip(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, phone ? 7 : 9, col, still ? 1 : (j + 1) / trail.length * (t < 1 ? 1 : 0)); });
+      });
+      if (t >= 1) anim = null;
+    }
     // board
-    const cw = phone ? 26 : 38, ch = Math.round(cw * 1.4), gap = phone ? 4 : 6, bx = g.cx - (5 * cw + 4 * gap) / 2, by = g.cy - ch / 2 - (phone ? 10 : 14);
+    const { cw, ch, gap, bx, by } = boardGeo();
     for (let k = 0; k < 5; k++) {
       if (k < s.board) card(bx + k * (cw + gap), by, cw, ch, RP.board[k], true);
       else { rr(bx + k * (cw + gap), by, cw, ch, 4); ctx.strokeStyle = "rgba(13,92,67,.25)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
@@ -725,28 +764,16 @@ html{overflow-y:scroll}
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = INK; ctx.font = "700 10px system-ui"; ctx.fillText("D", dx, dy + 0.5); }
       ctx.globalAlpha = 1;
       // bet in front of the seat
-      if (s.bets[i]) { const [bx2, by2] = seatPt(i, "bet"); chip(bx2 - (phone ? 16 : 22), by2, phone ? 7 : 9, i === RP.focus ? RED : BLUE, 1);
-        ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
-        ctx.fillText(fmt(s.bets[i]), bx2 - (phone ? 6 : 9), by2 + 0.5); }
-    }
-    // chips in flight, with a cached-motion trail
-    if (anim) {
-      const dur = 650, t = Math.min(1, (now - anim.t0) / dur);
-      anim.moves.forEach(([f, to]) => {
-        const a = f === "pot" ? potPt() : (to === "bet" ? seatPt(f) : seatPt(f, "bet"));
-        const b = to === "pot" ? potPt() : (to === "bet" ? seatPt(f, "bet") : seatPt(to));
-        const col = (f === RP.focus || to === RP.focus) ? RED : BLUE;
-        const trail = still ? [0] : [0.32, 0.24, 0.17, 0.11, 0.05, 0];
-        trail.forEach((lag, j) => { const u = Math.max(0, t - lag), e = 1 - Math.pow(1 - u, 3);
-          chip(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, phone ? 7 : 9, col, still ? 1 : (j + 1) / trail.length * (t < 1 ? 1 : 0)); });
-      });
-      if (t >= 1) anim = null;
+      if (s.bets[i]) { const b = betSpot(i); chip(b.x, b.y, b.r, i === RP.focus ? RED : BLUE, 1);
+        ctx.fillStyle = INK; ctx.textAlign = b.left ? "right" : "left"; ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
+        ctx.fillText(fmt(s.bets[i]), b.left ? b.x - b.r - 4 : b.x + b.r + 4, b.y + 0.5); ctx.textAlign = "center"; }
     }
   }
   function show(i, animate) {
     step = (i + RP.steps.length) % RP.steps.length;
     const s = RP.steps[step];
-    txt.textContent = s.text + "  (" + (step + 1) + "/" + RP.steps.length + ")";
+    txt.textContent = s.text;
+    const sk = document.getElementById("rpSeek"); if (sk) { sk.value = step; sk.style.setProperty("--p", (step / (RP.steps.length - 1) * 100) + "%"); }
     anim = animate && s.moves.length ? { moves: s.moves, t0: performance.now() } : null;
     draw(performance.now());
   }
@@ -759,9 +786,10 @@ html{overflow-y:scroll}
   function loop(now) { if (anim) draw(now); requestAnimationFrame(loop); }
   const playUI = () => { playBtn.classList.toggle("paused", !playing); playBtn.setAttribute("aria-label", playing ? "Pause" : "Play"); };
   playUI();
-  playBtn.onclick = () => { playing = !playing; playUI(); schedule(); };
-  document.getElementById("rpNext").onclick = () => { playing = false; playUI(); clearTimeout(timer); show(step + 1, true); };
-  document.getElementById("rpPrev").onclick = () => { playing = false; playUI(); clearTimeout(timer); show(step - 1, false); };
+  playBtn.onclick = () => { playing = !playing; if (playing && step === RP.steps.length - 1) show(0, false); playUI(); schedule(); };
+  const seek = document.getElementById("rpSeek");
+  seek.max = RP.steps.length - 1;
+  seek.addEventListener("input", () => { playing = false; playUI(); clearTimeout(timer); const to = +seek.value; show(to, to === step + 1); });
   new IntersectionObserver(es => { visible = es[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(cv);
   addEventListener("resize", () => { size(); draw(performance.now()); });
   size(); show(0, false); requestAnimationFrame(loop);
