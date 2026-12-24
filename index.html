@@ -108,6 +108,7 @@ footer a{color:var(--blue);font-weight:600}
 #dates,#how,#rules{padding-top:clamp(8px,1.5vw,20px)}
 
 .sub{color:var(--soft);margin:-4px 0 16px}
+.replay{max-width:940px}
 .replay canvas{display:block;width:100%;height:auto}
 .rpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .rpb{min-width:48px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
@@ -467,19 +468,19 @@ footer a{color:var(--blue);font-weight:600}
   const fmt = n => n.toLocaleString("en-US");
   function size() {
     W = cv.clientWidth || 600; phone = W < 600;
-    H = Math.round(Math.min(phone ? W * 1.0 : W * 0.5, 560));
+    H = Math.round(Math.min(phone ? W * 1.05 : W * 0.56, 560));
     const d = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = W * d; cv.height = H * d; cv.style.height = H + "px";
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
   const geo = () => {
-    const cx = W / 2, cy = H / 2 + (phone ? 4 : 0);
+    const cx = W / 2, cy = H / 2 + (phone ? 14 : 16);
     const rx = W * (phone ? 0.30 : 0.33), ry = H * (phone ? 0.27 : 0.30);
     return { cx, cy, rx, ry };
   };
   function seatPt(i, k) {
     const g = geo(), a = ANG[i] * Math.PI / 180;
-    const sx = phone ? 1.42 : 1.32, sy = phone ? 1.42 : 1.38;
+    const sx = phone ? 1.42 : 1.30, sy = phone ? 1.40 : 1.36;
     return k === "bet" ? [g.cx + g.rx * 0.62 * Math.cos(a), g.cy + g.ry * 0.60 * Math.sin(a)]
                        : [g.cx + g.rx * sx * Math.cos(a), g.cy + g.ry * sy * Math.sin(a)];
   }
@@ -531,8 +532,8 @@ footer a{color:var(--blue);font-weight:600}
       const hw = phone ? 20 : 26, hh = Math.round(hw * 1.4);
       if (!out) {
         const up = i === RP.focus || (s.reveal && RP.shown.includes(i));
-        card(x - hw - 1, y - h / 2 - hh + 6, hw, hh, RP.hole[i][0], up);
-        card(x + 1, y - h / 2 - hh + 6, hw, hh, RP.hole[i][1], up);
+        card(x - hw - 1, y - h / 2 - hh - 3, hw, hh, RP.hole[i][0], up);
+        card(x + 1, y - h / 2 - hh - 3, hw, hh, RP.hole[i][1], up);
       }
       rr(x - w / 2, y - h / 2, w, h, 6);
       ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
