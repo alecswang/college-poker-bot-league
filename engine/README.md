@@ -97,11 +97,16 @@ One JSON object per line on stdin; answer on stdout with one JSON line, echoing 
 
 ## Running the league
 
+Signup flow for Season 0: teams sign up with the Google Form. For each signup, an organizer runs
+`python -m league register "<team>" --school "<school>" --contact "<email>"`, which prints the team's
+upload token, and emails that token to the team. Set `registration_code` in the config so the site's
+public /register page needs a code and only organizers can create teams.
+
 ```bash
 pip install -r requirements.txt
 export LEAGUE_CONFIG=deploy/config.example.json     # or edit league/config.py defaults
 python -m league serve --port 8080                  # web app + background submission checks
-python -m league register "Golden Bears" --school Berkeley   # or teams register on the site
+python -m league register "Golden Bears" --school Berkeley --contact team@example.edu   # prints the team token
 python -m league submit TOKEN mybot.zip && python -m league worker --once
 python -m league nightly                            # all active bots; writes data/public/leaderboard_nightly.html
 python -m league finals --top 32 --rounds 50        # top 32 by season results, label "finals"
@@ -109,7 +114,7 @@ python -m league leaderboard --label finals
 ```
 
 Season plan with this engine: nightly runs from Dec 28 (systemd timer at 2 AM Pacific),
-working bot due Jan 4, uploads close Jan 10 (`submission.closes_at`), then
+uploads close Jan 10 at 11:59 PM Pacific (`submission.closes_at`), then
 `finals --top 32` once a night on Jan 11, 12 and 13 (or one long run).
 
 Every match keeps, per bot: a hand history showing only that bot's own cards plus showdowns

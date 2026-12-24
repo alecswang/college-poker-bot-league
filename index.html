@@ -28,9 +28,10 @@ canvas.trail{display:block;width:100%;pointer-events:none}
 .strip{height:clamp(120px,15vw,180px);margin:0 0 8px}
 
 /* hero */
-.hero{min-height:min(92svh,860px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:0;border-bottom:6px solid var(--red);box-shadow:0 6px 0 var(--bg),0 12px 0 var(--blue)}
-.hero canvas{position:absolute;inset:0;height:100%}
-.card{position:relative;max-width:660px;margin-top:40vh;background:rgba(255,255,255,.88);padding:6px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1340px;margin:0 auto;padding-top:clamp(40px,6vw,88px)}
+.herowrap{border-bottom:6px solid var(--red);box-shadow:0 6px 0 var(--bg),0 12px 0 var(--blue)}
+.hero canvas{height:clamp(320px,58vh,600px)}
+.card{position:relative;max-width:640px}
 .season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:4px 10px;margin-bottom:16px}
 h1{font-size:clamp(40px,7.4vw,84px);
   text-shadow:-0.05em 0 0 rgba(215,38,46,.5),-0.10em 0 0 rgba(30,71,201,.32),-0.15em 0 0 rgba(215,38,46,.18),-0.20em 0 0 rgba(30,71,201,.09),-0.25em 0 0 rgba(215,38,46,.04);
@@ -42,7 +43,7 @@ h1{font-size:clamp(40px,7.4vw,84px);
 .btn.main{background:var(--red);border-color:var(--red);color:#fff}
 .btn:hover{box-shadow:-8px 0 0 -2px rgba(30,71,201,.45),-16px 0 0 -4px rgba(215,38,46,.25),-24px 0 0 -6px rgba(30,71,201,.12)}
 .btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.btn.todo{border-style:dashed;border-color:#b9bfcf;background:transparent;color:var(--soft);pointer-events:none}
+.btn.todo{border-color:#c9cdd8;background:#f3f4f7;color:var(--soft);pointer-events:none}
 .btn.todo::after{content:"(link soon)";font-weight:400;margin-left:6px}
 
 /* dates */
@@ -76,14 +77,19 @@ ol.steps li::before{content:counter(s);font-weight:800;font-size:34px;line-heigh
 .r:nth-child(even){border-top-color:var(--red)}
 .r dt{color:var(--soft);font-size:14px}
 .r dd{margin:2px 0 0;font-weight:600}
-.why{margin-top:22px;max-width:62ch;font-size:clamp(18px,2vw,20px)}
+.why{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}
+.why div{border-left:4px solid var(--red);padding:2px 0 2px 14px}
+.why div:nth-child(2){border-left-color:var(--blue)}
+.why b{display:block;font-size:18px;margin-bottom:4px}
+.why p{color:var(--soft)}
+.more{margin-top:20px}.more a{color:var(--blue);font-weight:600}
 
 /* links */
 .links{background:var(--blue);color:#fff}
 .links h2{text-shadow:-0.07em 0 0 rgba(255,255,255,.4),-0.14em 0 0 rgba(215,38,46,.55),-0.21em 0 0 rgba(255,255,255,.14),-0.28em 0 0 rgba(215,38,46,.18)}
 .links .btn{border-color:#fff}
 .links .btn.main{border-color:var(--red)}
-.links .btn.todo{background:transparent;border-color:rgba(255,255,255,.55);color:rgba(255,255,255,.8)}
+.links .btn.todo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85)}
 .mail{margin-top:20px;color:rgba(255,255,255,.85)}
 .mail a{color:#fff;font-weight:700}
 
@@ -91,21 +97,23 @@ details{border-top:1px solid var(--line);padding:16px 0}
 details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 summary::marker{color:var(--red)}
-details p{margin-top:8px;max-width:64ch;color:var(--soft)}
+details p{margin-top:8px;color:var(--soft)}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,4vw,64px);align-items:start}
 footer{color:var(--soft);font-size:14px;border-top:6px solid var(--blue)}
-footer a,.why a{color:var(--blue);font-weight:600}
+footer a{color:var(--blue);font-weight:600}
 
 @media(max-width:760px){
  .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
- .two{grid-template-columns:minmax(0,1fr)}
- .card{margin-top:44vh}
+ .two,.faq,.hero{grid-template-columns:minmax(0,1fr)}
+ .hero{padding-top:12px}
+ .hero canvas{order:-1;height:300px}
 }
 </style>
 </head>
 <body>
 
-<header class="hero band">
-  <canvas class="trail" data-kind="hero" aria-hidden="true"></canvas>
+<header class="herowrap">
+ <div class="hero band">
   <div class="card">
     <span class="season">Season 0 · Dec 28 – Jan 13</span>
     <h1>College Poker Bot League</h1>
@@ -116,6 +124,8 @@ footer a,.why a{color:var(--blue);font-weight:600}
       <a class="btn" data-link="discord">Join the Discord</a>
     </div>
   </div>
+  <canvas class="trail" data-kind="hero" aria-hidden="true"></canvas>
+ </div>
 </header>
 
 <section class="band" id="dates">
@@ -123,12 +133,12 @@ footer a,.why a{color:var(--blue);font-weight:600}
     <canvas class="trail strip" data-kind="chips" aria-hidden="true"></canvas>
     <h2>The dates</h2>
     <div class="dates">
-      <div class="d"><b>Dec 28</b><small>Mon</small><span>Bots start playing every night</span></div>
-      <div class="d hot"><b>Jan 4</b><small>Mon</small><span>Have a bot that actually runs by now</span></div>
-      <div class="d"><b>Jan 10</b><small>Sun</small><span>Last day to upload</span></div>
+      <div class="d"><b>Dec 28</b><small>Mon</small><span>First night of games</span></div>
+      <div class="d"><b>Every night</b><small>Dec 28 – Jan 10</small><span>Games at 2 AM Pacific, a new leaderboard each morning. Tweak your bot and upload again whenever you want.</span></div>
+      <div class="d hot"><b>Jan 10</b><small>Sun</small><span>Last upload, by 11:59 PM Pacific</span></div>
       <div class="d"><b>Jan 11–13</b><small>Mon – Wed</small><span>Top 32 play the finals</span></div>
     </div>
-    <p class="tz">Games run around 2 AM Pacific, so the board's fresh when you wake up.</p>
+    <p class="tz">You can join any night. Upload before midnight Pacific and your bot plays in that night's 2 AM games.</p>
   </div>
 </section>
 
@@ -140,8 +150,8 @@ footer a,.why a{color:var(--blue);font-weight:600}
         <h2>How it works</h2>
         <ol class="steps">
           <li><span>Grab the Python starter bot and play it against our house bots on your laptop.</span></li>
-          <li><span>Upload a zip. We check that it runs, and it's in that night's games.</span></li>
-          <li><span>Overnight, every bot plays thousands of hands of 6-max No-Limit Hold'em against everyone else.</span></li>
+          <li><span>Sign up, and we'll email you an upload token. Upload a zip, we check that it runs, and it's in that night's games.</span></li>
+          <li><span>Overnight, every bot plays 6,000 hands of 6-max No-Limit Hold'em: 10 tables of 600 hands, with new random opponents at each table.</span></li>
           <li><span>In the morning, see where you landed, look through your hand logs, tweak, upload again.</span></li>
         </ol>
       </div>
@@ -161,14 +171,19 @@ footer a,.why a{color:var(--blue);font-weight:600}
     <dl class="rules">
       <div class="r"><dt>Game</dt><dd>No-Limit Hold'em, 6 players a table</dd></div>
       <div class="r"><dt>Stacks</dt><dd>100 big blinds, reset every hand</dd></div>
-      <div class="r"><dt>Seats</dt><dd>Every deal is played 6 times, everyone rotates</dd></div>
+      <div class="r"><dt>Hands per night</dt><dd>6,000 per bot, at randomly drawn tables</dd></div>
       <div class="r"><dt>Score</dt><dd>Big blinds won per 1,000 hands, over your last 3 nights</dd></div>
       <div class="r"><dt>Speed</dt><dd>1 second to make each move</dd></div>
       <div class="r"><dt>Sandbox</dt><dd>No internet, 1 GB memory, 1 CPU</dd></div>
       <div class="r"><dt>Language</dt><dd>Python 3.12, with numpy and pokerkit</dd></div>
-      <div class="r"><dt>If your bot breaks</dt><dd>It checks or folds for that move, no drama</dd></div>
+      <div class="r"><dt>If your bot breaks</dt><dd>It checks or folds for that move</dd></div>
     </dl>
-    <p class="why">Since every deal gets replayed from every seat, luck mostly cancels out. If you're on top, your bot's actually better, not just getting aces. The <a data-link="rules">full rules</a> have the rest.</p>
+    <div class="why">
+      <div><b>Why 6 players a table</b><p>It's the most common online format, and pots with several players are a lot harder to play than heads-up.</p></div>
+      <div><b>Why stacks reset every hand</b><p>Every hand starts fresh, so one lucky double-up doesn't snowball. Research bot matches score bots the same way, and results settle in days instead of weeks.</p></div>
+      <div><b>Why every deal is played 6 times</b><p>Each bot plays the same cards from every seat, so luck mostly cancels out. If you're on top, your bot's actually better, not just getting aces.</p></div>
+    </div>
+    <p class="more">The <a data-link="rules">full rules</a> have the rest.</p>
   </div>
 </section>
 
@@ -189,11 +204,14 @@ footer a,.why a{color:var(--blue);font-weight:600}
 </section>
 
 <section class="band" id="faq">
-  <div class="wrap">
+  <div class="wrap faq">
     <h2>Stuff people ask</h2>
+    <div>
     <details><summary>Do I need to be good at poker?</summary><p>Nope. The starter bot already plays legal poker, so you can upload on day one and make it smarter as you go.</p></details>
-    <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games only run once a night, so whatever your latest working bot is at game time is the one that plays.</p></details>
+    <details><summary>Can I upload more than once?</summary><p>Yep, as many times as you want. Games run once a night at 2 AM Pacific, so upload before midnight Pacific and your latest working bot plays that night.</p></details>
+    <details><summary>How do I upload?</summary><p>Sign up with the form, and we'll email your team an upload token. The upload page opens before the first games on Dec 28.</p></details>
     <details><summary>What happens after Jan 10?</summary><p>Uploads lock, and the top 32 bots play a longer finals run Jan 11 to 13.</p></details>
+    </div>
   </div>
 </section>
 
@@ -228,6 +246,7 @@ footer a,.why a{color:var(--blue);font-weight:600}
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const lerp = (a, b, q) => a + (b - a) * q;
+  const tri = u => (u < 0.5 ? u * 2 : 2 - u * 2);   // there and back, so trails never jump from one edge to the other
 
   function rr(c, x, y, w, h, r) {
     c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -281,10 +300,11 @@ footer a,.why a{color:var(--blue);font-weight:600}
     chips: {
       count: W => (W < 600 ? 3 : 5),
       make: (W, H) => {
-        const ltr = Math.random() < 0.7, s = H * rnd(0.22, 0.42);
-        const x0 = ltr ? rnd(-0.1, 0.35) * W : rnd(0.65, 1.1) * W;
-        const x1 = ltr ? x0 + rnd(0.3, 0.7) * W : x0 - rnd(0.3, 0.7) * W;
-        return { s, x0, x1, y0: H * rnd(0.55, 0.85), y1: H * rnd(0.6, 0.85), arc: H * rnd(0.25, 0.6),
+        const ltr = Math.random() < 0.7, s = H * rnd(0.22, 0.4), m = s * 0.6;
+        const x0 = ltr ? rnd(m, Math.max(m, W * 0.4)) : rnd(Math.min(W - m, W * 0.6), W - m);
+        const x1 = ltr ? Math.min(W - m, x0 + rnd(0.3, 0.6) * W) : Math.max(m, x0 - rnd(0.3, 0.6) * W);
+        const y0 = rnd(H * 0.5, H - s / 2 - 3), y1 = rnd(H * 0.5, H - s / 2 - 3);
+        return { s, x0, x1, y0, y1, arc: Math.max(0, Math.min(H * rnd(0.25, 0.6), (y0 + y1) / 2 - s / 2 - 4)),
           spins: rnd(1.5, 4.5), color: pick([RED, BLUE, RED, BLUE, WHITE]), dur: rnd(1600, 3600),
           n: Math.round(rnd(8, 16)), gap: rnd(0.035, 0.07) };
       },
@@ -293,9 +313,10 @@ footer a,.why a{color:var(--blue);font-weight:600}
     bots: {
       count: W => (W < 600 ? 2 : 4),
       make: (W, H) => {
-        const ltr = Math.random() < 0.5, s = H * rnd(0.22, 0.45);
-        return { s, ltr, x0: ltr ? -s : W + s, x1: ltr ? W + s : -s, base: H - s * 0.45,
-          hops: Math.round(rnd(2, 7)), hop: Math.max(H * 0.06, H * rnd(0.1, 0.45) - s * 0.1), color: pick([RED, BLUE]),
+        const ltr = Math.random() < 0.5, s = H * rnd(0.22, 0.4), m = s * 0.65, base = H - s * 0.45;
+        const room = Math.max(0, base - s * 0.69 - 4);
+        return { s, ltr, x0: ltr ? m : W - m, x1: ltr ? W - m : m, base,
+          hops: Math.round(rnd(2, 7)), hop: Math.min(room, H * rnd(0.1, 0.45)), color: pick([RED, BLUE]),
           dur: rnd(3500, 8000), n: Math.round(rnd(6, 13)), gap: rnd(0.012, 0.03), wob: rnd(0.05, 0.25) };
       },
       at: (a, q) => {
@@ -309,19 +330,18 @@ footer a,.why a{color:var(--blue);font-weight:600}
   const LOOPS = {
     hero: { n: 26, reach: 0.62, speed: 1 / 15000, dots: true,
       path: (u, W, H) => {
-        const narrow = W < 700;
-        const cx = narrow ? W * 0.55 : W * 0.68, cy = narrow ? H * 0.22 : H * 0.36;
-        const R = Math.min(W, H) * (narrow ? 0.34 : 0.32), a = u * Math.PI * 2;
-        return [cx + Math.cos(a) * R * 1.25, cy + Math.sin(a * 2) * R * 0.45, a * 1.5];
+        const s = Math.min(W, H) * 0.26, a = u * Math.PI * 2;
+        const ax = Math.max(0, W / 2 - s * 0.62), ay = Math.max(0, H / 2 - s * 0.62);
+        return [W / 2 + Math.cos(a) * ax, H / 2 + Math.sin(a * 2) * ay * 0.8, a * 1.5];
       },
-      size: (W, H) => Math.min(W, H) * (W < 700 ? 0.2 : 0.22),
+      size: (W, H) => Math.min(W, H) * 0.26,
       draw: (c, s, i, lead) => card(c, s, lead, i % 2 ? RED : BLUE) },
     cards: { n: 20, reach: 0.8, speed: 1 / 11000,
-      path: (u, W, H) => [W * u, H * 0.5 + Math.sin(u * Math.PI * 2) * H * 0.15, u * Math.PI * 4],
-      size: (W, H) => H * 0.6,
+      path: (u, W, H) => { const m = H * 0.36, t = tri(u); return [m + (W - 2 * m) * t, H * 0.5 + Math.sin(u * Math.PI * 2) * H * 0.12, u * Math.PI * 4]; },
+      size: (W, H) => H * 0.55,
       draw: (c, s, i, lead) => card(c, s, lead, i % 2 ? RED : BLUE) },
     dots: { n: 34, reach: 0.9, speed: 1 / 8000,
-      path: (u, W, H) => [W * u, H * 0.85 - Math.sin(Math.min(u * 1.6, 1) * Math.PI) * H * 0.65 * (1 - u * 0.3), 0],
+      path: (u, W, H) => { const t = tri(u), m = H * 0.1; return [m + (W - 2 * m) * t, H * 0.85 - Math.sin(Math.min(t * 1.6, 1) * Math.PI) * H * 0.65 * (1 - t * 0.3), 0]; },
       size: (W, H) => H * 0.13,
       draw: (c, s, i) => { c.beginPath(); c.arc(0, 0, s / 2, 0, 7); c.fillStyle = i % 3 === 1 ? RED : WHITE; c.fill(); } }
   };
@@ -354,7 +374,8 @@ footer a,.why a{color:var(--blue);font-weight:600}
         if (q < 0 || q > 1) continue;
         const [x, y, rot] = k.at(a, q);
         c.save(); c.translate(x, y); c.rotate(rot);
-        c.globalAlpha = j === 0 ? 1 : 0.1 + 0.55 * (1 - j / a.n) ** 1.5;
+        const fade = Math.min(1, q * 8, (1 - q) * 8);
+        c.globalAlpha = fade * (j === 0 ? 1 : 0.1 + 0.55 * (1 - j / a.n) ** 1.5);
         k.draw(c, a, q, j === 0);
         c.restore();
       }
@@ -370,7 +391,7 @@ footer a,.why a{color:var(--blue);font-weight:600}
       for (let i = 0; i < 18; i++) {
         const [x, y] = k.path(((head - 0.1 - i * 0.012) % 1 + 1) % 1, W, H);
         c.globalAlpha = 1 - i / 18; c.fillStyle = i % 2 ? RED : BLUE;
-        c.beginPath(); c.arc(x, y - s * 0.75, Math.max(2, s * 0.035), 0, 7); c.fill();
+        c.beginPath(); c.arc(x, Math.max(6, y - s * 0.6), Math.max(2, s * 0.035), 0, 7); c.fill();
       }
     }
     for (let i = k.n - 1; i >= 0; i--) {

@@ -2,7 +2,7 @@
 
 A free poker bot league between colleges. You write a No-Limit Hold'em bot in Python, and every night it plays thousands of hands against bots from other schools. A new leaderboard comes out every morning.
 
-**Season 0:** nightly games from Dec 28, working bot due Jan 4, uploads close Jan 10, top 32 play the finals Jan 11-13.
+**Season 0:** games every night from Dec 28, last upload Jan 10 at 11:59 PM Pacific, top 32 play the finals Jan 11-13.
 
 - Site: https://alecswang.github.io/college-poker-bot-league/
 - Starter kit and full rules: https://alecswang.github.io/college-poker-bot-league/kit/
@@ -19,7 +19,7 @@ cd college-poker-bot-league/starter-kit
 python localplay.py mybot
 ```
 
-That plays the starter bot in `mybot/` against 5 house bots for 600 hands. Change `act()` in `mybot/bot.py`, run it again, and watch your score. When you're happy, zip the `mybot` folder (with `bot.py` at the top) and upload it on the league site.
+That plays the starter bot in `mybot/` against 5 house bots for 600 hands. Change `act()` in `mybot/bot.py`, run it again, and watch your score. When you're happy, zip the `mybot` folder (with `bot.py` at the top) and upload it with the token we email you after you sign up.
 
 ## What's in here
 

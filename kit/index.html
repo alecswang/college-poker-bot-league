@@ -44,7 +44,7 @@ button.copy:focus-visible,.btn:focus-visible{outline:3px solid var(--red);outlin
 .cmdrow pre{flex:1}
 .cmdrow button{background:var(--blue);color:#fff}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border:2px solid var(--red)}
-.btn.todo{background:transparent;color:var(--soft);border:2px dashed #b9bfcf;pointer-events:none}
+.btn.todo{background:#f3f4f7;color:var(--soft);border:2px solid #c9cdd8;pointer-events:none}
 .btn.todo::after{content:"(link soon)";font-weight:400;margin-left:6px}
 dl.rules{margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
 dl.rules div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
@@ -87,7 +87,7 @@ cd college-poker-bot-league/starter-kit</pre><button class="copy" data-copy="c0"
         <div class="cmdrow"><pre class="cmd" id="c1">python localplay.py mybot</pre><button class="copy" data-copy="c1">Copy</button></div>
       </li>
       <li><b>Make it better.</b> Change <code>act()</code> in <code>bot.py</code>, run it again and watch your score. Add <code>--deals 500</code> for a longer, less noisy run, or pass your folder twice to play two versions against each other.</li>
-      <li><b>Upload it.</b> Zip the folder so <code>bot.py</code> is at the top, and upload it on the league site. Details are under <a href="#submit">Uploading</a>.</li>
+      <li><b>Upload it.</b> Zip the folder so <code>bot.py</code> is at the top, and upload it with the token we email you after you sign up. Details are under <a href="#submit">Uploading</a>.</li>
     </ol>
     <p class="note">The local table uses the league's format and protocol, so a bot that runs here should run there. It's a practice table, though: the official nightly matches run on the league engine, which also enforces the time bank and the sandbox.</p>
   </div>
@@ -834,13 +834,13 @@ if __name__ == &quot;__main__&quot;:
   <div class="wrap">
     <h2>Uploading</h2>
     <ol class="steps">
-      <li><b>Sign up</b> with the form so we know who you are and which school you're from.</li>
-      <li><b>Register your team</b> on the league site. You get a team token: save it, it's shown only once.</li>
+      <li><b><a data-link="signup">Sign up</a></b> with the form. One signup per team.</li>
+      <li><b>Get your token.</b> We email your team an upload token. Keep it private, since anyone with it can upload as your team.</li>
       <li><b>Zip your bot folder</b> with <code>bot.py</code> at the top of the zip (or inside one folder).</li>
-      <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it plays in that night's games. Your latest working upload is the one that plays.</li>
+      <li><b>Upload the zip</b> with your token. We test it against house bots first, and once it passes, it's in. Upload before midnight Pacific to play in that night's 2 AM games. Your latest working upload is the one that plays.</li>
     </ol>
-    <p><a class="btn" data-link="upload">League site: register and upload</a></p>
-    <p class="note">The league site opens before nightly games start on Dec 28.</p>
+    <p><a class="btn" data-link="upload">Upload your bot</a></p>
+    <p class="note">The upload page opens before the first games on Dec 28. Your token comes by email after you sign up.</p>
   </div>
 </section>
 
@@ -849,11 +849,12 @@ if __name__ == &quot;__main__&quot;:
     <h2>Full rules</h2>
     <dl class="rules">
       <div><dt>Who can enter</dt><dd>College students from any school, solo or in a team of 2. One bot per team. It's free.</dd></div>
-      <div><dt>Dates</dt><dd><ul><li>Dec 28: nightly games start</li><li>Jan 4: have a working bot uploaded</li><li>Jan 10: uploads close</li><li>Jan 11 to 13: finals for the top 32</li></ul></dd></div>
+      <div><dt>Dates</dt><dd><ul><li>Dec 28: first night of games</li><li>Dec 28 to Jan 10: games every night, new leaderboard every morning, upload whenever you want</li><li>Jan 10: last upload, by 11:59 PM Pacific</li><li>Jan 11 to 13: finals for the top 32</li></ul>You can join any night before uploads close.</dd></div>
       <div><dt>Game</dt><dd>No-Limit Texas Hold'em, 6 players per table, blinds 50/100.</dd></div>
       <div><dt>Stacks</dt><dd>10,000 chips (100 big blinds), reset to full at the start of every hand.</dd></div>
+      <div><dt>Why this format</dt><dd>6 players a table is the most common online format, and multiway pots are much harder than heads-up. Stacks reset every hand so one lucky double-up doesn't snowball and results settle in days instead of weeks, the same way research bot matches score bots.</dd></div>
       <div><dt>Seating</dt><dd>Every deal is played 6 times, and each time every bot moves one seat. Each bot plays every seat's cards against the same opponents, so card luck mostly cancels out.</dd></div>
-      <div><dt>Nightly games</dt><dd>Games run once a night, around 2 AM Pacific. Every working bot plays thousands of hands at tables with randomly drawn opponents.</dd></div>
+      <div><dt>Nightly games</dt><dd>Games run once a night at 2 AM Pacific. Every working bot plays 10 tables of 600 hands (6,000 hands), with new randomly drawn opponents at each table. Uploads that pass their check by then play that night.</dd></div>
       <div><dt>Score</dt><dd>Milli-big-blinds won per hand (mbb/hand), shown with a 95% confidence range.</dd></div>
       <div><dt>Ranking</dt><dd>The leaderboard ranks bots on their last 3 nights.</dd></div>
       <div><dt>Finals</dt><dd>After uploads close, the top 32 bots on the leaderboard play a separate, longer run on Jan 11, 12 and 13.</dd></div>
@@ -900,6 +901,7 @@ if __name__ == &quot;__main__&quot;:
   // Fill these in when each link exists. An empty one shows as "link soon".
   const LINKS = {
     "upload": "",
+    "signup": "https://docs.google.com/forms/d/e/1FAIpQLSdi8JMDA2ik4-9vwPK_vE-Ps7sT-g4hof765n9TmHNpPSrfYw/viewform",
     "discord": "https://discord.gg/2YMnwurePp",
     "github": "https://github.com/alecswang/college-poker-bot-league",
     "linkedin": "https://www.linkedin.com/in/alecswang/",
@@ -940,10 +942,10 @@ if __name__ == &quot;__main__&quot;:
     const draw = dt => {
       clock += dt * (1 + 0.4 * Math.sin(clock * 0.0003));
       c.clearRect(0, 0, W, H);
-      const s = H * 0.62, head = (clock / 12000) % 1, n = 18;
+      const s = H * 0.58, head = (clock / 12000) % 1, n = 18;
       for (let i = n - 1; i >= 0; i--) {
-        const u = ((head - i * 0.035) % 1 + 1) % 1;
-        const x = W * u, y = H * 0.52 + Math.sin(u * Math.PI * 2) * H * 0.14, rot = u * Math.PI * 4;
+        const u = ((head - i * 0.035) % 1 + 1) % 1, t = u < 0.5 ? u * 2 : 2 - u * 2, m = s * 0.65;
+        const x = m + (W - 2 * m) * t, y = H * 0.52 + Math.sin(u * Math.PI * 2) * H * 0.1, rot = u * Math.PI * 4;
         c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = i === 0 ? 1 : 0.1 + 0.55 * (1 - i / n) ** 1.5;
         rr(-s * 0.35, -s / 2, s * 0.7, s, s * 0.07); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke();
         rr(-s * 0.29, -s * 0.44, s * 0.58, s * 0.88, s * 0.04); c.fillStyle = i % 2 ? RED : BLUE; c.fill();
