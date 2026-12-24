@@ -675,7 +675,7 @@ html{overflow-y:scroll}
   // Table size comes from the width; the canvas height is then whatever the top seat
   // (with its cards above the name) and the bottom seat need, so nothing gets clipped.
   // each seat is one pill: hole cards, name and chips on a single row
-  const SEATW = () => (phone ? 138 : 200), SEATH = () => (phone ? 28 : 36), CAPH = () => (phone ? 34 : 40);
+  const SEATW = () => (phone ? 146 : 200), SEATH = () => (phone ? 28 : 36), CAPH = () => (phone ? 34 : 40);
   const dims = () => {
     const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 1.2 : 0.55);
     const sy = phone ? 1.26 : 1.30, ph = SEATH();
@@ -713,6 +713,7 @@ html{overflow-y:scroll}
     const blocks = [{ x1: bg.bx, x2: bg.bx + 5 * bg.cw + 4 * bg.gap, y1: bg.by, y2: bg.by + bg.ch }];
     const w = SEATW(), h = SEATH();
     for (let k = 0; k < N; k++) { const [sx, sy] = seatPt(k); blocks.push({ x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2, y2: sy + h / 2 }); }
+    { const [px, py] = potPt(); const pw = phone ? 84 : 100; blocks.push({ x1: px - pw / 2, x2: px + pw / 2, y1: py - 10, y2: py + 10 }); }   // the pot label
     const box = (x, y, left) => ({ x1: left ? x - r - 4 - tw : x - r, x2: left ? x + r : x + r + 4 + tw, y1: y - hb, y2: y + hb });
     const clear = b => blocks.every(o => b.x2 + m < o.x1 || b.x1 - m > o.x2 || b.y2 + m < o.y1 || b.y1 - m > o.y2)
       && [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2]].every(([px, py]) => ((px - g.cx) / g.rx) ** 2 + ((py - g.cy) / g.ry) ** 2 <= 1.04);
