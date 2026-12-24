@@ -192,10 +192,12 @@ summary::marker{color:var(--soft)}
 /* How it works: chips and cards bounce along the bottom of the section across the whole page,
    behind the text (the heading and steps sit on white, so nothing covers them) */
 #how .wrap{position:relative;z-index:1}
-#how h2{display:table;background:var(--bg);padding-right:.2em}
-#how .steps{max-width:780px;background:var(--bg)}
+#how h2{display:table}
+#how .steps{max-width:780px}
 canvas.trail.floor{position:absolute;inset:0;width:100%;height:100%;z-index:0;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+  --fade:linear-gradient(to right,transparent calc(var(--gutter) + 700px),#000 calc(var(--gutter) + 1000px));
+  -webkit-mask-image:var(--fade),linear-gradient(to bottom,transparent,#000 22%);mask-image:var(--fade),linear-gradient(to bottom,transparent,#000 22%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
 @media(max-width:960px){canvas.trail.floor{display:none}}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
@@ -525,11 +527,14 @@ html{overflow-y:scroll}
 
   // Bounce: chips and cards drop in, bounce along the floor across the page and leave every frame on screen,
   // so a dense trail builds up behind the text. After a while it fades out and starts again.
-  function bounceActor(it) {
-    const W = it.W, H = it.H, isCard = Math.random() < 0.45, ltr = Math.random() < 0.6;
-    const s = isCard ? rnd(46, 60) : rnd(30, 40);
+  // the text column ends near here; the canvas fades to nothing to the left of it (see the mask in the CSS)
+  function fadeStart(W) { return Math.max(20, W * 0.05, (W - 1200) / 2) + 760; }
+  function bounceActor(it) {   // most enter from the right edge, so the busy side is the empty side
+    const W = it.W, isCard = Math.random() < 0.45, fromRight = Math.random() < 0.8;
+    const s = isCard ? rnd(46, 60) : rnd(30, 40), mid = Math.max(fadeStart(W) + 60, W * 0.6);
     return { isCard, s, color: isCard ? pick([RED, BLUE]) : pick([RED, BLUE, RED, BLUE, WHITE]),
-      x: ltr ? rnd(-s, W * 0.25) : rnd(W * 0.75, W + s), y: rnd(-s, H * 0.15), vx: (ltr ? 1 : -1) * rnd(0.22, 0.34),
+      x: fromRight ? rnd(W - s, W + s) : rnd(mid, Math.min(W * 0.8, mid + 120)), y: rnd(-s, it.H * 0.15),
+      vx: fromRight ? -rnd(0.14, 0.26) : rnd(0.12, 0.2),
       vy: rnd(-0.05, 0.1), spin: rnd(0.003, 0.009), age: 0, lx: -1e9, ly: -1e9 };
   }
   function stepBounce(it, a, dt) {
@@ -564,7 +569,7 @@ html{overflow-y:scroll}
     if (t > b.next && b.actors.length < 2) { b.actors.push(bounceActor(it)); b.launched++; b.next = t + rnd(1500, 3200); }
     b.actors = b.actors.filter(a => {
       for (let k = 0; k < Math.ceil(dt / 16); k++) { stepBounce(it, a, dt / Math.ceil(dt / 16)); maybeStamp(it, a); }
-      return a.x > -a.s * 2 && a.x < W + a.s * 2;
+      return a.x > fadeStart(W) - a.s * 2 && a.x < W + a.s * 2;
     });
     if (b.launched >= 8 && !b.actors.length) b.fade = 50;
   }
