@@ -675,10 +675,10 @@ html{overflow-y:scroll}
   // Table size comes from the width; the canvas height is then whatever the top seat
   // (with its cards above the name) and the bottom seat need, so nothing gets clipped.
   // each seat is one pill: hole cards, name and chips on a single row
-  const SEATW = () => (phone ? 150 : 200), SEATH = () => (phone ? 30 : 36), CAPH = () => (phone ? 34 : 40);
+  const SEATW = () => (phone ? 138 : 200), SEATH = () => (phone ? 28 : 36), CAPH = () => (phone ? 34 : 40);
   const dims = () => {
-    const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 0.94 : 0.55);
-    const sy = phone ? 1.30 : 1.30, ph = SEATH();
+    const rx = W * (phone ? 0.30 : 0.33), ry = rx * (phone ? 1.2 : 0.55);
+    const sy = phone ? 1.26 : 1.30, ph = SEATH();
     const top = ry * sy + ph / 2 + 6, bottom = ry * sy + ph / 2 + 6 + CAPH();
     return { rx, ry, sy, top, bottom };
   };
@@ -697,7 +697,8 @@ html{overflow-y:scroll}
     const g = geo(), a = ANG[i] * Math.PI / 180;
     const sx = phone ? 1.42 : 1.30, sy = dims().sy;
     if (k === "bet") { const b = betSpot(i); return [b.x, b.y]; }
-    return [Math.min(W - SEATW() / 2 - 14, Math.max(SEATW() / 2 + 14, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
+    const pad = phone ? 4 : 14;
+    return [Math.min(W - SEATW() / 2 - pad, Math.max(SEATW() / 2 + pad, g.cx + g.rx * sx * Math.cos(a))), g.cy + g.ry * sy * Math.sin(a)];
   }
   // the five board cards, shared by the drawing and the bet placement
   function boardGeo() {
@@ -789,7 +790,7 @@ html{overflow-y:scroll}
       rr(x - w / 2, y - h / 2, w, h, h / 2);
       ctx.fillStyle = win ? BLUE : "#fff"; ctx.fill();
       ctx.strokeStyle = act ? RED : (out ? SOFT : INK); ctx.lineWidth = act ? 2.5 : 1.5; ctx.stroke();
-      const cw = phone ? 15 : 18, chh = Math.round(cw * 1.35), cx0 = x - w / 2 + h / 2 - 4;
+      const cw = phone ? 13 : 18, chh = Math.round(cw * 1.35), cx0 = x - w / 2 + h / 2 - 4;
       if (!out) {
         const up = i === RP.focus || (s.reveal && RP.shown.includes(i));
         card(cx0, y - chh / 2, cw, chh, RP.hole[i][0], up);
@@ -797,10 +798,10 @@ html{overflow-y:scroll}
       }
       const tx = cx0 + 2 * cw + (phone ? 7 : 9);
       ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = win ? "#fff" : INK;
-      ctx.font = `700 ${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
+      ctx.font = `700 ${phone ? 10.5 : 13}px Instrument Sans, system-ui, sans-serif`;
       ctx.fillText(RP.names[i], tx, y + 0.5);
       ctx.textAlign = "right"; ctx.fillStyle = win ? "#fff" : SOFT;
-      ctx.font = `${phone ? 11 : 13}px Instrument Sans, system-ui, sans-serif`;
+      ctx.font = `${phone ? 10.5 : 13}px Instrument Sans, system-ui, sans-serif`;
       ctx.fillText(s.stacks[i] ? fmt(s.stacks[i]) : "all in", x + w / 2 - h / 2 + 2, y + 0.5);
       ctx.textAlign = "center";
       if (i === RP.button) { const dx = x + w / 2 - 4, dy = y - h / 2 - 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx, dy, 8, 0, 7); ctx.fill();
