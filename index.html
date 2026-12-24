@@ -19,21 +19,22 @@ html{scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 p{margin:0}
-.band{position:relative;padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{position:relative;padding-block:clamp(24px,3.2vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{position:relative;max-width:1240px;margin:0 auto}
 h1,h2{font-weight:800;letter-spacing:-0.02em;line-height:1.05;margin:0}
-h2{font-size:clamp(28px,4vw,44px);margin-bottom:22px;
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px;
   text-shadow:-0.07em 0 0 rgba(215,38,46,.45),-0.14em 0 0 rgba(30,71,201,.28),-0.21em 0 0 rgba(215,38,46,.15),-0.28em 0 0 rgba(30,71,201,.07);
   padding-left:0.3em;margin-left:-0.3em}
 
 /* trails: canvases that draw a subject repeated along its path */
 canvas.trail{display:block;width:100%;pointer-events:none}
-.strip{height:clamp(120px,15vw,180px);margin:0 0 8px}
+.strip{position:absolute;right:0;top:-6px;width:min(40%,460px);height:150px;margin:0}
+@media(max-width:960px){.strip{display:none}}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1340px;margin:0 auto;padding-top:clamp(40px,6vw,88px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1340px;margin:0 auto;padding-top:clamp(20px,3.5vw,48px)}
 .herowrap{border-bottom:6px solid var(--red);box-shadow:0 6px 0 var(--bg),0 12px 0 var(--blue)}
-.hero canvas{height:clamp(320px,58vh,600px)}
+.hero canvas{height:clamp(260px,46vh,460px)}
 .card{position:relative;max-width:640px}
 .season{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:4px 10px;margin-bottom:16px}
 h1{font-size:clamp(40px,7.4vw,84px);
@@ -123,7 +124,8 @@ footer a{color:var(--blue);font-weight:600}
 .dateline li b{display:block;white-space:nowrap;color:var(--blue);font-weight:800;font-size:20px;letter-spacing:-.01em;margin-bottom:2px}
 .dateline li.hot{background:var(--red);border-color:var(--red);color:#fff}
 .dateline li.hot b{color:#fff}
-#how .steps{max-width:760px}
+#how .steps{max-width:820px}
+#how .more{max-width:820px}
 .foot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,5vw,64px);align-items:start}
 .foot h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .foot-contact p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -141,8 +143,8 @@ footer details summary{color:var(--ink)}
 }
 </style>
 <style>
-html{scrollbar-gutter:stable}
-@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap");
+html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:8px max(5vw,16px);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-bottom:2px solid #d7262e;box-shadow:0 2px 0 #fff,0 4px 0 #1e47c9;
