@@ -5,7 +5,8 @@ A free poker bot league between colleges. You write a No-Limit Hold'em bot in Py
 **Season 0:** games every night from Dec 28, last upload Jan 10 at 11:59 PM Pacific, the top 32 over the nights of Jan 8-10 play the finals Jan 11-13.
 
 - Site: https://pokerbotleague.com/
-- Starter kit and full rules: https://pokerbotleague.com/kit/
+- Starter kit and bot docs: https://pokerbotleague.com/kit/
+- Rules: https://pokerbotleague.com/rules/
 - Sign up: https://league.pokerbotleague.com/register with your school email (your upload token is emailed there). No school email? Email league@pokerbotleague.com with a few lines on why you want in, and Alex will add you.
 - Upload a bot: https://league.pokerbotleague.com/submit
 - Leaderboard: https://league.pokerbotleague.com/
@@ -32,7 +33,7 @@ That plays the starter bot in `mybot/` against 5 house bots for 600 hands. Chang
 |---|---|
 | `starter-kit/` | The starter bot (`mybot/`) and `localplay.py`, a practice table with no dependencies |
 | `engine/` | The league's match engine, sandbox, submission checks, nightly scheduler and leaderboard (see `engine/README.md`) |
-| `index.html`, `kit/` | The league site and the starter kit and rules page, served with GitHub Pages |
+| `index.html`, `kit/`, `rules/` | The league site, the starter kit page and the rules page, served with GitHub Pages |
 
 The format: 6-max No-Limit Hold'em, blinds 50/100, 100 big-blind stacks reset every hand, every deal replayed 6 times with the seats rotated, 1 second per decision. The full rules are on the [kit page](https://pokerbotleague.com/kit/#rules).
 
