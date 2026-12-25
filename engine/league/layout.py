@@ -94,6 +94,17 @@ canvas.trail{position:absolute;top:56px;right:max(20px,5vw,calc((100% - 1200px)/
 @media(prefers-reduced-motion:reduce){canvas.trail{display:none}}
 h1+.err,h1+form{margin-top:24px}
 @media(max-width:600px){.wrap{padding-top:36px}p.sub{font-size:var(--t4)}}
+
+/* short signup form: one column, the same gap above every box */
+form.short{max-width:520px}
+form.short label{margin:16px 0 6px}
+form.short .hint{margin-top:4px;min-height:0}
+details.mate{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+details.mate[open]{padding-bottom:20px}
+details.mate summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details.mate summary small{color:var(--soft);font-weight:400}
+form.short .go{margin-top:24px;display:flex;align-items:center;gap:14px}
+form.short .free{color:var(--soft);font-size:15px}
 /* Dark felt look (Dec 25): the title block sits on a full-width felt band */
 .feltband{position:relative;margin:-56px 0 32px;padding:56px 0 40px;max-width:none!important;background:#0b2a21;box-shadow:0 0 0 100vmax #0b2a21;clip-path:inset(0 -100vmax)}
 .feltband>*{max-width:820px}

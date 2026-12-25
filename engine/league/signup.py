@@ -9,6 +9,7 @@ email/URL format checks, and a cap on how often a token can be re-sent to one ad
 from __future__ import annotations
 
 import html
+import json
 import re
 import threading
 import time
@@ -22,6 +23,7 @@ from . import layout
 from .config import Config
 from .mailer import mail_enabled, send_token_email
 from .analytics import utm_from
+from .schools import DOMAIN_NAMES
 from .store import Store
 
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"']{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
@@ -131,33 +133,34 @@ def install(app: FastAPI, cfg: Config, store: Store):
         return time.time() > datetime.fromisoformat(cfg.submission.closes_at).timestamp()
 
     def form_html(v: dict, errors: list[str]) -> str:
+        SCHOOL_JSON = json.dumps(DOMAIN_NAMES)
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
         return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
-<p class="sub">Solo or a team of 2, from any college. Sign up with your school email, and we'll email your upload token there. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in.</p>
-{err}<form method="post" action="/register" novalidate>
+<p class="sub">Solo or with a friend, from any college. We'll email your upload token to your school email. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in.</p>
+{err}<form method="post" action="/register" novalidate class="short">
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-<fieldset><legend>Team</legend>
-<label for="team_name">Team name <small>(shown on the leaderboard)</small></label>
-<input type="text" id="team_name" name="team_name" maxlength="40" required value="{val('team_name')}" autocomplete="off">
-<div class="hint" id="name_hint"></div></fieldset>
-<fieldset><legend>You</legend>
-<label for="full_name">Full name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
+<label for="full_name">Your name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
 <label for="email">School email <small>(your token goes here)</small></label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
-<label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}">
+<label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}"><div class="hint" id="school_hint"></div>
 <label for="linkedin">LinkedIn URL</label><input type="url" id="linkedin" name="linkedin" maxlength="200" required value="{val('linkedin')}" placeholder="linkedin.com/in/...">
-<label for="links">Other links <small>(GitHub, X, personal website, optional)</small></label><input type="text" id="links" name="links" maxlength="300" value="{val('links')}">
-</fieldset>
-<fieldset><legend>Teammate <small style="font-weight:400;color:var(--soft)">(optional)</small></legend>
+<details class="mate"{' open' if any(v.get(k) for k in ('teammate_name','teammate_email','teammate_school','teammate_linkedin')) else ''}><summary>Add a teammate <small>(optional, max 1)</small></summary>
 <label for="teammate_name">Teammate name</label><input type="text" id="teammate_name" name="teammate_name" maxlength="80" value="{val('teammate_name')}">
 <label for="teammate_email">Teammate school email</label><input type="email" id="teammate_email" name="teammate_email" maxlength="120" value="{val('teammate_email')}">
 <label for="teammate_school">Teammate school</label><input type="text" id="teammate_school" name="teammate_school" maxlength="60" value="{val('teammate_school')}">
-<label for="teammate_linkedin">Teammate LinkedIn URL</label><input type="url" id="teammate_linkedin" name="teammate_linkedin" maxlength="200" value="{val('teammate_linkedin')}">
-<label for="teammate_links">Teammate other links</label><input type="text" id="teammate_links" name="teammate_links" maxlength="300" value="{val('teammate_links')}">
-</fieldset>
-<p style="margin-top:24px"><button class="btn main" type="submit">Sign up</button></p>
-
+<label for="teammate_linkedin">Teammate LinkedIn URL <small>(optional)</small></label><input type="url" id="teammate_linkedin" name="teammate_linkedin" maxlength="200" value="{val('teammate_linkedin')}">
+</details>
+<label for="team_name">Team name <small>(on the leaderboard)</small></label><input type="text" id="team_name" name="team_name" maxlength="40" required value="{val('team_name')}" autocomplete="off"><div class="hint" id="name_hint"></div>
+<p class="go"><button class="btn main" type="submit">Sign up</button> <span class="free">Free. Takes a minute.</span></p>
 </form>
+<script>
+{{const D={SCHOOL_JSON};
+const pair=(em,sc,hi)=>{{let auto='';em.addEventListener('input',()=>{{const d=(em.value.split('@')[1]||'').toLowerCase().trim();
+const k=Object.keys(D).find(x=>d===x||d.endsWith('.'+x));if(!k)return;if(sc.value&&sc.value!==auto)return;
+sc.value=auto=D[k];if(hi)hi.textContent='Filled in from your email. Change it if it is wrong.'}});}};
+pair(document.getElementById('email'),document.getElementById('school'),document.getElementById('school_hint'));
+pair(document.getElementById('teammate_email'),document.getElementById('teammate_school'),null);}}
+</script>
 <script>
 const f=document.getElementById('team_name'),h=document.getElementById('name_hint');let t;
 f.addEventListener('input',()=>{{clearTimeout(t);const n=f.value.trim();if(n.length<2){{h.textContent='';return}}
