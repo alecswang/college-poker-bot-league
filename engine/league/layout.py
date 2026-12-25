@@ -5,6 +5,7 @@ Colors and font match the marketing site (white, ink #16201b, red #c8262c, green
 from __future__ import annotations
 
 import html
+import re
 
 from fastapi.responses import HTMLResponse
 
@@ -15,23 +16,23 @@ NAV_CSS = """
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
-  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
+  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:#0b2a21;
+  box-shadow:0 1px 0 rgba(255,255,255,.06);transition:background .2s,box-shadow .2s;
   font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#fff;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
-.pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
-.pbl-links a:hover{background:#eef4f1}
-.pbl-links a[aria-current="page"]{color:#0d5c43;box-shadow:inset 0 -2px 0 #0d5c43;border-radius:0}
-.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5d6862;margin-left:8px;padding-left:16px;border-left:1px solid #d5dbd7;border-radius:0}
-.pbl-links a.pbl-ext:hover{color:#16201b;background:none}
+.pbl-links a{flex:none;padding:8px 10px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a:hover{background:rgba(255,255,255,.1)}
+.pbl-links a[aria-current="page"]{color:#fff;box-shadow:inset 0 -2px 0 #fff;border-radius:0}
+.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:rgba(255,255,255,.8);margin-left:8px;padding-left:16px;border-left:1px solid rgba(255,255,255,.25);border-radius:0}
+.pbl-links a.pbl-ext:hover{color:#fff;background:none}
 .pbl-ext svg{width:12px;height:12px;flex:none}
 .pbl-ext-note{display:none}
 .pbl-cta{flex:none;background:#c8262c;color:#fff;font-weight:600;font-size:15px;padding:8px 14px;margin-left:8px;white-space:nowrap;border-radius:999px}
 .pbl-cta:hover{background:#b81f26}
-.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #16201b}
+.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #fff}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
@@ -39,18 +40,18 @@ html{overflow-y:scroll}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:15px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
-    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
-  .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
-  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #0d5c43;outline-offset:2px}
+    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #fff}
+  .pbl-burger span{display:block;height:2px;background:#fff;transition:transform .15s,opacity .15s}
+  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #fff;outline-offset:2px}
   .pbl-toggle:checked~.pbl-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
   .pbl-toggle:checked~.pbl-burger span:nth-child(2){opacity:0}
   .pbl-toggle:checked~.pbl-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-  .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid #e2e6e3}
+  .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid rgba(255,255,255,.15)}
   .pbl-toggle:checked~.pbl-links{display:flex}
-  .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef1ef;border-radius:0}
-  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
-  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
-  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:15px;margin-left:auto}
+  .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #fff;padding-left:12px}
+  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#fff}
+  .pbl-ext-note{display:inline;color:rgba(255,255,255,.7);font-weight:400;font-size:15px;margin-left:auto}
 }
 @media (max-width:400px){.pbl-home span{font-size:15px}.pbl-home{gap:6px}}
 """
@@ -93,6 +94,15 @@ canvas.trail{position:absolute;top:56px;right:max(20px,5vw,calc((100% - 1200px)/
 @media(prefers-reduced-motion:reduce){canvas.trail{display:none}}
 h1+.err,h1+form{margin-top:24px}
 @media(max-width:600px){.wrap{padding-top:36px}p.sub{font-size:var(--t4)}}
+/* Dark felt look (Dec 25): the title block sits on a full-width felt band */
+.feltband{position:relative;margin:-56px 0 32px;padding:56px 0 40px;max-width:none!important;background:#0b2a21;box-shadow:0 0 0 100vmax #0b2a21;clip-path:inset(0 -100vmax)}
+.feltband>*{max-width:820px}
+.feltband h1{color:#fff}
+.feltband p.sub{color:rgba(255,255,255,.86);margin-bottom:0}
+.feltband a{color:#fff}
+.feltband code{background:rgba(255,255,255,.14);color:#fff}
+main.wrap>canvas.trail{z-index:2}
+@media(max-width:600px){.feltband{margin-top:-36px;padding-top:36px}}
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:12px 0 0}legend{font-weight:800;padding-right:8px}
 label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}label small{color:var(--soft);font-weight:400}
 input[type=text],input[type=email],input[type=url],input[type=password]{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
@@ -171,6 +181,10 @@ TRAIL_JS = """{
 
 def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
     e = html.escape
+    # Put the page title (and its intro line) on the felt band.
+    m = re.match(r'\s*((?:<span class="season">.*?</span>\s*)?<h1>.*?</h1>(?:\s*<p class="sub">.*?</p>)?)', inner, re.S)
+    if m:
+        inner = f'<div class="feltband">{m.group(1)}</div>' + inner[m.end():]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · College Poker Bot League</title>
 <link rel="icon" href="{SITE}/favicon.svg?v=2"><link rel="preconnect" href="https://fonts.googleapis.com">

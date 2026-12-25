@@ -300,28 +300,61 @@ footer.band{padding-block:24px 32px}
 #hand .replay{position:relative}
 /* headings are plain Times with no echo shadow, the same as the league pages */
 h1,h2,h3{text-shadow:none}
+
+/* Dark felt look (Dec 25): photo fills the top, felt bands, nav clear over the photo until you scroll */
+:root{--felt:#0b2a21}
+html body .pbl-nav{position:fixed;left:0;right:0;top:0}
+html body .pbl-nav.over{background:transparent;box-shadow:none}
+.herowrap{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;display:flex;align-items:center;background:var(--felt);border:0;box-shadow:none}
+.herowrap>img.heroph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 65%;z-index:0}
+.herowrap::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,22,17,.82) 0%,rgba(8,22,17,.55) 40%,rgba(8,22,17,.1) 78%,rgba(8,22,17,0) 100%)}
+.herowrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;z-index:1;background:linear-gradient(0deg,var(--felt),rgba(11,42,33,0))}
+.herowrap .hero{position:relative;z-index:2;width:100%;padding-top:96px}
+.herowrap h1{color:#fff}
+.herowrap .lede,.herowrap .season{color:rgba(255,255,255,.86)}
+.dateline-band{background:var(--felt);padding-top:8px;padding-bottom:clamp(36px,5vw,64px)}
+.dateline li{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75);background:rgba(255,255,255,.03)}
+.dateline li b{color:#fff}
+.dateline li.hot{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+.dateline li.hot b{color:#ff6b6f}
+#hand{background:var(--felt)}
+#hand h2{color:#fff}
+#hand .hand-note{color:rgba(255,255,255,.82)}
+#hand .rpb{border-color:rgba(255,255,255,.6);color:#fff;background:transparent}
+#hand .rpb svg{fill:#fff}
+#hand .rpseek{accent-color:#fff}
+footer{background:#081d17;color:rgba(255,255,255,.8);border-top:0}
+footer a,footer b{color:#fff}
+@media(max-width:900px){
+ html body .pbl-nav.over:has(.pbl-toggle:checked){background:var(--felt)}
+ .herowrap{align-items:flex-end}
+ .herowrap>img.heroph{inset:auto 0 auto 0;top:0;height:62%;object-position:74% 72%}
+ .herowrap::before{background:linear-gradient(0deg,var(--felt) 0%,var(--felt) 38%,rgba(11,42,33,.55) 52%,rgba(8,22,17,.15) 70%,rgba(8,22,17,.35) 100%)}
+ .herowrap::after{display:none}
+ .herowrap .hero{padding-bottom:48px}
+}
 </style>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap");
 html{overflow-y:scroll}
 .pbl-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;
-  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border-bottom:2px solid #c8262c;box-shadow:0 2px 0 #fff,0 4px 0 #0d5c43;
+  padding:8px max(20px,5vw,calc((100% - 1200px)/2));background:#0b2a21;
+  box-shadow:0 1px 0 rgba(255,255,255,.06);transition:background .2s,box-shadow .2s;
   font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.2}
 .pbl-nav a{text-decoration:none}
-.pbl-home{display:flex;align-items:center;gap:8px;color:#16201b;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
+.pbl-home{display:flex;align-items:center;gap:8px;color:#fff;font-family:'Times New Roman',Tinos,Times,serif;font-weight:700;font-size:20px;letter-spacing:0;white-space:nowrap;margin-right:auto}
 .pbl-home img{width:24px;height:24px;display:block}
 .pbl-links{display:flex;align-items:center;gap:2px}
-.pbl-links a{flex:none;padding:8px 10px;color:#16201b;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
-.pbl-links a:hover{background:#eef4f1}
-.pbl-links a[aria-current="page"]{color:#0d5c43;box-shadow:inset 0 -2px 0 #0d5c43;border-radius:0}
-.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:#5d6862;margin-left:8px;padding-left:16px;border-left:1px solid #d5dbd7;border-radius:0}
-.pbl-links a.pbl-ext:hover{color:#16201b;background:none}
+.pbl-links a{flex:none;padding:8px 10px;color:#fff;font-weight:600;font-size:15px;white-space:nowrap;border-radius:4px}
+.pbl-links a:hover{background:rgba(255,255,255,.1)}
+.pbl-links a[aria-current="page"]{color:#fff;box-shadow:inset 0 -2px 0 #fff;border-radius:0}
+.pbl-links a.pbl-ext{display:inline-flex;align-items:center;gap:5px;color:rgba(255,255,255,.8);margin-left:8px;padding-left:16px;border-left:1px solid rgba(255,255,255,.25);border-radius:0}
+.pbl-links a.pbl-ext:hover{color:#fff;background:none}
 .pbl-ext svg{width:12px;height:12px;flex:none}
 .pbl-ext-note{display:none}
 .pbl-cta{flex:none;background:#c8262c;color:#fff;font-weight:600;font-size:15px;padding:8px 14px;margin-left:8px;white-space:nowrap;border-radius:999px}
 .pbl-cta:hover{background:#b81f26}
-.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #16201b}
+.pbl-cta[aria-current="page"]{box-shadow:inset 0 -3px 0 #fff}
 .pbl-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .pbl-burger{display:none}
 @media (max-width:900px){
@@ -329,18 +362,18 @@ html{overflow-y:scroll}
   .pbl-home span{font-size:15px}
   .pbl-cta{order:2;padding:8px 11px;font-size:15px}
   .pbl-burger{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:38px;
-    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #16201b}
-  .pbl-burger span{display:block;height:2px;background:#16201b;transition:transform .15s,opacity .15s}
-  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #0d5c43;outline-offset:2px}
+    padding:0 10px;margin-left:2px;cursor:pointer;border:1.5px solid #fff}
+  .pbl-burger span{display:block;height:2px;background:#fff;transition:transform .15s,opacity .15s}
+  .pbl-toggle:focus-visible~.pbl-burger{outline:2px solid #fff;outline-offset:2px}
   .pbl-toggle:checked~.pbl-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
   .pbl-toggle:checked~.pbl-burger span:nth-child(2){opacity:0}
   .pbl-toggle:checked~.pbl-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-  .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid #e2e6e3}
+  .pbl-links{order:4;display:none;flex-direction:column;align-items:stretch;width:100%;gap:0;margin:8px 0 2px;border-top:1px solid rgba(255,255,255,.15)}
   .pbl-toggle:checked~.pbl-links{display:flex}
-  .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid #eef1ef;border-radius:0}
-  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #0d5c43;padding-left:12px}
-  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#16201b}
-  .pbl-ext-note{display:inline;color:#5d6862;font-weight:400;font-size:15px;margin-left:auto}
+  .pbl-links a{padding:13px 4px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0}
+  .pbl-links a[aria-current="page"]{box-shadow:inset 3px 0 0 #fff;padding-left:12px}
+  .pbl-links a.pbl-ext{margin:6px 0 0;padding:13px 4px;border-left:0;border-bottom:0;color:#fff}
+  .pbl-ext-note{display:inline;color:rgba(255,255,255,.7);font-weight:400;font-size:15px;margin-left:auto}
 }
 @media (max-width:400px){.pbl-home span{font-size:15px}.pbl-home{gap:6px}}
 </style>
@@ -363,6 +396,8 @@ html{overflow-y:scroll}
 </nav>
 
 <header class="herowrap">
+ <!-- Photo: Daniel Prado on Unsplash (Unsplash License) -->
+ <img class="heroph" src="https://images.unsplash.com/photo-1560526396-82d093122bda?auto=format&fit=crop&q=75&w=1600" srcset="https://images.unsplash.com/photo-1560526396-82d093122bda?auto=format&fit=crop&q=75&w=900 900w, https://images.unsplash.com/photo-1560526396-82d093122bda?auto=format&fit=crop&q=75&w=1400 1400w, https://images.unsplash.com/photo-1560526396-82d093122bda?auto=format&fit=crop&q=75&w=2000 2000w, https://images.unsplash.com/photo-1560526396-82d093122bda?auto=format&fit=crop&q=75&w=2600 2600w" sizes="100vw" alt="" fetchpriority="high">
  <div class="hero band">
   <div class="card">
     <span class="season">Season 0 · Dec 28, 2026 – Jan 13, 2027</span>
@@ -372,7 +407,6 @@ html{overflow-y:scroll}
       <a class="btn main" data-link="signup">Sign up</a>
     </div>
   </div>
-  <canvas class="trail" data-kind="hero" aria-hidden="true"></canvas>
  </div>
 </header>
 
@@ -426,6 +460,13 @@ html{overflow-y:scroll}
   </div>
 </footer>
 
+<script>
+{
+  // Nav sits clear over the photo until you scroll.
+  const nv = document.querySelector(".pbl-nav");
+  if (nv) { const f = () => nv.classList.toggle("over", scrollY < 40); addEventListener("scroll", f, { passive: true }); f(); }
+}
+</script>
 <script>
 {
   // Fill these in when each link exists. An empty one shows as "link soon".
@@ -782,8 +823,8 @@ html{overflow-y:scroll}
     ctx.font = `700 ${phone ? 13 : 15}px Instrument Sans, system-ui, sans-serif`;
     const [px, py] = potPt();
     if (s.pot) ctx.fillText("Pot " + fmt(s.pot), px, py);
-    // what just happened, on one line under the table
-    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // what just happened, on one line under the table (white: the section is on dark felt)
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `600 ${phone ? 13 : 15}px Instrument Sans, system-ui, sans-serif`;
     let cap = s.text; const maxw = W - 16;
     while (ctx.measureText(cap).width > maxw && cap.length > 4) cap = cap.slice(0, -2).trimEnd() + "\u2026";
