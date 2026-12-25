@@ -60,3 +60,14 @@ def test_crashing_bot_is_restarted_then_benched(tmp_path):
     b = res["bots"][0]
     assert b["stats"]["crashes"] == 3 and b["stats"]["restarts"] == 2 and b["benched"] == "crashed"
     assert sum(x["chips"] for x in res["bots"]) == 0
+
+
+def test_exhibition_team_unranked(tmp_path):
+    from league.store import Store
+    from league.leaderboard import compute
+    s = Store(tmp_path)
+    a, _ = s.create_team("Alpha", "Cornell", "a@cornell.edu")
+    b, _ = s.create_team("Bravo", "", "b@example.com")
+    s.set_exhibition(b, True)
+    assert s.exhibition_ids() == {b}
+    assert compute(s)["rows"] == []  # no nights yet; just make sure it runs with the new column

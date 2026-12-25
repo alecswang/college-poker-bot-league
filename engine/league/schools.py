@@ -35,7 +35,7 @@ def schools(store) -> list[dict]:
     """[{name, teams}] for teams that aren't disabled, most teams first."""
     count = Counter()
     for t in store.teams():
-        if t["disabled"]:
+        if t["disabled"] or ("exhibition" in t.keys() and t["exhibition"]):
             continue
         members = json.loads(t["members"] or "[]") if "members" in t.keys() else []
         names = {_school_of(m) for m in members} - {""}

@@ -136,6 +136,7 @@ def main(argv=None):
     p.add_argument("--teammate-email", default="")
     p.add_argument("--teammate-school", default="")
     p.add_argument("--no-email", action="store_true", help="only print the token, don't email it")
+    p.add_argument("--exhibition", action="store_true", help="unranked: plays and shows on the board, no rank or finals spot")
 
     p = sub.add_parser("token")
     p.add_argument("team_id", type=int)
@@ -208,7 +209,9 @@ def main(argv=None):
             members.append({"name": a.teammate_name, "email": a.teammate_email, "school": a.teammate_school})
         schools = " / ".join(sorted({m["school"] for m in members if m["school"]}))
         res = store.upsert_team_from_signup("manual:" + a.email.lower(), a.team_name, schools, a.email, members)
-        print(f"team {res['team_id']} '{res['team_name']}' added")
+        if a.exhibition:
+            store.set_exhibition(res["team_id"], True)
+        print(f"team {res['team_id']} '{res['team_name']}' added" + (" (exhibition)" if a.exhibition else ""))
         if a.no_email:
             print(f"token: {res['token']}")
         else:
@@ -295,7 +298,7 @@ def main(argv=None):
         team_ids = None
         if a.cmd == "finals":
             board = compute(store, a.from_label, cfg.nightly.rank_window_nights, cfg.game.big_blind)  # same window as the leaderboard
-            team_ids = [r["team_id"] for r in board["rows"][: a.top]]
+            team_ids = [r["team_id"] for r in board["rows"] if r.get("rank")][: a.top]  # exhibition teams sit out
             print(f"finals for {len(team_ids)} teams")
         nid = run_night(store, cfg, a.label, a.rounds, a.deals, team_ids, a.seed, a.workers)
         if nid:

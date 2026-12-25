@@ -60,8 +60,15 @@ def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: in
                  nights_played=len({r["night_id"] for r in all_by_team[team_id]}))
         out.append(a)
     out.sort(key=lambda a: a["mbb_per_hand"], reverse=True)
-    for i, a in enumerate(out, 1):
-        a["rank"] = i
+    exh = store.exhibition_ids()
+    i = 0
+    for a in out:  # exhibition teams show on the board but take no rank (and so no finals spot)
+        a["exhibition"] = a["team_id"] in exh
+        if a["exhibition"]:
+            a["rank"] = None
+        else:
+            i += 1
+            a["rank"] = i
     return {"label": label, "window_nights": [n["id"] for n in win], "last_night": last["id"],
             "nights": len(nights), "rows": out, "generated_at": time.time()}
 
@@ -77,7 +84,8 @@ def render_body(board: dict) -> str:
         ci = f"&plusmn;{a['ci95']}" if a["ci95"] is not None else ""
         faults = a["timeouts"] + a["invalid"] + a["crashes"]
         rows.append(
-            f"<tr><td>{a['rank']}</td><td>{e(a['team'])}</td><td>{e(a['school'] or '')}</td>"
+            f"<tr><td>{a['rank'] or '&ndash;'}</td><td>{e(a['team'])}"
+            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'] or '')}</td>"
             f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td>"
             f"<td class=n>{_fmt(a['last_night'])}</td>"
             f"<td class=n>{a['season']:+.1f}</td><td class=n>{a['hands']:,}</td>"

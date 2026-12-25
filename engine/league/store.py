@@ -57,6 +57,8 @@ class Store:
             if "external_id" not in cols:  # added Dec 24: link a team to its signup form response
                 c.execute("ALTER TABLE teams ADD COLUMN external_id TEXT DEFAULT ''")
                 c.execute("ALTER TABLE teams ADD COLUMN members TEXT DEFAULT '[]'")
+            if "exhibition" not in cols:  # added Dec 25: plays and shows on the board, but unranked and not in the finals
+                c.execute("ALTER TABLE teams ADD COLUMN exhibition INTEGER DEFAULT 0")
 
     @contextmanager
     def conn(self):
@@ -249,6 +251,14 @@ class Store:
                      b["group_sum"], b["group_sumsq"], b["vpip"], b["pfr"], st.get("timeouts", 0),
                      st.get("invalid", 0), st.get("crashes", 0), b["benched"]))
             return mid
+
+    def set_exhibition(self, team_id: int, on: bool = True) -> None:
+        with self.conn() as c:
+            c.execute("UPDATE teams SET exhibition=? WHERE id=?", (1 if on else 0, team_id))
+
+    def exhibition_ids(self) -> set[int]:
+        with self.conn() as c:
+            return {r[0] for r in c.execute("SELECT id FROM teams WHERE exhibition=1")}
 
     def results_for_nights(self, night_ids: list[int]):
         if not night_ids:
