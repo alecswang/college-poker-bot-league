@@ -105,6 +105,10 @@ details.mate summary{cursor:pointer;font-weight:600;color:var(--blue)}
 details.mate summary small{color:var(--soft);font-weight:400}
 form.short .go{margin-top:24px;display:flex;align-items:center;gap:14px}
 form.short .free{color:var(--soft);font-size:15px}
+form.short .school-known{margin:12px 0 0;font-size:15px;color:var(--soft)}
+form.short .school-known b{color:var(--ink)}
+.linkbtn{background:none;border:0;padding:0 0 0 6px;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
 /* Dark felt look (Dec 25): the title block sits on a full-width felt band */
 .feltband{position:relative;margin:-56px 0 32px;padding:56px 0 40px;max-width:none!important;background:#0b2a21;box-shadow:0 0 0 100vmax #0b2a21;clip-path:inset(0 -100vmax)}
 .feltband>*{max-width:820px}

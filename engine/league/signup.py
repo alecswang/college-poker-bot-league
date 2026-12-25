@@ -142,7 +142,8 @@ def install(app: FastAPI, cfg: Config, store: Store):
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <label for="full_name">Your name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
 <label for="email">School email <small>(your token goes here)</small></label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
-<label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}"><div class="hint" id="school_hint"></div>
+<div id="school_box"><label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}"></div>
+<p class="school-known" id="school_known" hidden>School: <b id="school_name"></b> <button type="button" class="linkbtn" id="school_change">change</button></p>
 <label for="linkedin">LinkedIn URL</label><input type="url" id="linkedin" name="linkedin" maxlength="200" required value="{val('linkedin')}" placeholder="linkedin.com/in/...">
 <details class="mate"{' open' if any(v.get(k) for k in ('teammate_name','teammate_email','teammate_school','teammate_linkedin')) else ''}><summary>Add a teammate <small>(optional, max 1)</small></summary>
 <label for="teammate_name">Teammate name</label><input type="text" id="teammate_name" name="teammate_name" maxlength="80" value="{val('teammate_name')}">
@@ -155,11 +156,16 @@ def install(app: FastAPI, cfg: Config, store: Store):
 </form>
 <script>
 {{const D={SCHOOL_JSON};
-const pair=(em,sc,hi)=>{{let auto='';em.addEventListener('input',()=>{{const d=(em.value.split('@')[1]||'').toLowerCase().trim();
-const k=Object.keys(D).find(x=>d===x||d.endsWith('.'+x));if(!k)return;if(sc.value&&sc.value!==auto)return;
-sc.value=auto=D[k];if(hi)hi.textContent='Filled in from your email. Change it if it is wrong.'}});}};
-pair(document.getElementById('email'),document.getElementById('school'),document.getElementById('school_hint'));
-pair(document.getElementById('teammate_email'),document.getElementById('teammate_school'),null);}}
+const look=v=>{{const d=(v.split('@')[1]||'').toLowerCase().trim();const k=Object.keys(D).find(x=>d===x||d.endsWith('.'+x));return k?D[k]:''}};
+const em=document.getElementById('email'),sc=document.getElementById('school'),box=document.getElementById('school_box'),
+known=document.getElementById('school_known'),nm=document.getElementById('school_name');let manual=false,auto='';
+const show=()=>{{const n=look(em.value);if(manual){{box.hidden=false;known.hidden=true;return}}
+if(n){{sc.value=auto=n;nm.textContent=n;box.hidden=true;known.hidden=false}}else{{if(sc.value===auto)sc.value='';auto='';box.hidden=false;known.hidden=true}}}};
+if(sc.value&&sc.value!==look(em.value))manual=true;
+em.addEventListener('input',show);show();
+document.getElementById('school_change').addEventListener('click',()=>{{manual=true;show();sc.focus();sc.select()}});
+const te=document.getElementById('teammate_email'),ts=document.getElementById('teammate_school');let tauto='';
+te.addEventListener('input',()=>{{const n=look(te.value);if(n&&(!ts.value||ts.value===tauto))ts.value=tauto=n}});}}
 </script>
 <script>
 const f=document.getElementById('team_name'),h=document.getElementById('name_hint');let t;
