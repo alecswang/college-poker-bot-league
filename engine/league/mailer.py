@@ -37,7 +37,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
         intro = f"Here's a new upload token for {team_name}. The old one no longer works."
     else:
         subject = "Your College Poker Bot League upload token"
-        intro = f"You're in. {team_name} is set up for Season 0 of the College Poker Bot League."
+        intro = f"You're in. {team_name} is set up for the Preseason of the College Poker Bot League."
     try:
         before = time.time() < datetime.fromisoformat(m.first_games).timestamp()
     except ValueError:
@@ -72,7 +72,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
     <td style="vertical-align:middle"><img src="{e(cfg.logo_url)}" width="44" height="44" alt="" style="display:block;border:0"></td>
     <td style="vertical-align:middle;padding-left:12px;font:800 18px/1.2 {FONT};color:{INK};letter-spacing:-0.01em">College Poker Bot League</td>
   </tr></table>
-  <div style="display:inline-block;background:{BLUE};color:#fff;font:700 13px/1 {FONT};padding:6px 9px;margin-top:18px">Season 0 &middot; Dec 28 &ndash; Jan 13</div>
+  <div style="display:inline-block;background:{BLUE};color:#fff;font:700 13px/1 {FONT};padding:6px 9px;margin-top:18px">Preseason &middot; Dec 28 &ndash; Jan 13</div>
 </td></tr>
 <tr><td style="padding:14px 32px 0 32px;font:16px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{e(hi)}</p>

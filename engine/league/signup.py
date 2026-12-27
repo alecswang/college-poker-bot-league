@@ -136,7 +136,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
         SCHOOL_JSON = json.dumps(DOMAIN_NAMES)
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
-        return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
+        return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
 <p class="sub">Solo or with a friend, from any college. We'll email your upload token to your school email. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in. First place gets a custom poker set, and the top three teams get 3 months of EverythingQuant Premium.</p>
 {err}<form method="post" action="/register" novalidate class="short">
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -246,7 +246,7 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
             inbox = f"""<div class="err">Your team is saved, but we couldn't send the token email just now.</div>
 <p class="sub">In a few minutes, <a href="/lost-token">ask for a new token</a> with {e(v['email'])}.
 Still nothing? Email league@pokerbotleague.com.</p>"""
-        return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>You're in, {e(v['team_name'])}</h1>
+        return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>You're in, {e(v['team_name'])}</h1>
 {inbox}
 <p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit</a><a class="btn" href="{e(cfg.rules_url)}">Rules</a></p>
 <p>First games run Dec 28 at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}, up to {cfg.submission.max_per_day} times a day.</p>"""

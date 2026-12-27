@@ -97,7 +97,7 @@ def render_body(board: dict) -> str:
         table = ("<tr><td colspan=9>No results yet. The first nightly games run Dec 28 at 2 AM Pacific. "
                  "<a href=\"/register\">Sign up</a> and <a href=\"/submit\">upload a bot</a> to be on it.</td></tr>")
     nights = len(board.get("window_nights", []))
-    return f"""<span class="season">Season 0 · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
+    return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
 <p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over the last {nights or 3} nights.
 6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
 Updated {when}.</p>
