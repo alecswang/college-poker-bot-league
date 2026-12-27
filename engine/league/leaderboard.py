@@ -101,6 +101,7 @@ def render_body(board: dict) -> str:
 <p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over the last {nights or 3} nights.
 6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
 Updated {when}.</p>
+<p class="sub">Prizes: a custom poker set for first place, and 3 months of <a href="https://everythingquant.com" target="_blank" rel="noopener">EverythingQuant</a> Premium for everyone on the top three teams.</p>
 <div class="tablewrap"><table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
 {table}</table></div>"""
