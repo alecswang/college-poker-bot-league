@@ -43,7 +43,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
     except ValueError:
         before = False
     when = "First games run Dec 28 at 2 AM Pacific." if before else "Games run every night at 2 AM Pacific."
-    dates = f"{when} You can upload as often as you like until {m.last_upload_text}, and the top 32 play the finals {m.finals_text}. First place gets a custom poker set, and everyone on the top three teams gets 3 months of EverythingQuant Premium."
+    dates = f"{when} You can upload as often as you like until {m.last_upload_text}, and the top 32 play the finals {m.finals_text}. First place gets a seat in the Quant Blueprint bootcamp and a custom poker set, and everyone on the top three teams gets 3 months of EverythingQuant Premium."
     upload, results = cfg.public_url + "/submit", cfg.public_url + "/status"
 
     text = "\n".join([

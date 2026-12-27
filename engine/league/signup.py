@@ -137,7 +137,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
         return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
-<p class="sub">Solo or with a friend, from any college. We'll email your upload token to your school email. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in. First place gets a custom poker set, and the top three teams get 3 months of EverythingQuant Premium.</p>
+<p class="sub">Solo or with a friend, from any college. We'll email your upload token to your school email. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in. First place gets a seat in the Quant Blueprint bootcamp and a custom poker set, and the top three teams get 3 months of EverythingQuant Premium.</p>
 {err}<form method="post" action="/register" novalidate class="short">
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <label for="full_name">Your name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
