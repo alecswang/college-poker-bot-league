@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
+import os
 import json
 import re
 import secrets
@@ -85,6 +87,8 @@ class Store:
                 c.execute("ALTER TABLE teams ADD COLUMN members TEXT DEFAULT '[]'")
             if "exhibition" not in cols:  # added Dec 25: plays and shows on the board, but unranked and not in the finals
                 c.execute("ALTER TABLE teams ADD COLUMN exhibition INTEGER DEFAULT 0")
+            if "email_optout" not in cols:  # added Dec 28: team asked us to stop non-essential emails
+                c.execute("ALTER TABLE teams ADD COLUMN email_optout INTEGER DEFAULT 0")
 
     @contextmanager
     def conn(self):
@@ -157,7 +161,7 @@ class Store:
                 raise ValueError("name_taken")
             emails = [m["email"].lower() for m in members if m.get("email")]
             keys = set().union(*(member_keys(m) for m in members))
-            for row in c.execute("SELECT name, contact, members FROM teams"):
+            for row in c.execute("SELECT name, contact, members FROM teams WHERE disabled=0"):
                 others = json.loads(row[2] or "[]")
                 taken = {row[1].lower()} | {m.get("email", "").lower() for m in others}
                 taken_keys = member_keys({"email": row[1]}).union(*(member_keys(m) for m in others))
@@ -285,6 +289,40 @@ class Store:
         with self.conn() as c:
             c.execute("UPDATE teams SET exhibition=? WHERE id=?", (1 if on else 0, team_id))
 
+    # ---- leaving: stop emails, or withdraw the team ----
+    def _unsub_key(self) -> bytes:
+        p = self.data_dir / "unsub.key"
+        try:
+            fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(secrets.token_bytes(32))
+        except FileExistsError:
+            pass
+        return p.read_bytes()
+
+    def unsub_sig(self, team_id: int) -> str:
+        return hmac.new(self._unsub_key(), f"unsub:{int(team_id)}".encode(), hashlib.sha256).hexdigest()[:24]
+
+    def check_unsub(self, team_id: int, sig: str) -> bool:
+        return hmac.compare_digest(self.unsub_sig(team_id), (sig or "")[:64])
+
+    def set_email_optout(self, team_id: int, on: bool = True) -> None:
+        with self.conn() as c:
+            c.execute("UPDATE teams SET email_optout=? WHERE id=?", (1 if on else 0, team_id))
+
+    def withdraw(self, team_id: int) -> None:
+        """Bot stops playing, team leaves the board and can't upload; emails stop too. Undo with reinstate()."""
+        with self.conn() as c:
+            c.execute("UPDATE teams SET disabled=1, email_optout=1 WHERE id=?", (team_id,))
+
+    def reinstate(self, team_id: int) -> None:
+        with self.conn() as c:
+            c.execute("UPDATE teams SET disabled=0, email_optout=0 WHERE id=?", (team_id,))
+
+    def optouts(self):
+        with self.conn() as c:
+            return c.execute("SELECT * FROM teams WHERE disabled=1 OR email_optout=1 ORDER BY id").fetchall()
+
     def exhibition_ids(self) -> set[int]:
         with self.conn() as c:
             return {r[0] for r in c.execute("SELECT id FROM teams WHERE exhibition=1")}
@@ -296,7 +334,7 @@ class Store:
         with self.conn() as c:
             return c.execute(
                 f"SELECT r.*, t.name AS team_name, t.school AS school FROM results r JOIN teams t ON t.id=r.team_id "
-                f"WHERE r.night_id IN ({q})", night_ids).fetchall()
+                f"WHERE r.night_id IN ({q}) AND t.disabled=0", night_ids).fetchall()
 
     def matches_for_team(self, team_id: int, limit: int = 50):
         with self.conn() as c:

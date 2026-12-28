@@ -147,6 +147,14 @@ def main(argv=None):
     p.add_argument("team_id", type=int)
     p.add_argument("--email", action="store_true", help="email the new token to the team without showing it")
 
+    for name, hlp in (("unsubscribe", "team asked to stop emails (e.g. replied 'unsubscribe')"),
+                      ("withdraw", "take a team out: bot stops playing, off the board, no emails"),
+                      ("reinstate", "undo withdraw/unsubscribe"),
+                      ("leave-link", "print a team's unsubscribe/withdraw link")):
+        p = sub.add_parser(name, help=hlp)
+        p.add_argument("team_id", type=int)
+    p = sub.add_parser("optouts", help="teams that stopped emails or withdrew")
+
     p = sub.add_parser("notify-test", help="send a test signup notice to notify_email")
 
     p = sub.add_parser("test-email")
@@ -284,6 +292,22 @@ def main(argv=None):
                   else f"team {a.team_id}: new token NOT emailed ({err}). Run this again once mail works.")
         else:
             print(f"team {a.team_id} '{team['name']}' new token: {token}")
+    elif a.cmd in ("unsubscribe", "withdraw", "reinstate", "leave-link"):
+        team = store.team(a.team_id)
+        if not team:
+            sys.exit("no such team")
+        if a.cmd == "leave-link":
+            from .mailer import leave_url
+            print(leave_url(cfg, store, a.team_id))
+        else:
+            {"unsubscribe": store.set_email_optout, "withdraw": store.withdraw, "reinstate": store.reinstate}[a.cmd](a.team_id)
+            t = store.team(a.team_id)
+            print(f"team {a.team_id} '{t['name']}': withdrawn={t['disabled']} no_emails={t['email_optout']}")
+    elif a.cmd == "optouts":
+        rows = store.optouts()
+        for t in rows:
+            print(f"{t['id']:>4}  {'withdrawn' if t['disabled'] else 'no emails':<9}  {t['name']}  ({t['school']}, {t['contact']})")
+        print(f"{len(rows)} team(s)")
     elif a.cmd == "test-email":
         from .mailer import render_token_email, send
         subj, text, body = render_token_email(cfg, "Golden Bears", ["Ann", "Bo"], "EXAMPLE-not-a-real-token")

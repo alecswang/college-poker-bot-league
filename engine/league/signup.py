@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 from . import layout
 from .config import Config
-from .mailer import mail_enabled, send_token_email
+from .mailer import mail_enabled, send_leave_notice, send_token_email
 from .analytics import utm_from
 from .schools import DOMAIN_NAMES
 from .store import Store
@@ -283,5 +283,66 @@ const r=document.createRange();r.selectNodeContents(document.getElementById('tok
             token = store.rotate_token(team["id"])
             send_token_email(cfg, store, team["id"], token, existing=True)
         return done
+
+
+    # ---- leaving: every team email links here (signed per team). GET only shows choices, so link
+    # scanners in mail filters can't unsubscribe anyone; the buttons POST. ----
+    def leave_team(t, s):
+        try:
+            t = int(t)
+        except (TypeError, ValueError):
+            return None
+        team = store.team(t) if t > 0 else None
+        return team if team and store.check_unsub(t, str(s or "")) else None
+
+    bad_link = ("<h1>That link doesn't work</h1><p class=sub>Email league@pokerbotleague.com "
+                "and we'll take you off.</p>")
+
+    @app.get("/unsubscribe", response_class=HTMLResponse)
+    def leave_page(t: str = "", s: str = ""):
+        team = leave_team(t, s)
+        if not team:
+            return page(cfg, "Unsubscribe", bad_link)
+        name = html.escape(team["name"])
+        if team["disabled"]:
+            return page(cfg, "Unsubscribe", f"<h1>{name} is withdrawn</h1><p class=sub>Your bot doesn't play and we won't email you. "
+                        "Changed your mind? Email league@pokerbotleague.com.</p>")
+        hidden = f'<input type="hidden" name="t" value="{int(team["id"])}"><input type="hidden" name="s" value="{html.escape(str(s))}">'
+        stop = ("<p class=sub>You won't get league emails anymore.</p>" if team["email_optout"] else
+                f'<form method="post" action="/unsubscribe">{hidden}<input type="hidden" name="action" value="emails">'
+                '<h2>Stop league emails</h2><p>Your team stays in and your bot keeps playing. '
+                'You can still ask for a new token from the upload page.</p>'
+                '<p><button class="btn" type="submit">Stop emails</button></p></form>')
+        return page(cfg, "Unsubscribe", f"""<h1>Leave the league, {name}?</h1>
+<p class=sub>Pick one. Either way, email league@pokerbotleague.com if you change your mind.</p>
+{stop}
+<form method="post" action="/unsubscribe">{hidden}<input type="hidden" name="action" value="withdraw">
+<h2>Withdraw {name}</h2><p>Your bot stops playing, your team comes off the leaderboard and out of the finals, and we stop emailing you.</p>
+<p><button class="btn main" type="submit">Withdraw my team</button></p></form>""")
+
+    @app.post("/unsubscribe", response_class=HTMLResponse)
+    async def leave_submit(request: Request):
+        form = await request.form()
+        q = request.query_params
+        team = leave_team(form.get("t") or q.get("t"), form.get("s") or q.get("s"))
+        if not team:
+            return page(cfg, "Unsubscribe", bad_link)
+        action = str(form.get("action", ""))
+        if form.get("List-Unsubscribe") == "One-Click":  # RFC 8058 one-click from a mail app
+            action = "emails"
+        name = html.escape(team["name"])
+        if action == "withdraw":
+            if not team["disabled"]:
+                store.withdraw(team["id"])
+                send_leave_notice(cfg, store, team["id"], "withdrew")
+            return page(cfg, "Withdrawn", f"<h1>{name} is withdrawn</h1><p class=sub>Your bot won't play from tonight, "
+                        "and we won't email you. Thanks for signing up. If you change your mind, email league@pokerbotleague.com.</p>")
+        if action == "emails":
+            if not team["email_optout"]:
+                store.set_email_optout(team["id"])
+                send_leave_notice(cfg, store, team["id"], "stopped emails")
+            return page(cfg, "Unsubscribed", f"<h1>Done</h1><p class=sub>You won't get league emails anymore. {name} stays in "
+                        "and your bot keeps playing.</p>")
+        return page(cfg, "Unsubscribe", bad_link)
 
     return limiter

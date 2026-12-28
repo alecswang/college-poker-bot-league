@@ -172,3 +172,41 @@ def test_same_person_blocked_across_subdomains_and_linkedin(env):
     r = c.post("/register", data=dict(GOOD, **solo, team_name="Fourth", email="mt1@cse.iitb.ac.in", school="IIT Bombay",
                                       linkedin="linkedin.com/in/other"))
     assert "You're in" in r.text and len(sent) == 2
+
+
+def test_leave_link_stops_emails_then_withdraws(env):
+    c, sent, cfg = env
+    c.post("/register", data=GOOD)
+    text = sent[0][3]
+    link = re.search(r"(https://\S+/unsubscribe\?t=\d+&s=[0-9a-f]+)", text).group(1)
+    path = link.split(".com", 1)[1]
+    from league.store import Store
+    store = Store(cfg.data)
+    tid = store.teams()[0]["id"]
+    # GET only shows the choice
+    r = c.get(path)
+    assert "Leave the league, Golden Bears?" in r.text and store.team(tid)["email_optout"] == 0
+    # wrong signature does nothing
+    r = c.post("/unsubscribe", data={"t": tid, "s": "0" * 24, "action": "withdraw"})
+    assert "doesn't work" in r.text and store.team(tid)["disabled"] == 0
+    q = dict(p.split("=") for p in path.split("?")[1].split("&"))
+    r = c.post("/unsubscribe", data={**q, "action": "emails"})
+    assert "won't get league emails" in r.text
+    t = store.team(tid)
+    assert t["email_optout"] == 1 and t["disabled"] == 0
+    r = c.post("/unsubscribe", data={**q, "action": "withdraw"})
+    assert "is withdrawn" in r.text and store.team(tid)["disabled"] == 1
+    assert store.team_by_token(token_of(sent[0])) is None
+    # the same person can sign up again after withdrawing
+    r = c.post("/register", data=dict(GOOD, team_name="Golden Bears 2"))
+    assert "You're in" in r.text
+
+
+def test_one_click_unsubscribe(env):
+    c, sent, cfg = env
+    c.post("/register", data=GOOD)
+    path = re.search(r"https://\S+?(/unsubscribe\?t=\d+&s=[0-9a-f]+)", sent[0][3]).group(1)
+    r = c.post(path, data={"List-Unsubscribe": "One-Click"})
+    from league.store import Store
+    t = Store(cfg.data).teams()[0]
+    assert r.status_code == 200 and t["email_optout"] == 1 and t["disabled"] == 0

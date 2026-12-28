@@ -26,8 +26,13 @@ def _first(name: str) -> str:
     return (name or "").strip().split(" ")[0] or "there"
 
 
+def leave_url(cfg: Config, store, team_id: int) -> str:
+    """Per-team link to stop emails or withdraw (signed, so nobody can do it for another team)."""
+    return f"{cfg.public_url}/unsubscribe?t={int(team_id)}&s={store.unsub_sig(team_id)}"
+
+
 def render_token_email(cfg: Config, team_name: str, names: list[str], token: str,
-                       existing: bool = False) -> tuple[str, str, str]:
+                       existing: bool = False, leave: str = "") -> tuple[str, str, str]:
     """Return (subject, text, html)."""
     m = cfg.mail
     names = [_first(n) for n in names if n] or ["there"]
@@ -51,7 +56,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
         "It's your team's password, so keep it private. Paste it on the upload page, and use it to see your match results and hand logs.",
         "", f"Upload your bot: {upload}", f"Your results: {results}", f"Starter kit: {cfg.kit_url}", f"Rules: {cfg.rules_url}",
         f"Discord: {cfg.discord_url}", "", dates, "", "Questions? Just reply to this email.", "", "Alex",
-    ])
+    ] + (["", f"Don't want to take part anymore? Withdraw your team or stop our emails: {leave}"] if leave else []))
 
     e = html.escape
 
@@ -96,7 +101,7 @@ def render_token_email(cfg: Config, team_name: str, names: list[str], token: str
   <p style="margin:0">Alex</p>
 </td></tr>
 <tr><td style="border-top:1px solid {LINE};padding:14px 32px;font:12px/1.5 {FONT};color:{SOFT}">
-  You got this because you signed up at <a href="{e(cfg.site_url)}" style="color:{SOFT}">{e(cfg.site_url.replace("https://", ""))}</a>.
+  You got this because you signed up at <a href="{e(cfg.site_url)}" style="color:{SOFT}">{e(cfg.site_url.replace("https://", ""))}</a>.{(' Don&#x27;t want to take part anymore? <a href="' + e(leave) + '" style="color:' + SOFT + '">Withdraw or stop emails</a>.') if leave else ''}
 </td></tr>
 </table></td></tr></table></body></html>"""
     return subject, text, body
@@ -187,7 +192,7 @@ def send_token_email(cfg: Config, store, team_id: int, token: str, existing: boo
     members = json.loads(team["members"] or "[]") if "members" in team.keys() else []
     names = [mb.get("name", "") for mb in members] or [""]
     cc = [mb["email"] for mb in members[1:] if mb.get("email")]
-    subject, text, body = render_token_email(cfg, team["name"], names, token, existing)
+    subject, text, body = render_token_email(cfg, team["name"], names, token, existing, leave_url(cfg, store, team_id))
     if not mail_enabled(cfg):
         store.log_email(team_id, team["contact"], subject, "skipped", "mail not configured")
         return False, "mail not configured"
@@ -199,3 +204,17 @@ def send_token_email(cfg: Config, store, team_id: int, token: str, existing: boo
         return False, str(ex)
     store.log_email(team_id, team["contact"], subject, "sent", "")
     return True, ""
+
+
+def send_leave_notice(cfg: Config, store, team_id: int, what: str) -> None:
+    """Tell the organizer a team withdrew or stopped emails (never blocks the page)."""
+    to = (cfg.notify_email or "").strip()
+    if not to or not mail_enabled(cfg):
+        return
+    team = store.team(team_id)
+    subject = f"League: {team['name']} {what}"
+    text = f"{team['name']} ({team['school'] or '-'}, {team['contact']}) {what} from the unsubscribe page.\n\nUndo: league reinstate {team_id}"
+    try:
+        send(cfg, to, subject, text, "<p>" + html.escape(text).replace("\n", "<br>") + "</p>")
+    except Exception as ex:
+        log.error("leave notice failed: %s", ex)
