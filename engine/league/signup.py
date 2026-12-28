@@ -38,14 +38,30 @@ KNOWN_SCHOOL_DOMAINS = {
 }
 
 
+def _load_uni_domains() -> frozenset:
+    # ~10,600 university domains worldwide (Hipo university-domains-list), so schools whose
+    # addresses don't end in .edu / .ac.xx (most of Europe, Latin America, Japan, Hong Kong) pass too.
+    from pathlib import Path
+    try:
+        lines = (Path(__file__).with_name("uni_domains.txt")).read_text().split()
+    except OSError:
+        return frozenset()
+    return frozenset(l.strip().lower() for l in lines if l and not l.startswith("#") and "." in l)
+
+
+UNI_DOMAINS = _load_uni_domains() | KNOWN_SCHOOL_DOMAINS
+
+
 def is_school_email(addr: str, extra=()) -> bool:
     if not EMAIL_RE.match(addr or ""):
         return False
     dom = addr.rsplit("@", 1)[1].lower().rstrip(".")
     if ACADEMIC_RE.search(dom):
         return True
-    known = KNOWN_SCHOOL_DOMAINS | {d.lower().lstrip("@") for d in extra}
-    return any(dom == d or dom.endswith("." + d) for d in known)
+    extra = {d.lower().lstrip("@") for d in extra}
+    parts = dom.split(".")
+    # the address's domain or any parent of it (stud.uni-x.de -> uni-x.de) is a known school
+    return any(".".join(parts[i:]) in UNI_DOMAINS or ".".join(parts[i:]) in extra for i in range(len(parts) - 1))
 
 
 NO_SCHOOL_EMAIL = ("Please use your school email. No school email? Email league@pokerbotleague.com "

@@ -210,3 +210,11 @@ def test_one_click_unsubscribe(env):
     from league.store import Store
     t = Store(cfg.data).teams()[0]
     assert r.status_code == 200 and t["email_optout"] == 1 and t["disabled"] == 0
+
+
+def test_school_email_covers_universities_worldwide():
+    from league.signup import is_school_email
+    for ok in ["a@post.au.dk", "a@mail.polimi.it", "a@usp.br", "a@connect.hku.hk", "a@stud.uni-freiburg.de", "a@keio.jp"]:
+        assert is_school_email(ok), ok
+    for bad in ["a@gmail.com", "a@outlook.com", "a@example.com", "a@yahoo.co.uk"]:
+        assert not is_school_email(bad), bad
