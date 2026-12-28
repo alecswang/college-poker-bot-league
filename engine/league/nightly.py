@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import random
+import secrets
 import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -60,7 +61,7 @@ def run_night(store: Store, cfg: Config, label: str = "nightly", rounds: int | N
     rounds = rounds or nc.rounds
     deals = deals or nc.deals_per_table
     workers = workers or nc.workers
-    seed = seed if seed is not None else int(time.time())
+    seed = seed if seed is not None else secrets.randbits(31)   # unguessable; a time-based seed could be predicted
     from .sandbox import healthy
     ok, why = healthy(cfg)
     if not ok:

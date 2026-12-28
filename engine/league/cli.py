@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import logging
 import random
+import secrets
 import sys
 import time
 from pathlib import Path
@@ -48,14 +49,14 @@ def cmd_play(cfg, a):
     for e in fill:
         e.scored = True
     entries += fill
-    seed = a.seed if a.seed is not None else random.randrange(1 << 31)
+    seed = a.seed if a.seed is not None else secrets.randbits(31)
     print(f"{n}-max NLHE, blinds {cfg.game.small_blind}/{cfg.game.big_blind}, stacks {cfg.game.starting_stack}, "
           f"{a.deals} deals x {n} seat rotations = {a.deals * n} hands, seed {seed}")
     t0 = time.time()
 
     def progress(d, total):
         if d == total or d % max(1, total // 10) == 0:
-            print(f"  {d}/{total} deals ({time.time() - t0:.0f}s)", file=sys.stderr)
+            print(f"  {d}/{total} hands ({time.time() - t0:.0f}s)", file=sys.stderr)
 
     res = run_table(cfg, entries, a.deals, seed, Path(a.log) if a.log else None, progress)
     print(f"\n{'bot':28} {'mbb/hand':>10} {'±95%':>8} {'vpip':>6} {'pfr':>6} {'timeouts':>8} {'invalid':>7} {'crashes':>7}")

@@ -51,6 +51,19 @@ class BotProcess:
         self._bench("failed to start")
         return False
 
+    def restart_fresh(self, start_msg: dict) -> None:
+        """Stop the bot and start a brand-new process (a fresh container in docker mode) with
+        `start_msg`. Used between seat-rotation passes so nothing a bot saw in one pass (boards,
+        showdowns) can carry over to the replays of the same deals. Stats, time bank, restarts
+        and a bench all carry over, so a benched bot stays benched for the rest of the match."""
+        if self.auto:
+            return
+        self.close()
+        self._start_msg = start_msg
+        if not self._spawn():
+            self._cleanup()
+            self._crashed()
+
     def _spawn(self) -> bool:
         lim = self.cfg.limits
         src = self.bot_dir

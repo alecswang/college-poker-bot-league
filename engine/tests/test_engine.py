@@ -71,3 +71,26 @@ def test_exhibition_team_unranked(tmp_path):
     s.set_exhibition(b, True)
     assert s.exhibition_ids() == {b}
     assert compute(s)["rows"] == []  # no nights yet; just make sure it runs with the new column
+
+
+def test_each_seat_rotation_gets_a_fresh_process(tmp_path):
+    """A bot must never see the same deal twice in one process: every rotation pass starts
+    fresh bots, so the memory bot never reports a repeated board, and it starts once per seat."""
+    cfg = Config()
+    entries = [Entry("mem", str(ROOT / "tests/bad_bots/memory"))] + [Entry(f"c{i}", str(H / "call")) for i in range(5)]
+    res = run_table(cfg, entries, deals=12, seed=5, log_dir=tmp_path)
+    err = res["bots"][0]["stderr_tail"]
+    assert "REPEAT" not in err
+    sessions = [l for l in err.splitlines() if l.startswith("session pid=")]
+    assert len(sessions) == 6 and len({l.split()[1] for l in sessions}) == 6
+    assert all("hands=12" in l for l in sessions)
+    assert res["bots"][0]["hands"] == 72 and res["bots"][0]["stats"]["crashes"] == 0
+    assert sum(b["chips"] for b in res["bots"]) == 0
+    assert all(b["groups"] == 12 for b in res["bots"])
+
+
+def test_nightly_seed_is_random_when_not_given():
+    import inspect
+    from league import nightly
+    src = inspect.getsource(nightly.run_night)
+    assert "secrets.randbits" in src and "int(time.time())" not in src

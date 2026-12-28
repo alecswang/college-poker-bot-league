@@ -5,6 +5,10 @@ time every bot moves one seat to the left, so each bot plays every seat's cards 
 position against the same opponents. Card luck cancels out across the n replays, which makes
 results converge several times faster than random deals.
 
+The table runs as n passes, one per seat rotation. Each pass plays every deal once at that
+rotation, and every bot starts each pass as a fresh process (a fresh read-only container in
+docker mode), so no bot can remember a deal's board or showdown from an earlier replay.
+
 Stacks reset to `starting_stack` every hand (like ACPC/Pluribus evaluation), so a match is a
 long series of independent hands and the score is chips won per hand.
 """
@@ -70,30 +74,36 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
     bots = [BotProcess(cfg, Path(e.bot_dir), e.name, bank) for e in entries]
     results = [BotResult(e.name, e.submission_id, e.scored, e.team_id) for e in entries]
 
-    def _start(j):
-        bots[j].start({"protocol": PROTOCOL_VERSION, "players": n, "small_blind": g.small_blind,
-                       "big_blind": g.big_blind, "starting_stack": g.starting_stack,
-                       "hands": hands_total, "you": ids[j]})
+    def _start_msg(passes_hands):
+        return lambda j: {"protocol": PROTOCOL_VERSION, "players": n, "small_blind": g.small_blind,
+                          "big_blind": g.big_blind, "starting_stack": g.starting_stack,
+                          "hands": passes_hands, "you": ids[j]}
+    msg = _start_msg(deals)   # each pass is its own session of `deals` hands for the bot
 
-    threads = [threading.Thread(target=_start, args=(j,)) for j in range(n)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
+    def _parallel(fn):
+        threads = [threading.Thread(target=fn, args=(j,)) for j in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
 
     full_log = gzip.open(log_dir / "hands.jsonl.gz", "wt") if log_dir else None
     views = ([gzip.open(log_dir / f"view_{j}.jsonl.gz", "wt") for j in range(n)] if log_dir else None)
     t_start = time.monotonic()
     hand_no = 0
+    deal_chips = [[0] * n for _ in range(deals)]
     try:
-        for d in range(deals):
-            deal = make_deal(random.Random(deal_seed(seed, d)), n)
-            deal_chips = [0] * n
-            for r in range(n):
-                bot_at_seat = [0] * n
-                for j in range(n):
-                    bot_at_seat[(j + r) % n] = j
-                seat_ids = [ids[bot_at_seat[s]] for s in range(n)]
+        for r in range(n):
+            if r == 0:
+                _parallel(lambda j: bots[j].start(msg(j)))
+            else:
+                _parallel(lambda j: bots[j].restart_fresh(msg(j)))
+            bot_at_seat = [0] * n
+            for j in range(n):
+                bot_at_seat[(j + r) % n] = j
+            seat_ids = [ids[bot_at_seat[s]] for s in range(n)]
+            for d in range(deals):
+                deal = make_deal(random.Random(deal_seed(seed, d)), n)
                 for s in range(n):
                     bots[bot_at_seat[s]].notify({
                         "type": "hand_start", "hand": hand_no, "seat": s,
@@ -115,7 +125,7 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
                     br = results[j]
                     br.hands += 1
                     br.chips += res.payoffs[s]
-                    deal_chips[j] += res.payoffs[s]
+                    deal_chips[d][j] += res.payoffs[s]
                     pre = [h for h in res.history if h["seat"] == s and h["street"] == "preflop"]
                     if any(h["action"] in ("call", "raise") for h in pre):
                         br.vpip += 1
@@ -127,16 +137,17 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
                 for s in range(n):
                     bots[bot_at_seat[s]].notify(end)
                 if full_log:
-                    full_log.write(json.dumps(dict(end, hole_cards=deal.hole, deal=d)) + "\n")
+                    full_log.write(json.dumps(dict(end, hole_cards=deal.hole, deal=d, rotation=r)) + "\n")
                     for s in range(n):
                         views[bot_at_seat[s]].write(json.dumps(dict(end, seat=s, hole_cards=deal.hole[s])) + "\n")
                 hand_no += 1
+                if progress:
+                    progress(r * deals + d + 1, n * deals)
+        for d in range(deals):
             for j in range(n):
                 results[j].groups += 1
-                results[j].group_sum += deal_chips[j]
-                results[j].group_sumsq += deal_chips[j] ** 2
-            if progress:
-                progress(d + 1, deals)
+                results[j].group_sum += deal_chips[d][j]
+                results[j].group_sumsq += deal_chips[d][j] ** 2
     finally:
         for b in bots:
             b.close()
