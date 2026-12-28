@@ -214,8 +214,12 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
         try:
             team_id, token = store.register_team(v["team_name"], schools, v["email"], members)
         except ValueError as ex:
-            msg = (f"The team name \u201c{v['team_name']}\u201d is taken. Pick another one." if str(ex) == "name_taken" else
-                   "That email is already on a team. If you lost your token, you can get a new one from the upload page.")
+            if str(ex) == "name_taken":
+                msg = f"The team name \u201c{v['team_name']}\u201d is taken. Pick another one."
+            else:
+                other = str(ex).split(":", 1)[1] if ":" in str(ex) else "another team"
+                msg = (f"You or your teammate are already on the team \u201c{other}\u201d. Each person can be on one team. "
+                       "Lost your token? Get a new one from the upload page. Anything else, email league@pokerbotleague.com.")
             return page(cfg, "Sign up", form_html(v, [msg]))
         an = getattr(request.app.state, "analytics", None)
         if an:

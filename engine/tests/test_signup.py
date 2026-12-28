@@ -65,7 +65,7 @@ def test_duplicate_team_name_and_email_are_rejected(env):
     assert "is taken" in r.text and len(sent) == 1
     r = c.post("/register", data=dict(GOOD, team_name="Other", email="BO@mit.edu", teammate_name="", teammate_email="",
                                       teammate_school="", teammate_linkedin=""))
-    assert "already on a team" in r.text
+    assert "already on the team" in r.text and "Golden Bears" in r.text
     assert c.get("/api/team-name", params={"name": "GOLDEN BEARS"}).json()["available"] is False
     assert c.get("/api/team-name", params={"name": "New Name"}).json()["available"] is True
 
@@ -153,3 +153,20 @@ def test_token_command_emails_without_showing(env, tmp_path, capsys, monkeypatch
     out = capsys.readouterr().out
     new = token_of(sent[-1])
     assert "emailed to ann@berkeley.edu" in out and new != old and new not in out and old not in out
+
+
+def test_same_person_blocked_across_subdomains_and_linkedin(env):
+    c, sent, _ = env
+    c.post("/register", data=dict(GOOD, email="mt1@maths.iitd.ac.in", school="IIT Delhi", teammate_name="",
+                                  teammate_email="", teammate_school="", teammate_linkedin=""))
+    assert len(sent) == 1
+    solo = dict(teammate_name="", teammate_email="", teammate_school="", teammate_linkedin="")
+    r = c.post("/register", data=dict(GOOD, **solo, team_name="Second", email="mt1@iitd.ac.in", school="IIT Delhi",
+                                      linkedin="linkedin.com/in/someone-else"))
+    assert "already on the team" in r.text and len(sent) == 1
+    r = c.post("/register", data=dict(GOOD, **solo, team_name="Third", email="new@berkeley.edu",
+                                      linkedin="https://linkedin.com/in/AnnLee/"))
+    assert "already on the team" in r.text and len(sent) == 1
+    r = c.post("/register", data=dict(GOOD, **solo, team_name="Fourth", email="mt1@cse.iitb.ac.in", school="IIT Bombay",
+                                      linkedin="linkedin.com/in/other"))
+    assert "You're in" in r.text and len(sent) == 2

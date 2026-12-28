@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 import sqlite3
 import time
@@ -45,6 +46,31 @@ CREATE INDEX IF NOT EXISTS subs_team ON submissions(team_id);
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
+
+
+_SECOND_LEVEL = {"ac", "edu", "co", "com", "org", "gov", "net", "res", "nic"}
+
+
+def _base_domain(domain: str) -> str:
+    """maths.iitd.ac.in -> iitd.ac.in, cs.cornell.edu -> cornell.edu."""
+    parts = domain.lower().strip(".").split(".")
+    if len(parts) >= 3 and parts[-2] in _SECOND_LEVEL and len(parts[-1]) == 2:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def member_keys(member: dict) -> set[str]:
+    """Keys that identify a person across teams: email (same name at any subdomain of the same school)
+    and LinkedIn profile."""
+    keys = set()
+    email = (member.get("email") or "").strip().lower()
+    if "@" in email:
+        local, domain = email.rsplit("@", 1)
+        keys.add("e:" + local.split("+")[0] + "@" + _base_domain(domain))
+    m = re.search(r"linkedin\.com/(?:in|pub)/([^/?#\s]+)", (member.get("linkedin") or "").lower())
+    if m:
+        keys.add("l:" + m.group(1).rstrip("/"))
+    return keys
 
 class Store:
     def __init__(self, data_dir: Path):
@@ -122,7 +148,7 @@ class Store:
             return c.execute("SELECT * FROM teams WHERE lower(contact)=lower(?) ORDER BY id LIMIT 1", (email,)).fetchone()
 
     def register_team(self, name: str, school: str, contact: str, members: list[dict]) -> tuple[int, str]:
-        """Public signup. Raises ValueError('name_taken' | 'email_taken')."""
+        """Public signup. Raises ValueError('name_taken' | 'already:<team name>')."""
         name = " ".join(name.split())
         token = secrets.token_urlsafe(24)
         with self.conn() as c:
@@ -130,10 +156,13 @@ class Store:
             if c.execute("SELECT 1 FROM teams WHERE lower(name)=lower(?)", (name,)).fetchone():
                 raise ValueError("name_taken")
             emails = [m["email"].lower() for m in members if m.get("email")]
-            for row in c.execute("SELECT contact, members FROM teams"):
-                taken = {row[0].lower()} | {m.get("email", "").lower() for m in json.loads(row[1] or "[]")}
-                if taken & set(emails):
-                    raise ValueError("email_taken")
+            keys = set().union(*(member_keys(m) for m in members))
+            for row in c.execute("SELECT name, contact, members FROM teams"):
+                others = json.loads(row[2] or "[]")
+                taken = {row[1].lower()} | {m.get("email", "").lower() for m in others}
+                taken_keys = member_keys({"email": row[1]}).union(*(member_keys(m) for m in others))
+                if taken & set(emails) or keys & taken_keys:
+                    raise ValueError("already:" + row[0])
             cur = c.execute(
                 "INSERT INTO teams(name, school, contact, token_hash, created_at, external_id, members) VALUES (?,?,?,?,?,?,?)",
                 (name, school[:60], contact[:120], hash_token(token), time.time(), "web", json.dumps(members)))

@@ -98,7 +98,8 @@ def test_signup_notice_goes_to_organizer(tmp_path, monkeypatch):
 def test_schools_endpoint_names_only(env):
     c, cfg = env
     c.post("/register", data=GOOD, headers=UA)
-    c.post("/register", data={**GOOD, "team_name": "Cardinal", "email": "x@stanford.edu", "school": "stanford uni"},
+    c.post("/register", data={**GOOD, "team_name": "Cardinal", "email": "x@stanford.edu", "school": "stanford uni",
+                                  "linkedin": "linkedin.com/in/cardinal"},
            headers=UA)
     r = c.get("/api/schools", headers={"origin": "https://pokerbotleague.com"})
     assert r.headers["access-control-allow-origin"] == "https://pokerbotleague.com"
