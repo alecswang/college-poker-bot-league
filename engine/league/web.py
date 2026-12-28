@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 
 from . import layout
 from .config import Config, load_config
-from .leaderboard import compute, render_body
+from .leaderboard import compute, compute_night, nights_list_html, render_body, render_night_body
 from .store import Store
 from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
@@ -63,9 +63,15 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
 
     # ---------- pages ----------
     @app.get("/", response_class=HTMLResponse)
-    def index():
+    def index(night: int | None = None):
+        if night is not None:          # one past night, on the same leaderboard page
+            one = compute_night(store, night, cfg.game.big_blind)
+            if not one:
+                raise HTTPException(404)
+            return page(f"Night {night}", render_night_body(one) + nights_list_html(store, cfg.data, current=night),
+                        "leaderboard", wide=True)
         board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
-        return page("Leaderboard", render_body(board), "leaderboard", wide=True)
+        return page("Leaderboard", render_body(board) + nights_list_html(store, cfg.data), "leaderboard", wide=True)
 
     def submit_form_html(msg: str = "") -> str:
         return f"""<h1>Upload your bot</h1>
@@ -192,6 +198,17 @@ before it can play, and your newest bot that passes plays in the next nightly ru
         if origin in ("https://pokerbotleague.com", "https://www.pokerbotleague.com"):
             headers["Access-Control-Allow-Origin"] = origin
         return JSONResponse({"schools": schools(store)}, headers=headers)
+
+    @app.get("/logs/{fname}")
+    def logs_file(fname: str):
+        from fastapi.responses import FileResponse
+        from .publiclogs import LOG_NAME
+        if not LOG_NAME.match(fname):
+            raise HTTPException(404)
+        p = cfg.data / "public" / "logs" / fname
+        if not p.is_file():
+            raise HTTPException(404)
+        return FileResponse(p, media_type="application/zip", filename=fname)
 
     @app.get("/api/leaderboard")
     def api_leaderboard(label: str = "nightly"):

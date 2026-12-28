@@ -73,6 +73,65 @@ def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: in
             "nights": len(nights), "rows": out, "generated_at": time.time()}
 
 
+def compute_night(store: Store, night_id: int, big_blind: int = 100) -> dict | None:
+    """Standings for one finished night on its own."""
+    night = next((n for n in store.nights() if n["id"] == night_id and n["status"].startswith("done")), None)
+    if not night:
+        return None
+    by_team = defaultdict(list)
+    for r in store.results_for_nights([night_id]):
+        by_team[r["team_id"]].append(r)
+    out = []
+    for team_id, rs in by_team.items():
+        a = _agg(rs, big_blind)
+        a.update(team_id=team_id, team=rs[0]["team_name"], school=rs[0]["school"])
+        out.append(a)
+    out.sort(key=lambda a: a["mbb_per_hand"], reverse=True)
+    exh = store.exhibition_ids()
+    i = 0
+    for a in out:
+        a["exhibition"] = a["team_id"] in exh
+        a["rank"] = None if a["exhibition"] else (i := i + 1)
+    return {"night": night_id, "label": night["label"], "started_at": night["started_at"], "rows": out}
+
+
+def nights_list_html(store: Store, data_dir: Path, label: str = "nightly", current: int | None = None) -> str:
+    """Every finished night, newest first, each with its own standings and a download button."""
+    e = html.escape
+    items = []
+    for n in reversed([n for n in store.nights(label) if n["status"].startswith("done")]):
+        when = time.strftime("%b %d", time.gmtime(n["started_at"])) if n["started_at"] else ""
+        z = Path(data_dir) / "public" / "logs" / f"night_{n['id']}.zip"
+        dl = (f' <a class="btn" href="/logs/night_{n["id"]}.zip">Download hands ({z.stat().st_size / 1e6:.1f} MB)</a>'
+              if z.exists() else '')
+        name = f"Night {n['id']} &middot; {e(when)}"
+        link = f"<b>{name}</b>" if n["id"] == current else f'<a href="/?night={n["id"]}">{name}</a>'
+        items.append(f"<li>{link}{dl}</li>")
+    if not items:
+        return ""
+    return ('<h2>Past nights</h2><p class="sub">Standings for each night on its own, and every table\'s '
+            'full hand history with all cards.</p><ul class="list">' + "".join(items) + "</ul>")
+
+
+def render_night_body(night: dict) -> str:
+    e = html.escape
+    rows = []
+    for a in night["rows"]:
+        ci = f"&plusmn;{a['ci95']}" if a["ci95"] is not None else ""
+        faults = a["timeouts"] + a["invalid"] + a["crashes"]
+        rows.append(
+            f"<tr><td>{a['rank'] or '&ndash;'}</td><td>{e(a['team'])}"
+            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'] or '')}</td>"
+            f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td><td class=n>{a['hands']:,}</td>"
+            f"<td class=n>{a['vpip']:.0%} / {a['pfr']:.0%}</td><td class=n>{faults}</td></tr>")
+    when = time.strftime("%b %d, %Y", time.gmtime(night["started_at"])) if night["started_at"] else ""
+    return f"""<span class="season">Preseason</span><h1>Night {night['night']} &middot; {e(when)}</h1>
+<p class="sub">This night's games on their own. The <a href="/">leaderboard</a> ranks bots on their last 3 nights.</p>
+<div class="tablewrap"><table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th>
+<th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
+{''.join(rows) or '<tr><td colspan=7>No results.</td></tr>'}</table></div>"""
+
+
 def _fmt(v) -> str:
     return "" if v is None else f"{v:+.1f}"
 
@@ -98,9 +157,9 @@ def render_body(board: dict) -> str:
                  "<a href=\"/register\">Sign up</a> and <a href=\"/submit\">upload a bot</a> to be on it.</td></tr>")
     nights = len(board.get("window_nights", []))
     return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
-<p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over the last {nights or 3} nights.
+<p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over {"the last " + str(nights) + " nights" if nights > 1 else ("last night" if nights == 1 else "the last 3 nights")}.
 6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
-Updated {when}.</p>
+Updated {when}. Past nights and full hand logs are below the table.</p>
 <p class="sub">Prizes: a seat in the <a href="https://quantblueprint.com/" target="_blank" rel="noopener">Quant Blueprint</a> bootcamp and a custom poker set for first place, and 3 months of <a href="https://everythingquant.com" target="_blank" rel="noopener">EverythingQuant</a> Premium for everyone on the top three teams.</p>
 <div class="tablewrap"><table><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>

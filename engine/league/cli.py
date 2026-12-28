@@ -173,6 +173,8 @@ def main(argv=None):
             p.add_argument("--top", type=int, default=32)
             p.add_argument("--from-label", default="nightly")
 
+    p = sub.add_parser("export-logs", help="write the public hand-log zip for a night (download button on the leaderboard)")
+    p.add_argument("night", type=int)
     p = sub.add_parser("leaderboard")
     p.add_argument("--label", default="nightly")
     p.add_argument("--publish", help="folder to write leaderboard HTML/JSON")
@@ -306,6 +308,14 @@ def main(argv=None):
             publish(store, cfg.data / "public", a.label, cfg.nightly.rank_window_nights if a.cmd == "nightly" else 1,
                     cfg.game.big_blind)
             print(f"night {nid} done; leaderboard written to {cfg.data / 'public'}")
+            try:
+                from .publiclogs import export_night
+                print(f"hand logs: {export_night(store, cfg.data, nid)}")
+            except Exception as e:   # never let the log export spoil a finished night
+                print(f"hand log export failed: {e!r}")
+    elif a.cmd == "export-logs":
+        from .publiclogs import export_night
+        print(export_night(store, cfg.data, a.night))
     elif a.cmd == "leaderboard":
         from .leaderboard import compute, publish
         window = cfg.nightly.rank_window_nights

@@ -74,6 +74,8 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
     if log_dir:
         log_dir = Path(log_dir)
         log_dir.mkdir(parents=True, exist_ok=True)
+        (log_dir / "players.json").write_text(json.dumps(
+            [{"id": f"p{j}", "name": e.name, "team_id": e.team_id, "scored": e.scored} for j, e in enumerate(entries)]))
     bots = [BotProcess(cfg, Path(e.bot_dir), e.name, bank) for e in entries]
     results = [BotResult(e.name, e.submission_id, e.scored, e.team_id) for e in entries]
 
