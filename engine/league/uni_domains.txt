@@ -4693,6 +4693,7 @@ massey.ac.nz
 masu.ru
 matc.edu
 matci.ac.ma
+mathos.hr
 matnu.edu.lb
 matsu.alaska.edu
 matsuyama-u.ac.jp
@@ -7410,6 +7411,7 @@ technikum-wien.at
 technion.ac.il
 techniqueedu.com
 tecmilenio.mx
+tecnico.ulisboa.pt
 tedu.edu.tr
 tees.ac.uk
 teh-lavasan.pnu.ac.ir
@@ -8427,6 +8429,7 @@ ulicori.ac.cr
 uliege.be
 ulim.md
 ulima.edu.pe
+ulisboa.pt
 ulivingstonia.com
 ulk.ac.rw
 ull.es
@@ -10190,6 +10193,7 @@ warren.edu
 wartburg.edu
 warwick.ac.uk
 waseda.ac.jp
+waseda.jp
 washcoll.edu
 washington.edu
 washjeff.edu
