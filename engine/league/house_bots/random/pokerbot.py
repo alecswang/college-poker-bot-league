@@ -75,7 +75,8 @@ class State(dict):
 
 class Bot:
     def on_start(self, info: dict) -> None:
-        """Once per match: players, small_blind, big_blind, starting_stack, hands, you."""
+        """Once per session (100 hands; a new process each session): players, small_blind,
+        big_blind, starting_stack, hands, time_bank_ms, you."""
 
     def on_hand_start(self, hand: dict) -> None:
         """hand, seat, hole_cards, players (ids by seat), button."""

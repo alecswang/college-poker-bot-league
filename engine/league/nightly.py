@@ -61,7 +61,7 @@ def run_night(store: Store, cfg: Config, label: str = "nightly", rounds: int | N
     rounds = rounds or nc.rounds
     deals = deals or nc.deals_per_table
     workers = workers or nc.workers
-    seed = seed if seed is not None else secrets.randbits(31)   # unguessable; a time-based seed could be predicted
+    seed = seed if seed is not None else secrets.randbits(63)   # unguessable; a time-based seed could be predicted
     from .sandbox import healthy
     ok, why = healthy(cfg)
     if not ok:
@@ -82,7 +82,7 @@ def run_night(store: Store, cfg: Config, label: str = "nightly", rounds: int | N
     jobs = []
     for r, tables in enumerate(schedule):
         for t, entries in enumerate(tables):
-            tseed = rng.randrange(1 << 31)
+            tseed = rng.randrange(1 << 63)
             jobs.append((r, t, entries, tseed, str(base / f"r{r:02d}_t{t:02d}")))
     log.info("night %s: %d bots, %d tables, %d hands per table, %d workers",
              night_id, len(bots), len(jobs), deals * cfg.game.players, workers)

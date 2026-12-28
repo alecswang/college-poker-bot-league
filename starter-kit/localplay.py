@@ -200,7 +200,7 @@ class BotProcess:
         if self.dead:
             return None
         self._id = getattr(self, "_id", 0) + 1
-        if not self._send(dict(req, type="act", id=self._id, time_bank_ms=60000)):
+        if not self._send(dict(req, type="act", id=self._id, time_bank_ms=10000)):
             self._crashed()
             return None
         t_end = time.monotonic() + TIMEOUT

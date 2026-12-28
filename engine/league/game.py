@@ -105,7 +105,10 @@ def play_hand(deal: Deal, cfg: GameConfig, ask: AskFn, hand_no: int = 0,
                 "history": list(history),
             }
             act = ask(seat, req)
-            kind, amount = _validate(act, legal, to_call)
+            try:
+                kind, amount = _validate(act, legal, to_call)
+            except Exception:       # anything odd in a reply is that bot's invalid move
+                kind, amount = None, 0
             auto = kind is None
             if auto:  # invalid / missing -> check if possible, else fold
                 substituted.append(seat)
@@ -168,7 +171,10 @@ def _validate(act, legal, to_call):
         amt = act.get("amount")
         if r is None or isinstance(amt, bool) or not isinstance(amt, (int, float)):
             return None, 0
-        amt = int(amt)
+        try:
+            amt = int(amt)          # NaN / Infinity raise here
+        except (ValueError, OverflowError):
+            return None, 0
         if amt < r["min"] or amt > r["max"]:
             return None, 0
         return "raise", amt

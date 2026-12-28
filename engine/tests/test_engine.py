@@ -94,3 +94,41 @@ def test_nightly_seed_is_random_when_not_given():
     from league import nightly
     src = inspect.getsource(nightly.run_night)
     assert "secrets.randbits" in src and "int(time.time())" not in src
+
+
+def test_validate_rejects_nan_and_infinity():
+    legal = {"fold": True, "check": False, "call": True, "raise": {"min": 200, "max": 10000}}
+    for amt in (float("nan"), float("inf"), float("-inf")):
+        assert _validate({"action": "raise", "amount": amt}, legal, 100) == (None, 0)
+
+
+def test_garbage_replies_only_hurt_that_bot(tmp_path):
+    """NaN, Infinity, a 5,000-digit number and deep nesting used to crash the whole table.
+    Now each is an invalid move by that bot and the match finishes for everyone."""
+    cfg = Config()
+    entries = [Entry("junk", str(ROOT / "tests/bad_bots/badjson"))] + [Entry(f"c{i}", str(H / "call")) for i in range(5)]
+    res = run_table(cfg, entries, deals=6, seed=3, log_dir=tmp_path)
+    junk = res["bots"][0]
+    assert junk["stats"]["invalid"] > 0 and junk["stats"]["crashes"] == 0
+    assert all(b["stats"]["invalid"] == 0 and b["stats"]["timeouts"] == 0 for b in res["bots"][1:])
+    assert all(b["hands"] == 36 for b in res["bots"])
+    assert sum(b["chips"] for b in res["bots"]) == 0
+
+
+def test_time_bank_resets_every_pass(tmp_path):
+    """Each seat-rotation pass has its own bank (told in the start message), so running out in
+    one pass does not leave the bot folding for the rest of the match."""
+    cfg = Config()
+    entries = [Entry("slow", str(ROOT / "tests/bad_bots/slowpoke"))] + [Entry(f"c{i}", str(H / "call")) for i in range(5)]
+    res = run_table(cfg, entries, deals=10, seed=4, log_dir=tmp_path)
+    slow = res["bots"][0]
+    err = slow["stderr_tail"]
+    assert err.count("start bank_ms=5000") == 6
+    assert err.count("time bank used up") == 6        # ran out once in every pass, never benched
+    assert slow["benched"] == ""
+    assert sum(b["chips"] for b in res["bots"]) == 0
+
+
+def test_deal_seeds_are_long():
+    from league.match import deal_seed
+    assert deal_seed(1, 0).bit_length() > 200 and deal_seed(1, 0) != deal_seed(1, 1)

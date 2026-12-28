@@ -15,6 +15,7 @@ long series of independent hands and the score is chips won per hand.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import random
 import threading
@@ -56,7 +57,8 @@ class BotResult:
 
 
 def deal_seed(seed: int, d: int) -> int:
-    return (seed * 1_000_003 + d * 7919) & 0xFFFFFFFF
+    """256-bit seed per deal from the table seed, so deals cannot be guessed by searching seeds."""
+    return int.from_bytes(hashlib.sha256(f"{seed}:{d}".encode()).digest(), "big")
 
 
 def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
@@ -65,7 +67,8 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
     n = g.players
     assert len(entries) == n, f"need exactly {n} bots, got {len(entries)}"
     hands_total = deals * n
-    bank = max(5.0, cfg.limits.time_bank_s_per_1000_hands * hands_total / 1000.0)
+    # Each seat-rotation pass is its own session of `deals` hands with its own time bank.
+    bank = max(5.0, cfg.limits.time_bank_s_per_1000_hands * deals / 1000.0)
     ids = [f"p{j}" for j in range(n)]
 
     if log_dir:
@@ -77,7 +80,7 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
     def _start_msg(passes_hands):
         return lambda j: {"protocol": PROTOCOL_VERSION, "players": n, "small_blind": g.small_blind,
                           "big_blind": g.big_blind, "starting_stack": g.starting_stack,
-                          "hands": passes_hands, "you": ids[j]}
+                          "hands": passes_hands, "time_bank_ms": int(bank * 1000), "you": ids[j]}
     msg = _start_msg(deals)   # each pass is its own session of `deals` hands for the bot
 
     def _parallel(fn):
@@ -97,7 +100,7 @@ def run_table(cfg: Config, entries: list[Entry], deals: int, seed: int,
             if r == 0:
                 _parallel(lambda j: bots[j].start(msg(j)))
             else:
-                _parallel(lambda j: bots[j].restart_fresh(msg(j)))
+                _parallel(lambda j: bots[j].restart_fresh(msg(j), bank))
             bot_at_seat = [0] * n
             for j in range(n):
                 bot_at_seat[(j + r) % n] = j

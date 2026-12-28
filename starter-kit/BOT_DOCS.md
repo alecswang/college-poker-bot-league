@@ -14,10 +14,10 @@ The top 32 after the Jan 8 to 10 nights play the finals on Jan 11 to 13, 2027.
 |---|---|
 | Game | No-Limit Texas Hold'em, 6 seats |
 | Blinds / stacks | 50/100, 10,000 chips (100 big blinds), reset to full every hand |
-| Seating | every deal is played 6 times and every bot moves one seat each time, so card luck mostly cancels out |
+| Seating | every deal is played 6 times and every bot moves one seat each time, so card luck mostly cancels out. Each of those 6 passes is a session of 100 hands, and your bot starts fresh for each one |
 | Score | milli-big-blinds won per hand (mbb/hand), with a 95% confidence range |
 | Per decision | 1 second at most |
-| Time bank | 100 seconds per 1,000 hands (about 100 ms per hand on average). When it runs out, the engine checks or folds for your bot for the rest of that match |
+| Time bank | 10 seconds for each 100-hand session (about 100 ms per hand on average), given in the start message as `time_bank_ms`. Each session starts with a full bank. When it runs out, the engine checks or folds for your bot for the rest of that session |
 | Mistakes | a timeout, crash, unreadable reply or illegal action becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match; after that, or after 50 timeouts and illegal actions in one match, it is benched for the rest of the match |
 | Sandbox | no internet, 1 GB memory, 1 CPU, 64 processes, read-only code, a small scratch folder at /tmp |
 | Language | Python 3.12 with the standard library, numpy and pokerkit |
@@ -92,7 +92,7 @@ run(MyBot())
 
 | Method | Called | Gets |
 |---|---|---|
-| `on_start(info)` | once per match | players, small_blind, big_blind, starting_stack, hands, you |
+| `on_start(info)` | once per session (100 hands) | players, small_blind, big_blind, starting_stack, hands, time_bank_ms, you |
 | `on_hand_start(hand)` | every hand | hand, seat, hole_cards, players (ids by seat), button |
 | `on_hand_end(result)` | every hand | hand, board, payoffs by seat, shown (cards of everyone who reached showdown), history, players |
 
@@ -106,10 +106,11 @@ playing. Print debug output to stderr only (`print(x, file=sys.stderr)`); stdout
 * **A trained model has to fit the sandbox:** up to 50 MB zipped and 200 MB unzipped, 1 GB of memory,
   1 CPU, no GPU, no internet, and about 100 ms per hand on average. Train on your own machine and ship
   the weights in your zip; run them with numpy.
-* **Memory within a match.** Your bot is one process for the whole 600-hand match, so anything you
-  keep in memory lasts for that match.
+* **Memory within a session.** A match is 6 sessions of 100 hands, one for each seat rotation, and
+  each session replays the same 100 deals. Your bot starts as a brand-new process for every session,
+  so anything you keep in memory lasts for that session's 100 hands.
 * **Opponent modelling.** Opponents have anonymous ids (`p0` to `p5`) that stay the same for the whole
-  match. With `history` and the cards shown at showdown (`on_hand_end`), you can model how each
+  match, including every session. With `history` and the cards shown at showdown (`on_hand_end`), you can model how each
   opponent plays during a match.
 * **Nothing carries over between matches.** Ids are not team names, and the same id in another match
   can be a different team. A new process starts each time and the code folder is read-only.
@@ -123,14 +124,14 @@ with one JSON line, echoing `id`.
 
 ```
 -> {"type":"start","id":1,"protocol":1,"players":6,"small_blind":50,"big_blind":100,
-    "starting_stack":10000,"hands":600,"you":"p3"}
+    "starting_stack":10000,"hands":100,"time_bank_ms":10000,"you":"p3"}
 <- {"ready":true,"id":1}                                  (within 10 s)
 -> {"type":"hand_start","hand":0,"seat":2,"hole_cards":["As","Kd"],"players":["p1",...],"button":5}
 -> {"type":"act","id":2,"hand":0,"street":"preflop","seat":2,"hole_cards":["As","Kd"],"board":[],
     "pot":150,"stacks":[9950,9900,10000,...],"bets":[50,100,0,...],"folded":[false,...],
     "to_call":100,"legal":{"fold":true,"check":false,"call":true,"raise":{"min":200,"max":10000}},
     "history":[{"seat":2,"street":"preflop","action":"raise","amount":300}, ...],
-    "players":["p1",...],"time_bank_ms":59000}
+    "players":["p1",...],"time_bank_ms":9850}
 <- {"action":"raise","amount":300,"id":2}                 (fold | check | call | raise | allin)
 -> {"type":"hand_end","hand":0,"board":[...],"payoffs":[...],"shown":{"2":["As","Kd"]},"history":[...]}
 -> {"type":"end"}
@@ -140,6 +141,8 @@ with one JSON line, echoing `id`.
 * `raise.amount` is your total bet on this street after raising, between `legal.raise.min` and
   `legal.raise.max` (all-in). `legal.raise` is `null` when you can't raise. `bet` is accepted as `raise`.
 * Folding when you could check counts as a check. Calling with nothing to call counts as a check.
+* `amount` must be a plain JSON number. `NaN`, `Infinity` or any reply that isn't valid JSON counts
+  as an illegal action by your bot.
 
 ## 6. Testing locally
 

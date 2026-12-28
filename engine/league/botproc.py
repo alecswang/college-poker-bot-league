@@ -20,6 +20,10 @@ from .config import Config
 from .sandbox import bot_command
 
 
+def _reject_constant(name: str):
+    raise ValueError(f"{name} is not allowed")
+
+
 class BotProcess:
     def __init__(self, cfg: Config, bot_dir: Path, name: str, time_bank_s: float):
         self.cfg = cfg
@@ -40,6 +44,7 @@ class BotProcess:
         self.stats = {"decisions": 0, "timeouts": 0, "invalid": 0, "crashes": 0,
                       "think_ms_total": 0.0, "think_ms_max": 0.0}
         self._start_msg: dict | None = None
+        self._bank_out = False
 
     # ---------- lifecycle ----------
     def start(self, start_msg: dict) -> bool:
@@ -51,11 +56,15 @@ class BotProcess:
         self._bench("failed to start")
         return False
 
-    def restart_fresh(self, start_msg: dict) -> None:
+    def restart_fresh(self, start_msg: dict, time_bank_s: float | None = None) -> None:
         """Stop the bot and start a brand-new process (a fresh container in docker mode) with
         `start_msg`. Used between seat-rotation passes so nothing a bot saw in one pass (boards,
-        showdowns) can carry over to the replays of the same deals. Stats, time bank, restarts
-        and a bench all carry over, so a benched bot stays benched for the rest of the match."""
+        showdowns) can carry over to the replays of the same deals. Each pass gets a fresh time
+        bank (`time_bank_s`), so think time cannot carry a signal from one pass to the next.
+        Stats, restarts and a bench carry over, so a benched bot stays benched for the match."""
+        if time_bank_s is not None:
+            self.time_bank = time_bank_s
+            self._bank_out = False
         if self.auto:
             return
         self.close()
@@ -139,7 +148,9 @@ class BotProcess:
         lim = self.cfg.limits
         timeout = min(lim.action_timeout_ms / 1000.0, max(self.time_bank, 0.0))
         if timeout <= 0.0:
-            self._bench("time bank used up")
+            if not self._bank_out:
+                self._bank_out = True
+                self._log_stderr(b"[engine] time bank used up; engine checks/folds for the rest of this pass\n")
             return None
         t0 = time.monotonic()
         status, reply = self._request(dict(req, type="act", time_bank_ms=int(self.time_bank * 1000)), timeout)
@@ -205,8 +216,8 @@ class BotProcess:
             if line is None:  # timeout or EOF
                 return ("dead" if self.proc.poll() is not None else "timeout"), None
             try:
-                obj = json.loads(line)
-            except (json.JSONDecodeError, UnicodeDecodeError):
+                obj = json.loads(line, parse_constant=_reject_constant)
+            except Exception:  # bad JSON, NaN/Infinity, 4,300+ digit numbers, deep nesting...
                 return "bad", None
             if not isinstance(obj, dict):
                 return "bad", None

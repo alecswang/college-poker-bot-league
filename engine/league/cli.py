@@ -49,7 +49,7 @@ def cmd_play(cfg, a):
     for e in fill:
         e.scored = True
     entries += fill
-    seed = a.seed if a.seed is not None else secrets.randbits(31)
+    seed = a.seed if a.seed is not None else secrets.randbits(63)
     print(f"{n}-max NLHE, blinds {cfg.game.small_blind}/{cfg.game.big_blind}, stacks {cfg.game.starting_stack}, "
           f"{a.deals} deals x {n} seat rotations = {a.deals * n} hands, seed {seed}")
     t0 = time.time()
