@@ -945,6 +945,9 @@ a.href=a.href.split("?")[0]+q});}catch(e){}})();
   function fit(){
     document.querySelectorAll('.strip').forEach(function(st){
       var belt=st.querySelector('.belt'),ul=belt.querySelector('ul'),track=st.querySelector('.track');
+      var key=st.clientWidth+':'+Math.round(ul.scrollWidth-parseFloat(getComputedStyle(ul).paddingRight||0))+':'+rm.matches;
+      if(st.dataset.fit===key)return;  /* nothing changed: leave a running loop alone */
+      st.dataset.fit=key;
       st.classList.remove('run','swipe');
       while(belt.children.length>1)belt.removeChild(belt.lastChild);
       var label=st.querySelector(':scope>span');
@@ -957,8 +960,11 @@ a.href=a.href.split("?")[0]+q});}catch(e){}})();
       st.style.setProperty('--dur',Math.max(12,ul.scrollWidth/40)+'s');
     });
   }
-  var t;function later(){clearTimeout(t);t=setTimeout(fit,120)}
-  window.addEventListener('resize',later);
+  /* Only refit when the page width really changes. Phones fire resize when the address bar hides on scroll,
+     and refitting restarts the animation from the front. */
+  var t,lastW=window.innerWidth;
+  function later(){clearTimeout(t);t=setTimeout(fit,120)}
+  window.addEventListener('resize',function(){if(window.innerWidth===lastW)return;lastW=window.innerWidth;later()});
   if(rm.addEventListener)rm.addEventListener('change',fit);
   document.querySelectorAll('.strip img').forEach(function(i){if(!i.complete)i.addEventListener('load',later)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
