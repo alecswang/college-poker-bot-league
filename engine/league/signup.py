@@ -137,11 +137,11 @@ def install(app: FastAPI, cfg: Config, store: Store):
         val = lambda k: e(v.get(k, ""))  # noqa: E731
         err = "".join(f'<div class="err">{e(x)}</div>' for x in errors)
         return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Sign up your team</h1>
-<p class="sub">Solo or with a friend, from any college. We'll email your upload token to your school email. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in. First place gets a seat in the Quant Blueprint bootcamp and a custom poker set, and the top three teams get 3 months of EverythingQuant Premium.</p>
+<p class="sub">Solo or with a friend, from any college. You'll get your upload token on the next page, and we'll email it to your school email too. No school email? Email <a href="mailto:league@pokerbotleague.com">league@pokerbotleague.com</a> and we'll get you in. First place gets a seat in the Quant Blueprint bootcamp and a custom poker set, and the top three teams get 3 months of EverythingQuant Premium.</p>
 {err}<form method="post" action="/register" novalidate class="short">
 <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <label for="full_name">Your name</label><input type="text" id="full_name" name="full_name" maxlength="80" required value="{val('full_name')}" autocomplete="name">
-<label for="email">School email <small>(your token goes here)</small></label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
+<label for="email">School email <small>(we email your token here too)</small></label><input type="email" id="email" name="email" maxlength="120" required value="{val('email')}" autocomplete="email">
 <div id="school_box"><label for="school">School</label><input type="text" id="school" name="school" maxlength="60" required value="{val('school')}"></div>
 <p class="school-known" id="school_known" hidden>School: <b id="school_name"></b> <button type="button" class="linkbtn" id="school_change">change</button></p>
 <label for="linkedin">LinkedIn URL</label><input type="url" id="linkedin" name="linkedin" maxlength="200" required value="{val('linkedin')}" placeholder="linkedin.com/in/...">
