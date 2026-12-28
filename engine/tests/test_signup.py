@@ -33,12 +33,13 @@ def token_of(sent_item):
     return re.search(r"\b([A-Za-z0-9_-]{32})\b", sent_item[3]).group(1)
 
 
-def test_signup_emails_token_and_hides_it(env):
+def test_signup_shows_and_emails_token(env):
     c, sent, _ = env
     r = c.post("/register", data=GOOD)
-    assert r.status_code == 200 and "You're in, Golden Bears" in r.text and "Check your school inbox" in r.text
+    assert r.status_code == 200 and "You're in, Golden Bears" in r.text and "Save it now" in r.text
     tok = token_of(sent[0])
-    assert tok not in r.text and 'id="tok"' not in r.text
+    assert f'<code id="tok">{tok}</code>' in r.text and "also emailed it" in r.text
+    assert r.headers["cache-control"] == "no-store"
     assert sent[0][0] == "ann@berkeley.edu" and sent[0][1] == ["bo@mit.edu"]
     assert c.get("/api/me/submissions", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
 
@@ -108,11 +109,12 @@ def test_closed(env):
     assert c.post("/register", data=GOOD).status_code == 403
 
 
-def test_without_mail_says_so_and_hides_token(env):
+def test_without_mail_shows_token_and_says_so(env):
     c, sent, cfg = env
     cfg.mail.host = ""
     r = c.post("/register", data=GOOD)
-    assert "couldn't send the token email" in r.text and "/lost-token" in r.text and not sent
+    assert "couldn't email it" in r.text and "/lost-token" in r.text and not sent
+    assert re.search(r'<code id="tok">[A-Za-z0-9_-]{32}</code>', r.text)
 
 
 def test_daily_upload_cap(env):

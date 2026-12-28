@@ -239,21 +239,29 @@ h.textContent=j.available?'Available':'That name is taken';h.className='hint '+(
             send_signup_notice(cfg, store, team_id, src)
         except Exception:
             pass
-        return page(cfg, "You're in", confirmation(v, members, sent))
+        resp = page(cfg, "You're in", confirmation(v, members, sent, token))
+        resp.headers["Cache-Control"] = "no-store"  # the page holds the token
+        return resp
 
-    def confirmation(v, members, sent):
+    def confirmation(v, members, sent, token):
         mate = f" and {e(members[1]['email'])}" if len(members) > 1 else ""
+        box = f"""<p class="sub">Here's your upload token. It's your team's password: you paste it on the upload page.
+<b>Save it now.</b> This page won't show it again.</p>
+<div class="token"><code id="tok">{e(token)}</code><button class="btn" type="button" id="copytok">Copy</button></div>
+<script>{{const b=document.getElementById('copytok');b.addEventListener('click',()=>{{
+const t=document.getElementById('tok').textContent;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{{b.textContent='Copied'}},()=>{{
+const r=document.createRange();r.selectNodeContents(document.getElementById('tok'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press copy'}})}})}}</script>"""
         if sent:
-            inbox = f"""<p class="sub">We emailed your upload token to <b>{e(v['email'])}</b>{mate}. Check your school inbox
-(and spam, just in case). The token is your team's password, so keep it private.</p>"""
+            inbox = f"""<p class="sub">We also emailed it to <b>{e(v['email'])}</b>{mate}, as a backup. Some school mail servers filter it, so don't count on the email.</p>"""
         else:
-            inbox = f"""<div class="err">Your team is saved, but we couldn't send the token email just now.</div>
-<p class="sub">In a few minutes, <a href="/lost-token">ask for a new token</a> with {e(v['email'])}.
-Still nothing? Email league@pokerbotleague.com.</p>"""
+            inbox = f"""<p class="sub">We couldn't email it just now, so this page is your only copy. Lost it later?
+<a href="/lost-token">Ask for a new token</a> with {e(v['email'])}, or email league@pokerbotleague.com.</p>"""
         return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>You're in, {e(v['team_name'])}</h1>
+{box}
 {inbox}
 <p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit</a><a class="btn" href="{e(cfg.rules_url)}">Rules</a></p>
-<p>First games run Dec 28 at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}, up to {cfg.submission.max_per_day} times a day.</p>"""
+<p>Games run every night at 2 AM Pacific. Upload as often as you like until {e(cfg.mail.last_upload_text)}, up to {cfg.submission.max_per_day} times a day.</p>"""
 
     @app.get("/lost-token", response_class=HTMLResponse)
     def lost_page():
