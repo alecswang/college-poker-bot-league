@@ -68,6 +68,11 @@ class MailConfig:
     password: str = ""
     from_addr: str = "College Poker Bot League <league@pokerbotleague.com>"
     reply_to: str = ""
+    # Second SMTP sender, tried when the first one fails (e.g. a daily quota). Same fields.
+    fallback_host: str = ""
+    fallback_port: int = 465
+    fallback_username: str = ""
+    fallback_password: str = ""
     first_games: str = "2026-12-28T02:00:00-08:00"
     last_upload_text: str = "Jan 10 at 11:59 PM Pacific"
     finals_text: str = "Jan 11 to 13"

@@ -51,3 +51,23 @@ def test_night_zip_has_every_table_with_all_cards(tmp_path):
     assert c.get("/logs/..%2Fleague.sqlite3").status_code == 404
     assert c.get("/logs/night_99.zip").status_code == 404
     assert c.get("/?night=99").status_code == 404
+
+
+def test_mail_falls_back_to_second_sender(monkeypatch):
+    from league import mailer
+    cfg = Config()
+    cfg.mail.host, cfg.mail.fallback_host = "smtp-relay.brevo.com", "smtp.resend.com"
+    used = []
+
+    def fake(m, host, *a):
+        used.append(host)
+        if host == "smtp-relay.brevo.com":
+            raise OSError("daily limit")
+    monkeypatch.setattr(mailer, "_send", fake)
+    mailer.send(cfg, "a@x.edu", "s", "t", "<p>t</p>")
+    assert used == ["smtp-relay.brevo.com", "smtp.resend.com"]
+    cfg.mail.fallback_host = ""
+    used.clear()
+    import pytest
+    with pytest.raises(OSError):
+        mailer.send(cfg, "a@x.edu", "s", "t", "<p>t</p>")

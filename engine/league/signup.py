@@ -115,8 +115,8 @@ def validate(v: dict[str, str], cfg: Config | None = None) -> list[str]:
         elif school_only and not is_school_email(v["teammate_email"], extra):
             errs.append("Your teammate needs to use their school email too. No school email? Email "
                         "league@pokerbotleague.com with a few lines on why you want in, and we'll add them by hand.")
-        if v["teammate_linkedin"] and not LINKEDIN_RE.match(v["teammate_linkedin"]):
-            errs.append("Your teammate's LinkedIn URL doesn't look right.")
+        if not LINKEDIN_RE.match(v["teammate_linkedin"]):
+            errs.append("Add your teammate's LinkedIn URL (linkedin.com/in/...).")
     for k in ("links", "teammate_links"):
         if len(v[k]) > 300:
             errs.append("Links are limited to 300 characters.")
@@ -149,7 +149,7 @@ def install(app: FastAPI, cfg: Config, store: Store):
 <label for="teammate_name">Teammate name</label><input type="text" id="teammate_name" name="teammate_name" maxlength="80" value="{val('teammate_name')}">
 <label for="teammate_email">Teammate school email</label><input type="email" id="teammate_email" name="teammate_email" maxlength="120" value="{val('teammate_email')}">
 <label for="teammate_school">Teammate school</label><input type="text" id="teammate_school" name="teammate_school" maxlength="60" value="{val('teammate_school')}">
-<label for="teammate_linkedin">Teammate LinkedIn URL <small>(optional)</small></label><input type="url" id="teammate_linkedin" name="teammate_linkedin" maxlength="200" value="{val('teammate_linkedin')}">
+<label for="teammate_linkedin">Teammate LinkedIn URL</label><input type="url" id="teammate_linkedin" name="teammate_linkedin" maxlength="200" value="{val('teammate_linkedin')}" placeholder="linkedin.com/in/...">
 </details>
 <label for="team_name">Team name <small>(on the leaderboard)</small></label><input type="text" id="team_name" name="team_name" maxlength="40" required value="{val('team_name')}" autocomplete="off"><div class="hint" id="name_hint"></div>
 <p class="go"><button class="btn main" type="submit">Sign up</button> <span class="free">Free. Takes a minute.</span></p>

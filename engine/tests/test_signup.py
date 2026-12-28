@@ -132,3 +132,24 @@ def test_daily_upload_cap(env):
     accept(store, cfg, team_id, buf.getvalue())
     with pytest.raises(SubmissionError, match="today's 2 uploads"):
         accept(store, cfg, team_id, buf.getvalue())
+
+
+def test_teammate_needs_linkedin(env):
+    c, sent, _ = env
+    r = c.post("/register", data=dict(GOOD, teammate_linkedin=""))
+    assert "teammate&#x27;s LinkedIn" in r.text or "teammate's LinkedIn" in r.text
+    assert not sent
+
+
+def test_token_command_emails_without_showing(env, tmp_path, capsys, monkeypatch):
+    import json
+    import league.cli as cli
+    c, sent, cfg = env
+    c.post("/register", data=GOOD)
+    old = token_of(sent[0])
+    conf = tmp_path / "c.json"
+    conf.write_text(json.dumps({"data_dir": str(tmp_path), "mail": {"host": "smtp.example.com"}}))
+    cli.main(["--config", str(conf), "token", "1", "--email"])
+    out = capsys.readouterr().out
+    new = token_of(sent[-1])
+    assert "emailed to ann@berkeley.edu" in out and new != old and new not in out and old not in out

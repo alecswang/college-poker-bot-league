@@ -107,8 +107,22 @@ def mail_enabled(cfg: Config) -> bool:
 
 
 def send(cfg: Config, to: str, subject: str, text: str, html_body: str, cc: list[str] | None = None) -> None:
-    """Send one email. Raises on failure."""
+    """Send one email through the main SMTP sender, then the fallback one if that fails. Raises if both fail."""
     m = cfg.mail
+    try:
+        _send(m, m.host, m.port, m.username, m.password, to, subject, text, html_body, cc)
+    except Exception as first:
+        if not m.fallback_host:
+            raise
+        log.warning("main mail sender failed (%s); trying fallback %s", str(first)[:200], m.fallback_host)
+        try:
+            _send(m, m.fallback_host, m.fallback_port, m.fallback_username, m.fallback_password,
+                  to, subject, text, html_body, cc)
+        except Exception as second:
+            raise RuntimeError(f"main: {str(first)[:140]}; fallback: {str(second)[:140]}") from second
+
+
+def _send(m, host, port, username, password, to, subject, text, html_body, cc) -> None:
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = m.from_addr
@@ -121,17 +135,17 @@ def send(cfg: Config, to: str, subject: str, text: str, html_body: str, cc: list
     msg.set_content(text)
     msg.add_alternative(html_body, subtype="html")
     ctx = ssl.create_default_context()
-    if m.port == 465:
-        with smtplib.SMTP_SSL(m.host, m.port, context=ctx, timeout=30) as s:
-            if m.username:
-                s.login(m.username, m.password)
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=30) as s:
+            if username:
+                s.login(username, password)
             s.send_message(msg)
     else:
-        with smtplib.SMTP(m.host, m.port, timeout=30) as s:
-            if m.port != 25 or m.username:
+        with smtplib.SMTP(host, port, timeout=30) as s:
+            if port != 25 or username:
                 s.starttls(context=ctx)
-            if m.username:
-                s.login(m.username, m.password)
+            if username:
+                s.login(username, password)
             s.send_message(msg)
 
 

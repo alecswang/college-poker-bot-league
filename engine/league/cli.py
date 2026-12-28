@@ -3,7 +3,7 @@
   play BOT_DIR [BOT_DIR ...]   local simulator (fills empty seats with house bots)
   register NAME                create a team, print its token
   import-signups CSV           create teams from the signup form's CSV export, write their tokens
-  token TEAM_ID [--email]      issue a new token for a team (the old one stops working)
+  token TEAM_ID [--email]      issue a new token for a team (the old one stops working); --email sends it without showing it
   test-email ADDRESS           send a sample token email to check mail settings
   submit TEAM_TOKEN ZIP        submit a bot zip
   worker [--once]              smoke-test pending submissions
@@ -85,12 +85,16 @@ def cmd_set_mail(a):
     path = a.config or os.environ.get("LEAGUE_CONFIG")
     if not path:
         raise SystemExit("set-mail needs --config /srv/league/config.json")
-    key = getpass.getpass("Paste the Resend API key (it won't show), then press Enter: ").strip()
+    key = getpass.getpass(f"Paste the SMTP key/password for {a.host} (it won't show), then press Enter: ").strip()
     if not key:
         raise SystemExit("No key entered; nothing changed.")
     data = json.loads(open(path).read())
     mail = data.setdefault("mail", {})
-    mail.update({"host": a.host, "port": 465, "username": a.username, "password": key})
+    if a.old_as_fallback and mail.get("host") and mail.get("host") != a.host:
+        mail.update({"fallback_host": mail["host"], "fallback_port": mail.get("port", 465),
+                     "fallback_username": mail.get("username", ""), "fallback_password": mail.get("password", "")})
+        print(f"Kept {mail['host']} as the fallback sender.")
+    mail.update({"host": a.host, "port": a.port, "username": a.username, "password": key})
     if a.public_registration:
         data["public_registration"] = True
     tmp = path + ".tmp"
@@ -141,17 +145,20 @@ def main(argv=None):
 
     p = sub.add_parser("token")
     p.add_argument("team_id", type=int)
-    p.add_argument("--email", action="store_true", help="email the new token to the team")
+    p.add_argument("--email", action="store_true", help="email the new token to the team without showing it")
 
     p = sub.add_parser("notify-test", help="send a test signup notice to notify_email")
 
     p = sub.add_parser("test-email")
     p.add_argument("address")
 
-    p = sub.add_parser("set-mail", help="turn on token emails: asks for the Resend API key (input hidden) "
+    p = sub.add_parser("set-mail", help="set the email sender: asks for the SMTP key (input hidden) "
                                          "and saves it in the config file")
     p.add_argument("--host", default="smtp.resend.com")
     p.add_argument("--username", default="resend")
+    p.add_argument("--port", type=int, default=465, help="465 = SSL, 587 = STARTTLS (Brevo: 587)")
+    p.add_argument("--old-as-fallback", action="store_true",
+                   help="keep the current sender as the fallback when switching to a new one")
     p.add_argument("--public-registration", action="store_true",
                    help="also open the /register signup page")
 
@@ -270,10 +277,13 @@ def main(argv=None):
         if not team:
             sys.exit("no such team")
         token = store.rotate_token(a.team_id)
-        print(f"team {a.team_id} '{team['name']}' new token: {token}")
         if a.email:
+            # Email-only: the token goes straight to the team and is never shown on screen.
             ok, err = send_token_email(cfg, store, a.team_id, token, existing=True)
-            print("emailed" if ok else f"not emailed: {err}")
+            print(f"team {a.team_id} '{team['name']}': new token emailed to {team['contact']}" if ok
+                  else f"team {a.team_id}: new token NOT emailed ({err}). Run this again once mail works.")
+        else:
+            print(f"team {a.team_id} '{team['name']}' new token: {token}")
     elif a.cmd == "test-email":
         from .mailer import render_token_email, send
         subj, text, body = render_token_email(cfg, "Golden Bears", ["Ann", "Bo"], "EXAMPLE-not-a-real-token")
