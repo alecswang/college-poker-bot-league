@@ -42,7 +42,8 @@ class NightlyConfig:
     rounds: int = 10              # every bot plays one table per round
     deals_per_table: int = 100    # each deal is replayed once per seat rotation (x players hands)
     workers: int = max(1, (os.cpu_count() or 2))
-    rank_window_nights: int = 3   # leaderboard ranks on the last N nights
+    rank_window_nights: int = 3   # the finals cut ranks on the last N nights
+    board_window_nights: int = 1  # the public leaderboard, team pages, cards and results email rank on the last N nights
 
 
 @dataclass

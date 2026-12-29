@@ -71,7 +71,7 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                 raise HTTPException(404)
             return page(f"Night {night}", render_night_body(one) + nights_list_html(store, cfg.data, current=night),
                         "leaderboard", wide=True)
-        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        board = compute(store, "nightly", cfg.nightly.board_window_nights, cfg.game.big_blind)
         return page("Leaderboard", render_body(board) + nights_list_html(store, cfg.data), "leaderboard", wide=True)
 
     def _team_or_404(team_ref: str):
@@ -93,14 +93,14 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
 
     @app.get("/schools", response_class=HTMLResponse)
     def schools_page():
-        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        board = compute(store, "nightly", cfg.nightly.board_window_nights, cfg.game.big_blind)
         return page("School vs school", render_schools_body(compute_schools(store, board), board), "leaderboard", wide=True)
 
     @app.get("/team/{team_ref}", response_class=HTMLResponse)
     def team_page(team_ref: str, night: int | None = None):
         team = _team_or_404(team_ref)
-        history = team_history(store, team["id"], "nightly", cfg.game.big_blind)
-        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        history = team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights)
+        board = compute(store, "nightly", cfg.nightly.board_window_nights, cfg.game.big_blind)
         row = next((r for r in board["rows"] if r["team_id"] == team["id"]), None)
         ranked = sum(1 for r in board["rows"] if r.get("rank"))
         shown = _shown(history, night)
@@ -130,7 +130,7 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
     def team_card(team_ref: str, night: int | None = None):
         from .cards import card_png
         team = _team_or_404(team_ref)
-        shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind), night)
+        shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights), night)
         if not shown:
             raise HTTPException(404)
         png = card_png(team=team["name"], school=team["school"] or "", night=shown["night"], rank=shown["rank"],
@@ -276,7 +276,7 @@ before it can play, and your newest bot that passes plays in the next nightly ru
 
     @app.get("/api/leaderboard")
     def api_leaderboard(label: str = "nightly"):
-        return JSONResponse(compute(store, label, cfg.nightly.rank_window_nights, cfg.game.big_blind))
+        return JSONResponse(compute(store, label, cfg.nightly.board_window_nights, cfg.game.big_blind))
 
     # ---------- admin API (used by the signup form's Apps Script) ----------
     def require_admin(key: str | None):

@@ -89,7 +89,7 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
 
 def build_batch(store, cfg: Config, night_id: int | None = None, team_link: bool = False) -> dict:
     """Everything the run would send for one night (default: the latest finished night), plus who is skipped and why."""
-    nights = all_nights(store, "nightly", cfg.game.big_blind)
+    nights = all_nights(store, "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights)
     if not nights:
         return {"night": None, "emails": [], "skipped": []}
     night = next((n for n in nights if n["night"] == night_id), None) if night_id else nights[-1]

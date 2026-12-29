@@ -349,12 +349,12 @@ def main(argv=None):
         from .nightly import run_night
         team_ids = None
         if a.cmd == "finals":
-            board = compute(store, a.from_label, cfg.nightly.rank_window_nights, cfg.game.big_blind)  # same window as the leaderboard
+            board = compute(store, a.from_label, cfg.nightly.rank_window_nights, cfg.game.big_blind)  # finals window (3 nights), not the public board's
             team_ids = [r["team_id"] for r in board["rows"] if r.get("rank")][: a.top]  # exhibition teams sit out
             print(f"finals for {len(team_ids)} teams")
         nid = run_night(store, cfg, a.label, a.rounds, a.deals, team_ids, a.seed, a.workers)
         if nid:
-            publish(store, cfg.data / "public", a.label, cfg.nightly.rank_window_nights if a.cmd == "nightly" else 1,
+            publish(store, cfg.data / "public", a.label, cfg.nightly.board_window_nights if a.cmd == "nightly" else 1,
                     cfg.game.big_blind)
             print(f"night {nid} done; leaderboard written to {cfg.data / 'public'}")
             try:
@@ -370,7 +370,7 @@ def main(argv=None):
         print(export_night(store, cfg.data, a.night))
     elif a.cmd == "leaderboard":
         from .leaderboard import compute, publish
-        window = cfg.nightly.rank_window_nights
+        window = cfg.nightly.board_window_nights
         board = publish(store, Path(a.publish), a.label, window, cfg.game.big_blind) if a.publish else \
             compute(store, a.label, window, cfg.game.big_blind)
         print(f"{'#':>3} {'team':24} {'school':16} {'mbb/hand':>10} {'±95%':>7} {'hands':>8}")

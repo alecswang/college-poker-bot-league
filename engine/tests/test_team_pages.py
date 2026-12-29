@@ -96,12 +96,21 @@ def test_school_board_top3_average_with_empty_slots_as_zero(tmp_path):
 def test_email_and_card_ranks_match_the_public_leaderboard(tmp_path):
     from league.leaderboard import compute, team_history
     store, ids, cfg, c = _app(tmp_path, teams=8, nights=3, seed=7)
-    board = compute(store)
+    board = compute(store, window=cfg.nightly.board_window_nights)
     lb = {r["team_id"]: (r["rank"], r["mbb_per_hand"]) for r in board["rows"]}
     b = results_email.build_batch(store, cfg)
     for m in b["emails"]:
         assert (m["rank"], ) == (lb[m["team_id"]][0], )
         assert f"{lb[m['team_id']][1]:+.1f}" in m["text"]
     for tid in ids:
-        h = team_history(store, tid)[-1]
+        h = team_history(store, tid, window=cfg.nightly.board_window_nights)[-1]
         assert (h["rank"], h["mbb"]) == lb[tid]
+
+
+def test_public_board_is_last_night_alone_and_finals_window_stays(tmp_path):
+    from league.leaderboard import compute, compute_night
+    store, ids, cfg, c = _app(tmp_path, teams=6, nights=3, seed=3)
+    assert cfg.nightly.board_window_nights == 1 and cfg.nightly.rank_window_nights == 3
+    night = compute_night(store, 3)
+    board = compute(store, window=cfg.nightly.board_window_nights)
+    assert [r["team_id"] for r in board["rows"]] == [r["team_id"] for r in night["rows"]]

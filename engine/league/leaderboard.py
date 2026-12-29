@@ -215,6 +215,7 @@ def _fmt(v) -> str:
 def render_body(board: dict) -> str:
     e = html.escape
     rows = []
+    multi = len(board.get("window_nights", [])) > 1
     for a in board["rows"]:
         ci = f"&plusmn;{a['ci95']}" if a["ci95"] is not None else ""
         faults = a["timeouts"] + a["invalid"] + a["crashes"]
@@ -223,7 +224,7 @@ def render_body(board: dict) -> str:
             f"<td><a class=tl href=\"{team_path(a['team_id'], a['team'])}\">{e(a['team'])}</a>"
             f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'] or '')}</td>"
             f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td>"
-            f"<td class=n>{_fmt(a['last_night'])}</td>"
+            + (f"<td class=n>{_fmt(a['last_night'])}</td>" if multi else "") +
             f"<td class=n>{a['season']:+.1f}</td><td class=n>{a['hands']:,}</td>"
             f"<td class=n>{a['vpip']:.0%} / {a['pfr']:.0%}</td><td class=n>{faults}</td></tr>")
     if rows:
@@ -235,7 +236,7 @@ def render_body(board: dict) -> str:
     return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
 <p class="sub">Updated {updated(board.get("updated_at") or board["generated_at"])}</p>
 {board_tabs("teams")}
-{SEARCH if rows else ''}<div class="tablewrap"><table class="board"><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
+{SEARCH if rows else ''}<div class="tablewrap"><table class="board"><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th>{"<th class=n>Last night</th>" if multi else ""}
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
 {table}</table></div>"""
 
@@ -257,7 +258,7 @@ def publish(store: Store, out_dir: Path, label: str = "nightly", window: int = 3
 _NIGHTS_CACHE: dict = {}
 
 
-def all_nights(store: Store, label: str = "nightly", big_blind: int = 100, window: int = 3) -> list[dict]:
+def all_nights(store: Store, label: str = "nightly", big_blind: int = 100, window: int = 1) -> list[dict]:
     """The leaderboard as it stood right after each finished night, oldest first (what the team pages,
     result cards and results email show, so their ranks match the public leaderboard). Cached until the
     set of nights, exhibition teams or withdrawn teams changes."""
@@ -291,8 +292,9 @@ def night_entry(night: dict, team_id: int) -> dict | None:
     return None
 
 
-def team_history(store: Store, team_id: int, label: str = "nightly", big_blind: int = 100) -> list[dict]:
-    return [x for x in (night_entry(n, team_id) for n in all_nights(store, label, big_blind)) if x]
+def team_history(store: Store, team_id: int, label: str = "nightly", big_blind: int = 100,
+                 window: int = 1) -> list[dict]:
+    return [x for x in (night_entry(n, team_id) for n in all_nights(store, label, big_blind, window)) if x]
 
 
 def slug(name: str) -> str:
@@ -328,10 +330,10 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
     if board_row and board_row.get("rank"):
         ci = f"&plusmn;{board_row['ci95']}" if board_row.get("ci95") is not None else ""
         stats.append(stat("Leaderboard", f"#{board_row['rank']} <small>of {ranked_total}</small>",
-                          f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, " + ("last night" if len(history) == 1 else f"last {min(len(history), 3)} nights")))
+                          f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, " + (f"Night {last['night']}" if last["window"] == 1 else f"last {last['window']} nights")))
     elif board_row:
         stats.append(stat("Leaderboard", "Exhibition", "plays every night, unranked"))
-    if last["night_mbb"] is not None:
+    if last["night_mbb"] is not None and last["window"] > 1:
         stats.append(stat(f"Night {last['night']} alone", f"{last['night_mbb']:+.1f}", "mbb/hand that night"))
     if school_line:
         sch, _, pos = school_line.rpartition(": ")
@@ -352,13 +354,14 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
 <script>document.getElementById("copylink").onclick=async ev=>{{try{{await navigator.clipboard.writeText(ev.target.dataset.url);ev.target.textContent="Link copied"}}catch(_){{prompt("Copy this link",ev.target.dataset.url)}}}}</script>"""
 
     rows = []
+    multi = any(h["window"] > 1 for h in history)
     for h in reversed(history):
         when = time.strftime("%b %d", time.gmtime(h["started_at"])) if h["started_at"] else ""
         cur = shown and h["night"] == shown["night"]
         rows.append(f"<tr{' class=cur' if cur else ''}><td><a href=\"/?night={h['night']}\">Night {h['night']}</a></td><td>{e(when)}</td>"
                     f"<td class=n>{('#' + str(h['rank']) + ' <small>of ' + str(h['of']) + '</small>') if h['rank'] else '&ndash;'}</td>"
                     f"<td class=n><b>{h['mbb']:+.1f}</b> <small>{('&plusmn;' + str(h['ci95'])) if h['ci95'] is not None else ''}</small></td>"
-                    f"<td class=n>{_fmt(h['night_mbb']) or '&ndash;'}</td>"
+                    + (f"<td class=n>{_fmt(h['night_mbb']) or '&ndash;'}</td>" if multi else "") +
                     f"<td><a href=\"{path}?night={h['night']}\">Card</a></td></tr>")
     style = """<style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
@@ -371,9 +374,8 @@ img.card{display:block;width:100%;max-width:720px;height:auto;border:1px solid v
 table.hist tr.cur td{background:#eef4f1}
 </style>"""
     return (head + style + '<div class="stats">' + "".join(stats) + "</div>" + card +
-            '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Leaderboard rank</th>'
-            '<th class=n>Leaderboard score</th><th class=n>That night</th><th></th></tr>' + "".join(rows) + "</table></div>"
-            '<p class="soft" style="margin-top:14px">Rank and score are the leaderboard right after each night (last 3 nights, mbb/hand).</p>')
+            '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Rank</th>'
+            '<th class=n>mbb/hand</th>' + ('<th class=n>That night</th>' if multi else '') + '<th></th></tr>' + "".join(rows) + "</table></div>")
 
 
 # ---------- school vs school: each school's top 3 ranked bots, averaged (empty slots count as 0) ----------
