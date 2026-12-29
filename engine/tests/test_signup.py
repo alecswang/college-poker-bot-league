@@ -218,3 +218,21 @@ def test_school_email_covers_universities_worldwide():
         assert is_school_email(ok), ok
     for bad in ["a@gmail.com", "a@outlook.com", "a@example.com", "a@yahoo.co.uk"]:
         assert not is_school_email(bad), bad
+
+
+def test_claim_link_shows_token_once(env):
+    c, sent, cfg = env
+    c.post("/register", data=GOOD)
+    from league.store import Store
+    store = Store(cfg.data)
+    tid = store.teams()[0]["id"]
+    old = token_of(sent[0])
+    code = store.make_claim(tid, hours=1)
+    r = c.get("/claim?c=" + code)
+    assert "Show my token" in r.text and store.team_by_token(old) is not None  # GET changes nothing
+    r = c.post("/claim", data={"c": code})
+    new = re.search(r'id="tok">([^<]+)<', r.text).group(1)
+    assert store.team_by_token(new)["id"] == tid and store.team_by_token(old) is None
+    assert r.headers.get("cache-control") == "no-store"
+    assert "expired or was already used" in c.post("/claim", data={"c": code}).text
+    assert "expired or was already used" in c.get("/claim?c=nope").text

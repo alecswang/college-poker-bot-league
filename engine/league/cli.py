@@ -154,6 +154,9 @@ def main(argv=None):
         p = sub.add_parser(name, help=hlp)
         p.add_argument("team_id", type=int)
     p = sub.add_parser("optouts", help="teams that stopped emails or withdrew")
+    p = sub.add_parser("claim-link", help="one-time link that shows a team a new token on screen (no token in any email)")
+    p.add_argument("team_id", type=int)
+    p.add_argument("--hours", type=float, default=48)
 
     p = sub.add_parser("notify-test", help="send a test signup notice to notify_email")
 
@@ -303,6 +306,13 @@ def main(argv=None):
             {"unsubscribe": store.set_email_optout, "withdraw": store.withdraw, "reinstate": store.reinstate}[a.cmd](a.team_id)
             t = store.team(a.team_id)
             print(f"team {a.team_id} '{t['name']}': withdrawn={t['disabled']} no_emails={t['email_optout']}")
+    elif a.cmd == "claim-link":
+        team = store.team(a.team_id)
+        if not team:
+            sys.exit("no such team")
+        code = store.make_claim(a.team_id, a.hours)
+        print(f"team {a.team_id} '{team['name']}' ({team['contact']}): {cfg.public_url}/claim?c={code}")
+        print(f"Works once, for {a.hours:g} hours. Opening it gives the team a new token; the old one stops working.")
     elif a.cmd == "optouts":
         rows = store.optouts()
         for t in rows:

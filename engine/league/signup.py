@@ -361,4 +361,36 @@ const r=document.createRange();r.selectNodeContents(document.getElementById('tok
                         "and your bot keeps playing.</p>")
         return page(cfg, "Unsubscribe", bad_link)
 
+
+    # ---- one-time claim link (cli claim-link): GET only shows a button, so mail scanners that open
+    # links can't use it up; the POST shows a new token once. ----
+    @app.get("/claim", response_class=HTMLResponse)
+    def claim_page(c: str = ""):
+        team = store.claim_team(c)
+        if not team or team["disabled"]:
+            return page(cfg, "Get your token", "<h1>This link has expired or was already used</h1><p class=sub>"
+                        "Email league@pokerbotleague.com and we'll send a new one.</p>")
+        return page(cfg, "Get your token", f"""<h1>Get your token, {e(team['name'])}</h1>
+<p class="sub">This link works once. It gives your team a new upload token and shows it on the next page.
+Any older token stops working.</p>
+<form method="post" action="/claim"><input type="hidden" name="c" value="{e(c)}">
+<p><button class="btn main" type="submit">Show my token</button></p></form>""")
+
+    @app.post("/claim", response_class=HTMLResponse)
+    def claim_submit(c: str = Form("")):
+        got = store.use_claim(c)
+        if not got:
+            return page(cfg, "Get your token", "<h1>This link has expired or was already used</h1><p class=sub>"
+                        "Email league@pokerbotleague.com and we'll send a new one.</p>")
+        team, token = got
+        r = page(cfg, "Your token", f"""<h1>Here's your token, {e(team['name'])}</h1>
+<p class="sub">It's your team's password: you paste it on the upload page. <b>Save it now.</b> This page won't show it again.</p>
+<div class="token"><code id="tok">{e(token)}</code><button class="btn" type="button" id="copytok">Copy</button></div>
+<script>{{const b=document.getElementById('copytok');b.addEventListener('click',()=>{{
+const t=document.getElementById('tok').textContent;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{{b.textContent='Copied'}},()=>{{
+const r=document.createRange();r.selectNodeContents(document.getElementById('tok'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press copy'}})}})}}</script>
+<p style="margin-top:22px"><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="{e(cfg.kit_url)}">Starter kit</a></p>""")
+        r.headers["Cache-Control"] = "no-store"
+        return r
     return limiter

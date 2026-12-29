@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS results (
   hands INTEGER, chips INTEGER, groups INTEGER, group_sum REAL, group_sumsq REAL,
   vpip INTEGER, pfr INTEGER, timeouts INTEGER, invalid INTEGER, crashes INTEGER, benched TEXT
 );
+CREATE TABLE IF NOT EXISTS claims (
+  code_hash TEXT PRIMARY KEY, team_id INTEGER NOT NULL, expires_at REAL NOT NULL, used_at REAL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS emails (
   id INTEGER PRIMARY KEY, team_id INTEGER, to_addr TEXT, subject TEXT, status TEXT, error TEXT, at REAL
 );
@@ -318,6 +321,36 @@ class Store:
     def reinstate(self, team_id: int) -> None:
         with self.conn() as c:
             c.execute("UPDATE teams SET disabled=0, email_optout=0 WHERE id=?", (team_id,))
+
+    # ---- one-time claim links: a team opens it once to see a new token on screen (for schools whose
+    # mail servers drop league email). The link holds a random code; only its hash is stored. ----
+    def make_claim(self, team_id: int, hours: float = 48) -> str:
+        code = secrets.token_urlsafe(24)
+        with self.conn() as c:
+            c.execute("INSERT INTO claims(code_hash, team_id, expires_at) VALUES (?,?,?)",
+                      (hash_token(code), team_id, time.time() + hours * 3600))
+        return code
+
+    def claim_team(self, code: str):
+        """The team a live, unused code belongs to, or None."""
+        with self.conn() as c:
+            r = c.execute("SELECT team_id FROM claims WHERE code_hash=? AND used_at=0 AND expires_at>?",
+                          (hash_token(code or ""), time.time())).fetchone()
+        return self.team(r[0]) if r else None
+
+    def use_claim(self, code: str):
+        """Mark the code used and give the team a new token. Returns (team, token) or None if not live."""
+        with self.conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            r = c.execute("SELECT team_id FROM claims WHERE code_hash=? AND used_at=0 AND expires_at>?",
+                          (hash_token(code or ""), time.time())).fetchone()
+            if not r:
+                return None
+            c.execute("UPDATE claims SET used_at=? WHERE code_hash=?", (time.time(), hash_token(code)))
+            token = secrets.token_urlsafe(24)
+            c.execute("UPDATE teams SET token_hash=? WHERE id=?", (hash_token(token), r[0]))
+            team_id = r[0]
+        return self.team(team_id), token
 
     def optouts(self):
         with self.conn() as c:
