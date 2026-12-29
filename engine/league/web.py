@@ -110,9 +110,9 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
             e = html.escape
             q = f"?night={shown['night']}"
             what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "exhibition")
-            title = f"{team['name']}: Night {shown['night']}, {what}"
-            desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} finished {what} on Night "
-                    f"{shown['night']} of the College Poker Bot League, {shown['mbb']:+.1f} mbb/hand.")
+            title = f"{team['name']}: {what} after Night {shown['night']}"
+            desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} is {what} on the College Poker "
+                    f"Bot League leaderboard after Night {shown['night']}, {shown['mbb']:+.1f} mbb/hand.")
             img = f"{cfg.public_url}{path}/card.png{q}"
             head = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="College Poker Bot League">'
                     f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'

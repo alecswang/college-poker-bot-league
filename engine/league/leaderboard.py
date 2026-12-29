@@ -34,8 +34,10 @@ def _agg(rows, big_blind: int) -> dict:
     }
 
 
-def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: int = 100) -> dict:
-    nights = [n for n in store.nights(label) if n["status"].startswith("done")]
+def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: int = 100,
+            upto: int | None = None) -> dict:
+    """The leaderboard; with `upto`, the leaderboard as it stood right after that night."""
+    nights = [n for n in store.nights(label) if n["status"].startswith("done") and (upto is None or n["id"] <= upto)]
     if not nights:
         return {"label": label, "nights": [], "rows": [], "generated_at": time.time()}
     win = nights[-window:]
@@ -255,30 +257,36 @@ def publish(store: Store, out_dir: Path, label: str = "nightly", window: int = 3
 _NIGHTS_CACHE: dict = {}
 
 
-def all_nights(store: Store, label: str = "nightly", big_blind: int = 100) -> list[dict]:
-    """compute_night for every finished night, oldest first. Cached until the set of nights,
-    exhibition teams or withdrawn teams changes (finished nights never change otherwise)."""
-    nights = [n["id"] for n in store.nights(label) if n["status"].startswith("done")]
+def all_nights(store: Store, label: str = "nightly", big_blind: int = 100, window: int = 3) -> list[dict]:
+    """The leaderboard as it stood right after each finished night, oldest first (what the team pages,
+    result cards and results email show, so their ranks match the public leaderboard). Cached until the
+    set of nights, exhibition teams or withdrawn teams changes."""
+    nights = [n for n in store.nights(label) if n["status"].startswith("done")]
     with store.conn() as c:
         flags = tuple(tuple(r) for r in c.execute("SELECT id, exhibition, disabled FROM teams "
                                                    "WHERE exhibition=1 OR disabled=1 ORDER BY id"))
-    key = (str(store.path), label, big_blind, tuple(nights), flags)
+    key = (str(store.path), label, big_blind, window, tuple(n["id"] for n in nights), flags)
     hit = _NIGHTS_CACHE.get(key)
     if hit is None:
-        hit = [x for x in (compute_night(store, nid, big_blind) for nid in nights) if x]
+        hit = []
+        for n in nights:
+            b = compute(store, label, window, big_blind, upto=n["id"])
+            hit.append({"night": n["id"], "started_at": n["started_at"], "rows": b["rows"],
+                        "window": len(b.get("window_nights", []))})
         _NIGHTS_CACHE.clear()
         _NIGHTS_CACHE[key] = hit
     return hit
 
 
 def night_entry(night: dict, team_id: int) -> dict | None:
-    """One team's line on one night: rank (None for exhibition teams), out of how many ranked teams."""
+    """One team's leaderboard line right after one night: rank (None for exhibition teams) of how many ranked
+    teams, its leaderboard score (last up-to-3 nights) and that night's own score."""
     ranked = sum(1 for a in night["rows"] if a.get("rank"))
     for a in night["rows"]:
         if a["team_id"] == team_id:
             return {"night": night["night"], "started_at": night["started_at"], "rank": a.get("rank"), "of": ranked,
-                    "mbb": a["mbb_per_hand"], "ci95": a["ci95"], "hands": a["hands"],
-                    "faults": a["timeouts"] + a["invalid"] + a["crashes"], "exhibition": a.get("exhibition", False),
+                    "mbb": a["mbb_per_hand"], "ci95": a["ci95"], "night_mbb": a["last_night"],
+                    "window": night["window"], "exhibition": a.get("exhibition", False),
                     "team": a["team"], "school": a["school"]}
     return None
 
@@ -323,13 +331,13 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
                           f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, " + ("last night" if len(history) == 1 else f"last {min(len(history), 3)} nights")))
     elif board_row:
         stats.append(stat("Leaderboard", "Exhibition", "plays every night, unranked"))
-    stats.append(stat(f"Night {last['night']}", f"#{last['rank']} <small>of {last['of']}</small>" if last["rank"] else "&ndash;",
-                      f"{last['mbb']:+.1f} mbb/hand"))
+    if last["night_mbb"] is not None:
+        stats.append(stat(f"Night {last['night']} alone", f"{last['night_mbb']:+.1f}", "mbb/hand that night"))
     if school_line:
         sch, _, pos = school_line.rpartition(": ")
         stats.append(stat("School", e(pos.split(" of ")[0]) + f" <small>of {e(pos.split(' of ')[1])}</small>",
                           f'<a href="/schools?q={quote(sch)}">{e(sch)}</a>'))
-    stats.append(stat("Nights played", str(len(history)), f"{sum(h['hands'] for h in history):,} hands"))
+    stats.append(stat("Nights played", str(sum(1 for h in history if h["night_mbb"] is not None))))
 
     card = ""
     if shown:
@@ -337,7 +345,7 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
         page_url = f"{public_url}{path}{q}"
         img = f"{path}/card.png{q}"
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
-        card = f"""<h2>Night {shown['night']} card</h2>
+        card = f"""<h2>Result card after Night {shown['night']}</h2>
 <p class="sub">A picture of this result. Links to this page show it as their preview.</p>
 <img class="card" src="{img}" width="1200" height="630" alt="{e(name)}: Night {shown['night']}, {('#' + str(shown['rank']) + ' of ' + str(shown['of'])) if shown['rank'] else 'exhibition'}, {shown['mbb']:+.1f} mbb/hand">
 <p class="cardbtns"><a class="btn main" href="{e(li)}" target="_blank" rel="noopener">Share on LinkedIn</a><a class="btn" href="{img}" download="{e(slug(name))}-night-{shown['night']}.png">Download image</a><button class="btn" type="button" id="copylink" data-url="{e(page_url)}">Copy link</button></p>
@@ -350,7 +358,7 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
         rows.append(f"<tr{' class=cur' if cur else ''}><td><a href=\"/?night={h['night']}\">Night {h['night']}</a></td><td>{e(when)}</td>"
                     f"<td class=n>{('#' + str(h['rank']) + ' <small>of ' + str(h['of']) + '</small>') if h['rank'] else '&ndash;'}</td>"
                     f"<td class=n><b>{h['mbb']:+.1f}</b> <small>{('&plusmn;' + str(h['ci95'])) if h['ci95'] is not None else ''}</small></td>"
-                    f"<td class=n>{h['hands']:,}</td><td class=n>{h['faults']}</td>"
+                    f"<td class=n>{_fmt(h['night_mbb']) or '&ndash;'}</td>"
                     f"<td><a href=\"{path}?night={h['night']}\">Card</a></td></tr>")
     style = """<style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
@@ -363,9 +371,9 @@ img.card{display:block;width:100%;max-width:720px;height:auto;border:1px solid v
 table.hist tr.cur td{background:#eef4f1}
 </style>"""
     return (head + style + '<div class="stats">' + "".join(stats) + "</div>" + card +
-            '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Rank</th>'
-            '<th class=n>mbb/hand</th><th class=n>Hands</th><th class=n>Faults</th><th></th></tr>' + "".join(rows) + "</table></div>"
-            '<p class="soft" style="margin-top:14px">The leaderboard ranks bots on their last 3 nights; each night\'s rank here is that night on its own.</p>')
+            '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Leaderboard rank</th>'
+            '<th class=n>Leaderboard score</th><th class=n>That night</th><th></th></tr>' + "".join(rows) + "</table></div>"
+            '<p class="soft" style="margin-top:14px">Rank and score are the leaderboard right after each night (last 3 nights, mbb/hand).</p>')
 
 
 # ---------- school vs school: each school's top 3 ranked bots, averaged (empty slots count as 0) ----------

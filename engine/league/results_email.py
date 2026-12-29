@@ -31,9 +31,9 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
            leave: str = "", team_url: str = "") -> tuple[str, str, str]:
     """(subject, text, html). Same words and layout as the night 1 email."""
     hi = "Hi " + " and ".join(names) + ","
-    subject = f"{subject_prefix(night)} {team} finished #{rank}"
-    pre = f"{team} finished #{rank} of {of} on Night {night}."
-    intro = f"Night {night} of the College Poker Bot League ran at 2 AM PT. Here's how {team} did."
+    subject = f"{subject_prefix(night)} {team} is #{rank}"
+    pre = f"{team} is #{rank} of {of} on the leaderboard after Night {night}."
+    intro = f"Night {night} of the College Poker Bot League ran at 2 AM PT. Here's where {team} stands on the leaderboard."
     more = "Standings and every table's full hand history are on the Leaderboard at PokerBotLeague.com."
     dates = (f"You can upload new versions until {cfg.mail.last_upload_text.replace(' Pacific', ' PT')}. "
              f"Bots play every night at 2 AM PT, and the top 32 play the finals Jan 11-13.")
@@ -65,13 +65,13 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
 </td></tr>
 <tr><td style="padding:0 32px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid {INK}"><tr>
-    {stat("Finished", f"#{rank} of {of}", RED if rank <= 3 else INK)}
+    {stat("Leaderboard", f"#{rank} of {of}", RED if rank <= 3 else INK)}
     {stat("Score (mbb/hand)", score)}
   </tr></table>
 </td></tr>
 <tr><td style="padding:22px 32px 26px 32px;font:15px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{more_html}</p>
-  {f'<p style="margin:0 0 12px 0"><a href="{e(team_url)}" style="color:{BLUE}">Your team page</a> has every night&#x27;s results and your result card.</p>' if team_url else ''}
+  {f'<p style="margin:0 0 12px 0">Your result card and every night&#x27;s results are on <a href="{e(team_url)}" style="color:{BLUE}">your team page</a>.</p>' if team_url else ''}
   <p style="margin:0 0 12px 0">{e(dates)}</p>
   <p style="margin:0 0 12px 0">Questions? Just reply to this email.</p>
   <p style="margin:0">Alex</p>
@@ -80,8 +80,8 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
   You got this because you signed up at PokerBotLeague.com.{(' Don&#x27;t want these? <a href="' + e(leave) + '" style="color:' + SOFT + '">Stop emails</a>.') if leave else ''}
 </td></tr>
 </table></td></tr></table></body></html>"""
-    text = "\n".join([hi, "", intro, f"Finished: #{rank} of {of}", f"Score: {score} mbb/hand", "", more]
-                     + ([f"Your team page has every night's results and your result card: {team_url}"] if team_url else [])
+    text = "\n".join([hi, "", intro, f"Leaderboard: #{rank} of {of}", f"Score: {score} mbb/hand", "", more]
+                     + ([f"Your result card and every night's results are on your team page: {team_url}"] if team_url else [])
                      + ["", dates, "", "Questions? Just reply to this email.", "", "Alex"]
                      + (["", f"Don't want these emails? {leave}"] if leave else []))
     return subject, text, body

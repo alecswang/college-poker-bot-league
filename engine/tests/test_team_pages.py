@@ -59,8 +59,8 @@ def test_results_batch_skips_exhibition_optout_and_withdrawn(tmp_path):
     of = b["emails"][0]["of"]
     assert of == 6 and len(ranks) == 5                     # 8 teams - withdrawn - exhibition = 6 ranked; one opted out
     m = next(m for m in b["emails"] if m["team_id"] == ids[5])
-    assert m["subject"].startswith("Night 2 results: Team 5 finished #") and m["cc"] == ["s5@school2.edu"]
-    assert "Hi Pat5 and Sam5," in m["text"] and f"of {of} on Night 2" in m["html"]
+    assert m["subject"].startswith("Night 2 results: Team 5 is #") and m["cc"] == ["s5@school2.edu"]
+    assert "Hi Pat5 and Sam5," in m["text"] and f"of {of} on the leaderboard after Night 2" in m["html"]
     assert "unsubscribe?t=" in m["html"]
 
 
@@ -91,3 +91,17 @@ def test_school_board_top3_average_with_empty_slots_as_zero(tmp_path):
     assert [s["rank"] for s in schools] == [1, 2, 3]
     r = c.get("/schools")
     assert r.status_code == 200 and "School vs school" in r.text and f"/team/{s2['best']['team_id']}-" in r.text
+
+
+def test_email_and_card_ranks_match_the_public_leaderboard(tmp_path):
+    from league.leaderboard import compute, team_history
+    store, ids, cfg, c = _app(tmp_path, teams=8, nights=3, seed=7)
+    board = compute(store)
+    lb = {r["team_id"]: (r["rank"], r["mbb_per_hand"]) for r in board["rows"]}
+    b = results_email.build_batch(store, cfg)
+    for m in b["emails"]:
+        assert (m["rank"], ) == (lb[m["team_id"]][0], )
+        assert f"{lb[m['team_id']][1]:+.1f}" in m["text"]
+    for tid in ids:
+        h = team_history(store, tid)[-1]
+        assert (h["rank"], h["mbb"]) == lb[tid]

@@ -66,7 +66,7 @@ def render_card(team: str, school: str, night: int, rank: int | None, of: int, m
     d.text((x0 + 82, 94), "College Poker Bot League", font=serif(38), fill=WHITE, anchor="lm")
 
     date = time.strftime("%b %-d", time.gmtime(when)) if when else ""
-    pill = f"{season} · Night {night}" + (f" · {date}" if date else "")
+    pill = f"{season} · After Night {night}" + (f" · {date}" if date else "")
     f = sans(26, bold=True)
     pw = d.textlength(pill, font=f)
     d.rounded_rectangle([x0, 160, x0 + pw + 40, 206], radius=23, fill=RED)
