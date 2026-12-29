@@ -170,8 +170,8 @@ autocomplete="off"><span class="cnt" id="findcnt" aria-live="polite"></span></di
 <script>
 (() => {
   const box = document.getElementById("find"), cnt = document.getElementById("findcnt");
-  const rows = [...document.querySelectorAll("table.board tr[data-q]")];
   const run = () => {
+    const rows = [...document.querySelectorAll("table.board tr[data-q]")];
     const q = box.value.trim().toLowerCase();
     let n = 0;
     for (const r of rows) {
@@ -184,7 +184,7 @@ autocomplete="off"><span class="cnt" id="findcnt" aria-live="polite"></span></di
   };
   box.addEventListener("input", run);
   const q0 = new URLSearchParams(location.search).get("q");
-  if (q0) { box.value = q0; run(); }
+  if (q0) { box.value = q0; document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", run) : run(); }
 })();
 </script>"""
 
@@ -218,6 +218,7 @@ def render_body(board: dict) -> str:
 <p class="sub">Ranked by milli-big-blinds won per hand (mbb/hand) over {"the last " + str(nights) + " nights" if nights > 1 else ("last night" if nights == 1 else "the last 3 nights")}.
 6-max No-Limit Hold'em, 100 big blind stacks reset every hand, duplicate seating. &plusmn; is a 95% confidence interval.
 Updated {when}. Past nights and full hand logs are below the table.</p>
+{board_tabs("teams")}
 <p class="sub">Prizes: a seat in the <a href="https://quantblueprint.com/" target="_blank" rel="noopener">Quant Blueprint</a> bootcamp and a custom poker set for first place, and 3 months of <a href="https://everythingquant.com" target="_blank" rel="noopener">EverythingQuant</a> Premium for everyone on the top three teams.</p>
 {SEARCH if rows else ''}<div class="tablewrap"><table class="board"><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
@@ -347,3 +348,84 @@ table.hist tr.cur td{background:#eef4f1}
             '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Rank</th>'
             '<th class=n>mbb/hand</th><th class=n>Hands</th><th class=n>Faults</th><th></th></tr>' + "".join(rows) + "</table></div>"
             '<p class="soft" style="margin-top:14px">The leaderboard ranks bots on their last 3 nights; each night\'s rank here is that night on its own.</p>')
+
+
+# ---------- school vs school: each school's top 3 ranked bots, averaged (empty slots count as 0) ----------
+PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com",
+               "me.com", "proton.me", "protonmail.com", "aol.com", "qq.com", "163.com"}
+
+
+def school_key(team) -> tuple[str, str]:
+    """(key, name) for grouping teams by school: the contact email's school domain where it is one
+    (cs.cornell.edu and cornell.edu are one school), else the typed school name."""
+    from collections import Counter  # noqa: F401
+    from .schools import DOMAIN_NAMES
+    from .store import _base_domain
+    dom = (team["contact"] or "").rsplit("@", 1)[-1].lower()
+    typed = " ".join((team["school"] or "").split()).split(" / ")[0][:60]
+    if dom and "." in dom and dom not in PUBLIC_MAIL:
+        base = _base_domain(dom)
+        if base not in PUBLIC_MAIL:
+            return "d:" + base, DOMAIN_NAMES.get(base, "")
+    return "n:" + typed.lower(), typed
+
+
+def compute_schools(store: Store, board: dict, top: int = 3) -> list[dict]:
+    from collections import Counter
+    groups: dict[str, dict] = {}
+    for a in board["rows"]:
+        if not a.get("rank"):
+            continue
+        team = store.team(a["team_id"])
+        key, name = school_key(team)
+        if key == "n:":
+            continue
+        g = groups.setdefault(key, {"key": key, "name": name, "names": Counter(), "teams": []})
+        if a["school"]:
+            g["names"][" ".join(a["school"].split()).split(" / ")[0][:60]] += 1
+        g["teams"].append(a)
+    out = []
+    for g in groups.values():
+        name = g["name"] or (min(g["names"].most_common(), key=lambda kv: (-kv[1], len(kv[0])))[0] if g["names"] else "")
+        best = sorted(g["teams"], key=lambda a: a["mbb_per_hand"], reverse=True)
+        score = sum(a["mbb_per_hand"] for a in best[:top]) / top
+        out.append({"school": name or g["key"][2:], "score": round(score, 1), "teams": len(best),
+                    "best": best[0], "counted": best[:top]})
+    out.sort(key=lambda s: (-s["score"], -s["teams"], s["school"].lower()))
+    for i, s in enumerate(out, 1):
+        s["rank"] = i
+    return out
+
+
+def board_tabs(current: str) -> str:
+    tabs = [("teams", "/", "Teams"), ("schools", "/schools", "Schools")]
+    links = "".join(f'<a href="{href}"{" aria-current=page" if key == current else ""}>{label}</a>' for key, href, label in tabs)
+    return """<style>
+.tabs{display:flex;gap:4px;margin:18px 0 0;border-bottom:2px solid var(--line)}
+.tabs a{padding:10px 16px;font-weight:700;text-decoration:none;color:var(--soft);margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--red)}
+</style><nav class="tabs" aria-label="Leaderboards">""" + links + "</nav>"
+
+
+def render_schools_body(schools: list[dict], board: dict, top: int = 3) -> str:
+    e = html.escape
+    rows = []
+    for s in schools:
+        b = s["best"]
+        counted = ", ".join(f"{a['mbb_per_hand']:+.1f}" for a in s["counted"]) + (", 0" * (top - len(s["counted"])))
+        rows.append(f"<tr data-q=\"{e(s['school'].lower())}\"><td>{s['rank']}</td><td><b>{e(s['school'])}</b></td>"
+                    f"<td class=n><b>{s['score']:+.1f}</b> <small>({counted})</small></td><td class=n>{s['teams']}</td>"
+                    f"<td><a class=tl href=\"{team_path(b['team_id'], b['team'])}\">{e(b['team'])}</a> "
+                    f"<small>#{b['rank']}, {b['mbb_per_hand']:+.1f}</small></td></tr>")
+    when = time.strftime("%b %d, %H:%M UTC", time.gmtime(board["generated_at"]))
+    table = "\n".join(rows) or "<tr><td colspan=5>No results yet.</td></tr>"
+    return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>School vs school</h1>
+<p class="sub">Each school's score is the average of its top {top} bots' leaderboard scores (mbb/hand over the last 3 nights).
+A school with fewer than {top} bots counts 0 for each empty spot, so more good teams lift a school. Ties go to the school with more teams.
+Updated {when}.</p>
+{board_tabs("schools")}
+{SEARCH.replace("Find your team or school", "Find your school").replace(" teams`", " schools`").replace("No team matches. Bots show here after their first night.", "No school matches.") if rows else ''}
+<div class="tablewrap"><table class="board"><tr><th>#</th><th>School</th><th class=n>Score <small>(top {top})</small></th>
+<th class=n>Teams</th><th>Best team</th></tr>
+{table}</table></div>"""

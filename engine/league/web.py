@@ -20,8 +20,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 
 from . import layout
 from .config import Config, load_config
-from .leaderboard import (compute, compute_night, nights_list_html, render_body, render_night_body, render_team_body,
-                          team_history, team_path)
+from .leaderboard import (compute, compute_night, compute_schools, nights_list_html, render_body, render_night_body,
+                          render_schools_body, render_team_body, team_history, team_path)
 from .store import Store
 from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
@@ -90,6 +90,11 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
         if night is not None:
             return next((h for h in history if h["night"] == night), None) or history[-1]
         return history[-1]
+
+    @app.get("/schools", response_class=HTMLResponse)
+    def schools_page():
+        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        return page("School vs school", render_schools_body(compute_schools(store, board), board), "leaderboard", wide=True)
 
     @app.get("/team/{team_ref}", response_class=HTMLResponse)
     def team_page(team_ref: str, night: int | None = None):

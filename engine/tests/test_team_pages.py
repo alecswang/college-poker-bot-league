@@ -77,3 +77,17 @@ def test_results_auto_is_off_by_default_and_never_sends_twice(tmp_path, monkeypa
     assert "sent 8, failed 0" in out and len(sent) == 8
     out = results_email.run(store, cfg, auto=True, max_age_hours=1e9)
     assert "0 to send" in out and len(sent) == 8
+
+
+def test_school_board_top3_average_with_empty_slots_as_zero(tmp_path):
+    from league.leaderboard import compute, compute_schools
+    store, ids, cfg, c = _app(tmp_path, teams=9, exhibition=(2,))
+    board = compute(store)
+    schools = compute_schools(store, board)
+    by = {s["school"]: s for s in schools}
+    assert by["School 2"]["teams"] == 2                    # team 2 is exhibition: left out
+    s2 = by["School 2"]
+    assert s2["score"] == round(sum(a["mbb_per_hand"] for a in s2["counted"]) / 3, 1)
+    assert [s["rank"] for s in schools] == [1, 2, 3]
+    r = c.get("/schools")
+    assert r.status_code == 200 and "School vs school" in r.text and f"/team/{s2['best']['team_id']}-" in r.text
