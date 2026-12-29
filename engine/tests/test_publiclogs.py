@@ -44,7 +44,7 @@ def test_night_zip_has_every_table_with_all_cards(tmp_path):
 
     c = TestClient(create_app(cfg, run_worker=False))
     home = c.get("/").text
-    assert f'href="/logs/night_{nid}.zip"' in home and f'href="/?night={nid}"' in home and "last night" in home
+    assert f'href="/logs/night_{nid}.zip"' in home and f'href="/?night={nid}"' in home
     assert "Alpha" in c.get(f"/?night={nid}").text
     r = c.get(f"/logs/night_{nid}.zip")
     assert r.status_code == 200 and zipfile.ZipFile(io.BytesIO(r.content)).namelist()

@@ -120,7 +120,10 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                     f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
                     f'<meta name="twitter:card" content="summary_large_image"><meta name="description" content="{e(desc)}">'
                     f'<link rel="canonical" href="{e(cfg.public_url + path + q)}">')
-        body = render_team_body(team, row, ranked, history, shown, cfg.public_url)
+        schools = compute_schools(store, board)
+        mine = next((x for x in schools if team["id"] in x["team_ids"]), None)
+        school_line = (f"{mine['school']}: #{mine['rank']} of {len(schools)} schools" if mine else "")
+        body = render_team_body(team, row, ranked, history, shown, cfg.public_url, school_line)
         return layout.page(team["name"], body, "leaderboard", head=head)
 
     @app.get("/team/{team_ref}/card.png")
