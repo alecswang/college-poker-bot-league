@@ -320,7 +320,7 @@ def render_team_body(team, board_row: dict | None, ranked_total: int, history: l
     if board_row and board_row.get("rank"):
         ci = f"&plusmn;{board_row['ci95']}" if board_row.get("ci95") is not None else ""
         stats.append(stat("Leaderboard", f"#{board_row['rank']} <small>of {ranked_total}</small>",
-                          f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, last {len(history) if len(history) < 3 else 3} nights"))
+                          f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, " + ("last night" if len(history) == 1 else f"last {min(len(history), 3)} nights")))
     elif board_row:
         stats.append(stat("Leaderboard", "Exhibition", "plays every night, unranked"))
     stats.append(stat(f"Night {last['night']}", f"#{last['rank']} <small>of {last['of']}</small>" if last["rank"] else "&ndash;",
@@ -362,7 +362,7 @@ img.card{display:block;width:100%;max-width:720px;height:auto;border:1px solid v
 .cardbtns button.btn{font-family:inherit}
 table.hist tr.cur td{background:#eef4f1}
 </style>"""
-    return (style + head + '<div class="stats">' + "".join(stats) + "</div>" + card +
+    return (head + style + '<div class="stats">' + "".join(stats) + "</div>" + card +
             '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Rank</th>'
             '<th class=n>mbb/hand</th><th class=n>Hands</th><th class=n>Faults</th><th></th></tr>' + "".join(rows) + "</table></div>"
             '<p class="soft" style="margin-top:14px">The leaderboard ranks bots on their last 3 nights; each night\'s rank here is that night on its own.</p>')
