@@ -71,7 +71,7 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
 </td></tr>
 <tr><td style="padding:22px 32px 26px 32px;font:15px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{more_html}</p>
-  {f'<p style="margin:0 0 12px 0"><a href="{e(team_url)}" style="color:{BLUE}">Your team page</a> has every night's results and your result card.</p>' if team_url else ''}
+  {f'<p style="margin:0 0 12px 0"><a href="{e(team_url)}" style="color:{BLUE}">Your team page</a> has every night&#x27;s results and your result card.</p>' if team_url else ''}
   <p style="margin:0 0 12px 0">{e(dates)}</p>
   <p style="margin:0 0 12px 0">Questions? Just reply to this email.</p>
   <p style="margin:0">Alex</p>
