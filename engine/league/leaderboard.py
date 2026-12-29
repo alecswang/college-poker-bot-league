@@ -70,7 +70,8 @@ def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: in
             i += 1
             a["rank"] = i
     return {"label": label, "window_nights": [n["id"] for n in win], "last_night": last["id"],
-            "nights": len(nights), "rows": out, "generated_at": time.time()}
+            "nights": len(nights), "rows": out, "generated_at": time.time(),
+            "updated_at": last["finished_at"] or last["started_at"]}
 
 
 def compute_night(store: Store, night_id: int, big_blind: int = 100) -> dict | None:
@@ -230,7 +231,7 @@ def render_body(board: dict) -> str:
                  "<a href=\"/register\">Sign up</a> and <a href=\"/submit\">upload a bot</a> to be on it.</td></tr>")
     nights = len(board.get("window_nights", []))
     return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>Leaderboard</h1>
-<p class="sub">Updated {updated(board["generated_at"])}</p>
+<p class="sub">Updated {updated(board.get("updated_at") or board["generated_at"])}</p>
 {board_tabs("teams")}
 {SEARCH if rows else ''}<div class="tablewrap"><table class="board"><tr><th>#</th><th>Team</th><th>School</th><th class=n>mbb/hand</th><th class=n>Last night</th>
 <th class=n>Season</th><th class=n>Hands</th><th class=n>VPIP / PFR</th><th class=n>Faults</th></tr>
@@ -453,7 +454,7 @@ document.querySelectorAll("button.sx").forEach(b => b.onclick = () => {
 });
 </script><div><table hidden>"""
     return f"""<span class="season">Preseason · Dec 28 – Jan 13</span><h1>School vs school</h1>
-<p class="sub">A school's score is the average of its top {top} bots; missing spots count as 0. Updated {updated(board["generated_at"])}</p>
+<p class="sub">A school's score is the average of its top {top} bots; missing spots count as 0. Updated {updated(board.get("updated_at") or board["generated_at"])}</p>
 {board_tabs("schools")}
 {SEARCH.replace("Find your team or school", "Find your school or team") if rows else ''}
 <div class="tablewrap"><table class="board"><tr><th>#</th><th>School</th><th class=n>Score <small>(top {top})</small></th>
