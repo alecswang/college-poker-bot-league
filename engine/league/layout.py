@@ -194,7 +194,7 @@ TRAIL_JS = """{
 }"""
 
 
-def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
+def render(title: str, inner: str, active: str = "", wide: bool = False, head: str = "") -> str:
     e = html.escape
     # Put the page title (and its intro line) on the felt band.
     m = re.match(r'\s*((?:<span class="season">.*?</span>\s*)?<h1>.*?</h1>(?:\s*<p class="sub">.*?</p>)?)', inner, re.S)
@@ -202,7 +202,7 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
         inner = f'<div class="feltband">{m.group(1)}</div>' + inner[m.end():]
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · College Poker Bot League</title>
-<link rel="icon" href="{SITE}/favicon.svg?v=2"><link rel="preconnect" href="https://fonts.googleapis.com">
+{head}<link rel="icon" href="{SITE}/favicon.svg?v=2"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>{NAV_CSS}
 {CSS}</style></head><body>{nav(active)}
@@ -211,5 +211,6 @@ def render(title: str, inner: str, active: str = "", wide: bool = False) -> str:
 </body></html>"""
 
 
-def page(title: str, inner: str, active: str = "", wide: bool = False, status_code: int = 200) -> HTMLResponse:
-    return HTMLResponse(render(title, inner, active, wide), status_code=status_code)
+def page(title: str, inner: str, active: str = "", wide: bool = False, status_code: int = 200,
+         head: str = "") -> HTMLResponse:
+    return HTMLResponse(render(title, inner, active, wide, head), status_code=status_code)

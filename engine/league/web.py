@@ -20,7 +20,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 
 from . import layout
 from .config import Config, load_config
-from .leaderboard import compute, compute_night, nights_list_html, render_body, render_night_body
+from .leaderboard import (compute, compute_night, nights_list_html, render_body, render_night_body, render_team_body,
+                          team_history, team_path)
 from .store import Store
 from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
@@ -72,6 +73,61 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                         "leaderboard", wide=True)
         board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
         return page("Leaderboard", render_body(board) + nights_list_html(store, cfg.data), "leaderboard", wide=True)
+
+    def _team_or_404(team_ref: str):
+        try:
+            tid = int(team_ref.split("-", 1)[0])
+        except ValueError:
+            raise HTTPException(404)
+        team = store.team(tid)
+        if not team or team["disabled"]:
+            raise HTTPException(404)
+        return team
+
+    def _shown(history, night):
+        if not history:
+            return None
+        if night is not None:
+            return next((h for h in history if h["night"] == night), None) or history[-1]
+        return history[-1]
+
+    @app.get("/team/{team_ref}", response_class=HTMLResponse)
+    def team_page(team_ref: str, night: int | None = None):
+        team = _team_or_404(team_ref)
+        history = team_history(store, team["id"], "nightly", cfg.game.big_blind)
+        board = compute(store, "nightly", cfg.nightly.rank_window_nights, cfg.game.big_blind)
+        row = next((r for r in board["rows"] if r["team_id"] == team["id"]), None)
+        ranked = sum(1 for r in board["rows"] if r.get("rank"))
+        shown = _shown(history, night)
+        path = team_path(team["id"], team["name"])
+        head = ""
+        if shown:
+            e = html.escape
+            q = f"?night={shown['night']}"
+            what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "exhibition")
+            title = f"{team['name']}: Night {shown['night']}, {what}"
+            desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} finished {what} on Night "
+                    f"{shown['night']} of the College Poker Bot League, {shown['mbb']:+.1f} mbb/hand.")
+            img = f"{cfg.public_url}{path}/card.png{q}"
+            head = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="College Poker Bot League">'
+                    f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
+                    f'<meta property="og:url" content="{e(cfg.public_url + path + q)}"><meta property="og:image" content="{e(img)}">'
+                    f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                    f'<meta name="twitter:card" content="summary_large_image"><meta name="description" content="{e(desc)}">'
+                    f'<link rel="canonical" href="{e(cfg.public_url + path + q)}">')
+        body = render_team_body(team, row, ranked, history, shown, cfg.public_url)
+        return layout.page(team["name"], body, "leaderboard", head=head)
+
+    @app.get("/team/{team_ref}/card.png")
+    def team_card(team_ref: str, night: int | None = None):
+        from .cards import card_png
+        team = _team_or_404(team_ref)
+        shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind), night)
+        if not shown:
+            raise HTTPException(404)
+        png = card_png(team=team["name"], school=team["school"] or "", night=shown["night"], rank=shown["rank"],
+                       of=shown["of"], mbb=shown["mbb"], when=shown["started_at"])
+        return Response(png, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
 
     def submit_form_html(msg: str = "") -> str:
         return f"""<h1>Upload your bot</h1>

@@ -191,6 +191,11 @@ def main(argv=None):
             p.add_argument("--top", type=int, default=32)
             p.add_argument("--from-label", default="nightly")
 
+    p = sub.add_parser("results-email", help="daily results email for a night (dry run unless --send or --auto)")
+    p.add_argument("--night", type=int, help="night id (default: latest finished)")
+    p.add_argument("--send", action="store_true", help="send now")
+    p.add_argument("--auto", action="store_true", help="what the 9 AM timer runs: sends only if results_email_auto is on")
+    p.add_argument("--only", type=int, nargs="*", help="only these team ids")
     p = sub.add_parser("export-logs", help="write the public hand-log zip for a night (download button on the leaderboard)")
     p.add_argument("night", type=int)
     p = sub.add_parser("leaderboard")
@@ -357,6 +362,9 @@ def main(argv=None):
                 print(f"hand logs: {export_night(store, cfg.data, nid)}")
             except Exception as e:   # never let the log export spoil a finished night
                 print(f"hand log export failed: {e!r}")
+    elif a.cmd == "results-email":
+        from .results_email import run
+        print(run(store, cfg, a.night, a.send, a.auto, a.only))
     elif a.cmd == "export-logs":
         from .publiclogs import export_night
         print(export_night(store, cfg.data, a.night))

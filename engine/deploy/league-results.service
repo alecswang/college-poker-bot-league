@@ -1,0 +1,9 @@
+[Unit]
+Description=Poker bot league daily results email (sends only if results_email_auto is true)
+
+[Service]
+Type=oneshot
+User=league
+WorkingDirectory=/srv/league/engine
+Environment=LEAGUE_CONFIG=/srv/league/config.json
+ExecStart=/srv/league/venv/bin/python -m league results-email --auto

@@ -85,6 +85,8 @@ class Config:
     extra_school_domains: list = field(default_factory=list)  # more accepted domains, e.g. ["utoronto.ca"]
     public_registration: bool = True   # signup page at /register (closes with submission.closes_at)
     registration_code: str = ""   # if set (and public registration is on), teams need this code
+    results_email_auto: bool = False   # 9 AM PT timer sends the daily results email only when true
+    results_email_team_link: bool = False  # add a "Your team page" line to the results email
     notify_email: str = ""        # organizer address that gets a short email on every new signup; empty = off
     admin_token: str = ""         # secret for /api/admin/* (the form script sends it); empty = admin API off
     site_url: str = "https://pokerbotleague.com"

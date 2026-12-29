@@ -65,9 +65,10 @@ docker build -q -f "$APP/engine/deploy/runner.Dockerfile" -t pokerbot-runner:lat
 
 echo "== services"
 cp "$APP/engine/deploy/league-web.service" "$APP/engine/deploy/league-nightly.service" \
-   "$APP/engine/deploy/league-nightly.timer" /etc/systemd/system/
+   "$APP/engine/deploy/league-nightly.timer" "$APP/engine/deploy/league-results.service" \
+   "$APP/engine/deploy/league-results.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now league-web.service league-nightly.timer
+systemctl enable --now league-web.service league-nightly.timer league-results.timer
 systemctl restart league-web.service
 
 echo "== HTTPS for $DOMAIN"

@@ -1,0 +1,79 @@
+"""Team pages, leaderboard search, result cards and the daily results email."""
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).parent))
+from fake_league import fake_league  # noqa: E402
+
+from league import results_email  # noqa: E402
+from league.config import Config  # noqa: E402
+from league.web import create_app  # noqa: E402
+
+
+def _app(tmp_path, **kw):
+    store, ids = fake_league(tmp_path, **kw)
+    cfg = Config()
+    cfg.data_dir = str(tmp_path)
+    return store, ids, cfg, TestClient(create_app(cfg, run_worker=False))
+
+
+def test_leaderboard_has_search_and_team_links(tmp_path):
+    store, ids, cfg, c = _app(tmp_path)
+    r = c.get("/")
+    assert r.status_code == 200 and 'id="find"' in r.text
+    assert f'href="/team/{ids[0]}-team-0"' in r.text and 'data-q="team 0 school 0"' in r.text
+
+
+def test_team_page_card_and_preview_tags(tmp_path):
+    store, ids, cfg, c = _app(tmp_path, exhibition=(2,))
+    r = c.get(f"/team/{ids[0]}-anything")
+    assert r.status_code == 200
+    assert "Night 2" in r.text and "Every night" in r.text
+    assert f'og:image" content="https://league.pokerbotleague.com/team/{ids[0]}-team-0/card.png?night=2"' in r.text
+    assert "linkedin.com/sharing/share-offsite" in r.text
+    png = c.get(f"/team/{ids[0]}/card.png?night=1")
+    assert png.status_code == 200 and png.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert c.get(f"/team/{ids[2]}").status_code == 200          # exhibition team still has a page
+    assert c.get("/team/999").status_code == 404 and c.get("/team/x").status_code == 404
+
+
+def test_withdrawn_team_has_no_page_and_unplayed_team_says_so(tmp_path):
+    store, ids, cfg, c = _app(tmp_path, disabled=(3,))
+    assert c.get(f"/team/{ids[3]}").status_code == 404
+    tid, _ = store.register_team("Fresh", "S", "f@s.edu", [{"name": "F", "email": "f@s.edu"}])
+    r = c.get(f"/team/{tid}")
+    assert r.status_code == 200 and "No games yet" in r.text
+    assert c.get(f"/team/{tid}/card.png").status_code == 404
+
+
+def test_results_batch_skips_exhibition_optout_and_withdrawn(tmp_path):
+    store, ids, cfg, c = _app(tmp_path, teams=8, exhibition=(1,), optout=(2,), disabled=(3,))
+    b = results_email.build_batch(store, cfg)
+    assert b["night"] == 2
+    sent_to = {m["team_id"] for m in b["emails"]}
+    assert ids[1] not in sent_to and ids[2] not in sent_to and ids[3] not in sent_to
+    assert {s["why"] for s in b["skipped"]} == {"exhibition (unranked)", "stopped emails"}   # withdrawn: not on the board
+    ranks = sorted(m["rank"] for m in b["emails"])
+    of = b["emails"][0]["of"]
+    assert of == 6 and len(ranks) == 5                     # 8 teams - withdrawn - exhibition = 6 ranked; one opted out
+    m = next(m for m in b["emails"] if m["team_id"] == ids[5])
+    assert m["subject"].startswith("Night 2 results: Team 5 finished #") and m["cc"] == ["s5@school2.edu"]
+    assert "Hi Pat5 and Sam5," in m["text"] and f"of {of} on Night 2" in m["html"]
+    assert "unsubscribe?t=" in m["html"]
+
+
+def test_results_auto_is_off_by_default_and_never_sends_twice(tmp_path, monkeypatch):
+    store, ids, cfg, c = _app(tmp_path)
+    sent = []
+    monkeypatch.setattr(results_email, "send", lambda cfg, to, *a: sent.append(to))
+    monkeypatch.setattr(results_email, "mail_enabled", lambda cfg: True)
+    out = results_email.run(store, cfg, auto=True)
+    assert "automatic sending is off" in out and not sent
+    assert (cfg.data / "results_preview" / "night_2" / "sample.html").exists()
+    cfg.results_email_auto = True
+    out = results_email.run(store, cfg, auto=True, max_age_hours=1e9)
+    assert "sent 8, failed 0" in out and len(sent) == 8
+    out = results_email.run(store, cfg, auto=True, max_age_hours=1e9)
+    assert "0 to send" in out and len(sent) == 8
