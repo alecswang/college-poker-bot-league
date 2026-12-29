@@ -96,21 +96,44 @@ def compute_night(store: Store, night_id: int, big_blind: int = 100) -> dict | N
 
 
 def nights_list_html(store: Store, data_dir: Path, label: str = "nightly", current: int | None = None) -> str:
-    """Every finished night, newest first, each with its own standings and a download button."""
+    """Every finished night, newest first: a row with its own standings link and its hand-log download."""
     e = html.escape
-    items = []
+    rows = []
     for n in reversed([n for n in store.nights(label) if n["status"].startswith("done")]):
         when = time.strftime("%b %d", time.gmtime(n["started_at"])) if n["started_at"] else ""
         z = Path(data_dir) / "public" / "logs" / f"night_{n['id']}.zip"
-        dl = (f' <a class="btn" href="/logs/night_{n["id"]}.zip">Download hands ({z.stat().st_size / 1e6:.1f} MB)</a>'
-              if z.exists() else '')
-        name = f"Night {n['id']} &middot; {e(when)}"
-        link = f"<b>{name}</b>" if n["id"] == current else f'<a href="/?night={n["id"]}">{name}</a>'
-        items.append(f"<li>{link}{dl}</li>")
-    if not items:
+        dl = (f'<a class="dl" href="/logs/night_{n["id"]}.zip" download>'
+              '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M3 13h10" '
+              'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+              f'Hand logs <span>{z.stat().st_size / 1e6:.1f} MB</span></a>' if z.exists()
+              else '<span class="dl off">Hand logs coming soon</span>')
+        title = f'<span class="nt">Night {n["id"]}</span><span class="nd">{e(when)}</span>'
+        if n["id"] == current:
+            left = f'<span class="nl cur">{title}<span class="tag">Viewing</span></span>'
+        else:
+            left = f'<a class="nl" href="/?night={n["id"]}">{title}<span class="go">Standings &rarr;</span></a>'
+        rows.append(f"<li>{left}{dl}</li>")
+    if not rows:
         return ""
-    return ('<h2>Past nights</h2><p class="sub">Standings for each night on its own, and every table\'s '
-            'full hand history with all cards.</p><ul class="list">' + "".join(items) + "</ul>")
+    style = """<style>
+ul.nights{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line);max-width:640px}
+ul.nights li{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;
+padding:14px 2px;border-bottom:1px solid var(--line)}
+ul.nights .nl{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);white-space:nowrap}
+ul.nights .nt{font:700 18px/1.2 'Times New Roman',Tinos,Times,serif}
+ul.nights .nd{color:var(--soft);font-size:15px}
+ul.nights .go{color:var(--blue);font-weight:600;font-size:15px}
+ul.nights a.nl:hover .go{text-decoration:underline}
+ul.nights .tag{font-size:13px;font-weight:600;color:#fff;background:var(--blue);padding:2px 8px;border-radius:999px}
+ul.nights .dl{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--blue);
+text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+ul.nights a.dl:hover{border-color:var(--blue);background:#eef4f1}
+ul.nights .dl svg{width:15px;height:15px}
+ul.nights .dl span{color:var(--soft);font-weight:400}
+ul.nights .dl.off{color:var(--soft);font-weight:400;border-style:dashed}
+</style>"""
+    return (style + '<h2>Past nights</h2><p class="sub">Standings for each night on its own, and every table\'s '
+            'full hand history with all cards.</p><ul class="nights">' + "".join(rows) + "</ul>")
 
 
 def render_night_body(night: dict) -> str:
