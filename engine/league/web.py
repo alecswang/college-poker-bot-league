@@ -16,12 +16,13 @@ import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from . import layout
 from .config import Config, load_config
 from .leaderboard import (compute, compute_night, compute_schools, nights_list_html, render_body, render_night_body,
-                          render_schools_body, render_team_body, team_history, team_path)
+                          render_schools_body, render_team_body, team_history, team_path, find_team,
+                          team_versions)
 from .store import Store
 from .mailer import send_token_email
 from .submissions import SubmissionError, accept, process_pending
@@ -75,14 +76,10 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
         return page("Leaderboard", render_body(board) + nights_list_html(store, cfg.data), "leaderboard", wide=True)
 
     def _team_or_404(team_ref: str):
-        try:
-            tid = int(team_ref.split("-", 1)[0])
-        except ValueError:
-            raise HTTPException(404)
-        team = store.team(tid)
+        team, moved = find_team(store, team_ref)
         if not team or team["disabled"]:
             raise HTTPException(404)
-        return team
+        return team, moved
 
     def _shown(history, night):
         if not history:
@@ -98,7 +95,9 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
 
     @app.get("/team/{team_ref}", response_class=HTMLResponse)
     def team_page(team_ref: str, night: int | None = None):
-        team = _team_or_404(team_ref)
+        team, moved = _team_or_404(team_ref)
+        if moved:
+            return RedirectResponse(moved + (f"?night={int(night)}" if night is not None else ""), status_code=301)
         history = team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights)
         board = compute(store, "nightly", cfg.nightly.board_window_nights, cfg.game.big_blind)
         row = next((r for r in board["rows"] if r["team_id"] == team["id"]), None)
@@ -110,26 +109,31 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
             e = html.escape
             q = f"?night={shown['night']}"
             what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "exhibition")
-            title = f"{team['name']}: {what} after Night {shown['night']}"
-            desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} is {what} on the College Poker "
-                    f"Bot League leaderboard after Night {shown['night']}, {shown['mbb']:+.1f} mbb/hand.")
+            title = f"{team['name']}: {what} after Night {shown['night']} · College Poker Bot League"
+            desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} is {what} after Night "
+                    f"{shown['night']}, {shown['mbb']:+.1f} mbb/hand. Student-built poker bots play each other every night.")
             img = f"{cfg.public_url}{path}/card.png{q}"
+            alt = f"{team['name']} result card: {what} after Night {shown['night']}"
             head = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="College Poker Bot League">'
                     f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
                     f'<meta property="og:url" content="{e(cfg.public_url + path + q)}"><meta property="og:image" content="{e(img)}">'
                     f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-                    f'<meta name="twitter:card" content="summary_large_image"><meta name="description" content="{e(desc)}">'
+                    f'<meta property="og:image:alt" content="{e(alt)}">'
+                    f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">'
+                    f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">'
+                    f'<meta name="twitter:image:alt" content="{e(alt)}"><meta name="description" content="{e(desc)}">'
                     f'<link rel="canonical" href="{e(cfg.public_url + path + q)}">')
         schools = compute_schools(store, board)
         mine = next((x for x in schools if team["id"] in x["team_ids"]), None)
         school_line = (f"{mine['school']}: #{mine['rank']} of {len(schools)} schools" if mine else "")
-        body = render_team_body(team, row, ranked, history, shown, cfg.public_url, school_line)
+        body = render_team_body(team, row, ranked, history, shown, cfg.public_url, school_line,
+                                versions=team_versions(store, team["id"]))
         return layout.page(team["name"], body, "leaderboard", head=head)
 
     @app.get("/team/{team_ref}/card.png")
     def team_card(team_ref: str, night: int | None = None):
         from .cards import card_png
-        team = _team_or_404(team_ref)
+        team, _ = _team_or_404(team_ref)
         shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights), night)
         if not shown:
             raise HTTPException(404)

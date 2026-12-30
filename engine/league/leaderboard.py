@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -37,6 +38,7 @@ def _agg(rows, big_blind: int) -> dict:
 def compute(store: Store, label: str = "nightly", window: int = 3, big_blind: int = 100,
             upto: int | None = None) -> dict:
     """The leaderboard; with `upto`, the leaderboard as it stood right after that night."""
+    refresh_slugs(store)
     nights = [n for n in store.nights(label) if n["status"].startswith("done") and (upto is None or n["id"] <= upto)]
     if not nights:
         return {"label": label, "nights": [], "rows": [], "generated_at": time.time()}
@@ -288,7 +290,9 @@ def night_entry(night: dict, team_id: int) -> dict | None:
             return {"night": night["night"], "started_at": night["started_at"], "rank": a.get("rank"), "of": ranked,
                     "mbb": a["mbb_per_hand"], "ci95": a["ci95"], "night_mbb": a["last_night"],
                     "window": night["window"], "exhibition": a.get("exhibition", False),
-                    "team": a["team"], "school": a["school"]}
+                    "team": a["team"], "school": a["school"], "hands": a.get("hands", 0),
+                    "vpip": a.get("vpip", 0), "pfr": a.get("pfr", 0),
+                    "faults": a.get("timeouts", 0) + a.get("invalid", 0) + a.get("crashes", 0)}
     return None
 
 
@@ -303,79 +307,164 @@ def slug(name: str) -> str:
     return s[:60] or "team"
 
 
+_SLUG_IDS: dict[str, list[int]] = {}
+
+
+def refresh_slugs(store: Store) -> None:
+    """Remember which team names share a slug, so team_path can tell them apart. Team links are the
+    name alone (no signup number); only a team whose name slugs the same as an older team's gets a
+    short suffix."""
+    ids: dict[str, list[int]] = {}
+    with store.conn() as c:
+        for tid, name in c.execute("SELECT id, name FROM teams ORDER BY id"):
+            ids.setdefault(slug(name), []).append(tid)
+    _SLUG_IDS.clear()
+    _SLUG_IDS.update(ids)
+
+
+def team_ref(team_id: int, name: str) -> str:
+    s = slug(name)
+    same = _SLUG_IDS.get(s) or []
+    if len(same) > 1 and int(team_id) != same[0]:
+        import hashlib
+        s += "-" + hashlib.sha1(f"league-team-{int(team_id)}".encode()).hexdigest()[:5]
+    return s
+
+
 def team_path(team_id: int, name: str) -> str:
-    return f"/team/{int(team_id)}-{slug(name)}"
+    return f"/team/{team_ref(team_id, name)}"
+
+
+def find_team(store: Store, ref: str):
+    """(team, redirect_path). A current link gives the team and None; an old /team/<id>-<slug> link
+    gives the team and the path to redirect to; anything else gives (None, None)."""
+    refresh_slugs(store)
+    ref = (ref or "").lower()
+    with store.conn() as c:
+        teams = c.execute("SELECT id, name FROM teams").fetchall()
+    for tid, name in teams:
+        if team_ref(tid, name) == ref:
+            return store.team(tid), None
+    m = re.match(r"^(\d+)(?:-|$)", ref)
+    if m:
+        team = store.team(int(m.group(1)))
+        if team:
+            return team, team_path(team["id"], team["name"])
+    return None, None
+
+
+def team_versions(store: Store, team_id: int) -> list[dict]:
+    """The team's bot versions that passed their checks, oldest first, with the nights each one played."""
+    with store.conn() as c:
+        subs = c.execute("SELECT id, created_at, status FROM submissions WHERE team_id=? "
+                         "AND status IN ('active','replaced') ORDER BY created_at", (team_id,)).fetchall()
+        played: dict[int, set] = {}
+        for sid, nid in c.execute("SELECT DISTINCT r.submission_id, r.night_id FROM results r JOIN nights n "
+                                  "ON n.id=r.night_id WHERE r.team_id=? AND n.label='nightly'", (team_id,)):
+            played.setdefault(sid, set()).add(nid)
+    return [{"version": i, "id": sid, "uploaded": at, "current": st == "active",
+             "nights": sorted(played.get(sid, ()))} for i, (sid, at, st) in enumerate(subs, 1)]
+
+
+def _nights_text(nights: list[int]) -> str:
+    if not nights:
+        return "Not played yet"
+    runs, start, prev = [], nights[0], nights[0]
+    for n in nights[1:] + [None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        runs.append(f"{start}" if start == prev else f"{start}\u2013{prev}")
+        if n is not None:
+            start = prev = n
+    return ("Night " if len(nights) == 1 else "Nights ") + ", ".join(runs)
+
+
+def _pt(ts: float, fmt: str = "%b %-d") -> str:
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    return datetime.fromtimestamp(ts, timezone.utc).astimezone(ZoneInfo("America/Los_Angeles")).strftime(fmt)
 
 
 def render_team_body(team, board_row: dict | None, ranked_total: int, history: list[dict], shown: dict | None,
-                     public_url: str, school_line: str = "") -> str:
-    """One team's page: where it stands, its result card to share, and every night it has played."""
+                     public_url: str, school_line: str = "", versions: list[dict] | None = None) -> str:
+    """One team's own page: its result card to share first, then a few numbers, its nights and its bot versions."""
     from urllib.parse import quote
     e = html.escape
     name, school = team["name"], team["school"] or ""
     path = team_path(team["id"], name)
-    head = (f'<span class="season">Preseason · Dec 28 – Jan 13</span><h1>{e(name)}</h1>'
-            f'<p class="sub">{e(school) + " · " if school else ""}<a href="/?q={quote(name)}">Leaderboard</a> · '
-            f'<a href="/schools">School standings</a></p>')
+    versions = versions or []
+    head = (f'<span class="season">College Poker Bot League · Preseason</span><h1>{e(name)}</h1>'
+            + (f'<p class="sub">{e(school)}</p>' if school else ""))
     if not history:
         return head + ('<p>No games yet. Every team with a bot that passed its checks plays each night at 2 AM PT, '
                        'and its results show here the next morning.</p>'
                        '<p><a class="btn main" href="/submit">Upload your bot</a><a class="btn" href="/">Leaderboard</a></p>')
-
-    def stat(label, value, note=""):
-        return (f'<div class="st"><div class="sl">{e(label)}</div><div class="sv">{value}</div>'
-                f'{f"<div class=sn>{note}</div>" if note else ""}</div>')
-    last = history[-1]
-    stats = []
-    if board_row and board_row.get("rank"):
-        ci = f"&plusmn;{board_row['ci95']}" if board_row.get("ci95") is not None else ""
-        stats.append(stat("Leaderboard", f"#{board_row['rank']} <small>of {ranked_total}</small>",
-                          f"{board_row['mbb_per_hand']:+.1f} mbb/hand {ci}, " + (f"Night {last['night']}" if last["window"] == 1 else f"last {last['window']} nights")))
-    elif board_row:
-        stats.append(stat("Leaderboard", "Exhibition", "plays every night, unranked"))
-    if last["night_mbb"] is not None and last["window"] > 1:
-        stats.append(stat(f"Night {last['night']} alone", f"{last['night_mbb']:+.1f}", "mbb/hand that night"))
-    if school_line:
-        sch, _, pos = school_line.rpartition(": ")
-        stats.append(stat("School", e(pos.split(" of ")[0]) + f" <small>of {e(pos.split(' of ')[1])}</small>",
-                          f'<a href="/schools?q={quote(sch)}">{e(sch)}</a>'))
-    stats.append(stat("Nights played", str(sum(1 for h in history if h["night_mbb"] is not None))))
-
+    style = """<style>
+img.card{display:block;width:100%;max-width:760px;height:auto;border:1px solid var(--line);margin:18px 0 12px}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.share .btn{margin:0}.share button.btn{font-family:inherit}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:28px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.fact{padding:14px 14px 14px 0}
+.fl{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
+.fv{font:700 26px/1.2 'Times New Roman',Tinos,Times,serif;margin-top:4px;white-space:nowrap}.fv small{font:500 15px 'Instrument Sans',system-ui,sans-serif;color:var(--soft)}
+table.hist tr.cur td{background:#eef4f1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green,#1f5f45);border:1px solid currentColor;padding:1px 6px;margin-left:6px}
+p.about{color:var(--soft);font-size:15px;margin-top:26px}
+</style>"""
     card = ""
     if shown:
         q = f"?night={shown['night']}"
         page_url = f"{public_url}{path}{q}"
         img = f"{path}/card.png{q}"
+        what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "an exhibition bot")
+        post = f"{name} is {what} after Night {shown['night']} of the College Poker Bot League."
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
-        card = f"""<h2>Result card after Night {shown['night']}</h2>
-<p class="sub">A picture of this result. Links to this page show it as their preview.</p>
-<img class="card" src="{img}" width="1200" height="630" alt="{e(name)}: Night {shown['night']}, {('#' + str(shown['rank']) + ' of ' + str(shown['of'])) if shown['rank'] else 'exhibition'}, {shown['mbb']:+.1f} mbb/hand">
-<p class="cardbtns"><a class="btn main" href="{e(li)}" target="_blank" rel="noopener">Share on LinkedIn</a><a class="btn" href="{img}" download="{e(slug(name))}-night-{shown['night']}.png">Download image</a><button class="btn" type="button" id="copylink" data-url="{e(page_url)}">Copy link</button></p>
-<script>document.getElementById("copylink").onclick=async ev=>{{try{{await navigator.clipboard.writeText(ev.target.dataset.url);ev.target.textContent="Link copied"}}catch(_){{prompt("Copy this link",ev.target.dataset.url)}}}}</script>"""
+        xs = "https://x.com/intent/tweet?text=" + quote(post, safe="") + "&url=" + quote(page_url, safe="")
+        alt = f"{name}: Night {shown['night']}, {what}, {shown['mbb']:+.1f} mbb/hand"
+        card = (f'<img class="card" src="{img}" width="1200" height="630" alt="{e(alt)}">'
+                f'<div class="share"><a class="btn main" href="{e(li)}" target="_blank" rel="noopener">Share on LinkedIn</a>'
+                f'<a class="btn" href="{e(xs)}" target="_blank" rel="noopener">Share on X</a>'
+                f'<a class="btn" href="{img}" download="{e(slug(name))}-night-{shown["night"]}.png">Download</a>'
+                f'<button class="btn" type="button" id="copylink" data-url="{e(page_url)}">Copy link</button></div>'
+                '<script>document.getElementById("copylink").onclick=async ev=>{try{await navigator.clipboard.writeText(ev.target.dataset.url);'
+                'ev.target.textContent="Link copied"}catch(_){prompt("Copy this link",ev.target.dataset.url)}}</script>')
+
+    def fact(label, value):
+        return f'<div class="fact"><div class="fl">{e(label)}</div><div class="fv">{value}</div></div>'
+    s = shown or history[-1]
+    facts = [fact(f"Night {s['night']}", (f"#{s['rank']} <small>of {s['of']}</small>" if s["rank"] else "Exhibition")),
+             fact("Score", f"{s['mbb']:+.1f} <small>mbb/hand</small>")]
+    if school_line:
+        _, _, pos = school_line.rpartition(": ")
+        a, _, b = pos.partition(" of ")
+        facts.append(fact("School", f"{e(a)} <small>of {e(b.replace(' schools', ''))}</small>"))
+    facts.append(fact("Hands played", f"{sum(h.get('hands', 0) for h in history):,}"))
 
     rows = []
-    multi = any(h["window"] > 1 for h in history)
     for h in reversed(history):
-        when = time.strftime("%b %d", time.gmtime(h["started_at"])) if h["started_at"] else ""
         cur = shown and h["night"] == shown["night"]
-        rows.append(f"<tr{' class=cur' if cur else ''}><td><a href=\"/?night={h['night']}\">Night {h['night']}</a></td><td>{e(when)}</td>"
+        beat = (h["of"] - h["rank"]) if h["rank"] else None
+        rows.append(f"<tr{' class=cur' if cur else ''}><td>Night {h['night']} <small>{e(_pt(h['started_at'])) if h['started_at'] else ''}</small></td>"
                     f"<td class=n>{('#' + str(h['rank']) + ' <small>of ' + str(h['of']) + '</small>') if h['rank'] else '&ndash;'}</td>"
-                    f"<td class=n><b>{h['mbb']:+.1f}</b> <small>{('&plusmn;' + str(h['ci95'])) if h['ci95'] is not None else ''}</small></td>"
-                    + (f"<td class=n>{_fmt(h['night_mbb']) or '&ndash;'}</td>" if multi else "") +
+                    f"<td class=n><b>{h['mbb']:+.1f}</b></td>"
+                    f"<td class=n>{beat if beat is not None else '&ndash;'}</td>"
+                    f"<td class=n>{h.get('hands', 0):,}</td>"
                     f"<td><a href=\"{path}?night={h['night']}\">Card</a></td></tr>")
-    style = """<style>
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
-.st{border:2px solid var(--ink);padding:14px 16px}
-.sl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.sv{font:700 34px/1.15 'Times New Roman',Tinos,Times,serif;margin-top:6px}.sv small{font:500 17px 'Instrument Sans',system-ui,sans-serif;color:var(--soft)}
-.sn{color:var(--soft);font-size:15px;margin-top:2px}
-img.card{display:block;width:100%;max-width:720px;height:auto;border:1px solid var(--line);margin:8px 0 14px}
-.cardbtns button.btn{font-family:inherit}
-table.hist tr.cur td{background:#eef4f1}
-</style>"""
-    return (head + style + '<div class="stats">' + "".join(stats) + "</div>" + card +
-            '<h2>Every night</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th>Date</th><th class=n>Rank</th>'
-            '<th class=n>mbb/hand</th>' + ('<th class=n>That night</th>' if multi else '') + '<th></th></tr>' + "".join(rows) + "</table></div>")
+    nights_html = ('<h2>Nights</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th class=n>Rank</th>'
+                   '<th class=n>mbb/hand</th><th class=n>Bots beaten</th><th class=n>Hands</th><th></th></tr>'
+                   + "".join(rows) + "</table></div>")
+    vers_html = ""
+    if versions:
+        vrows = "".join(f"<tr><td>Version {v['version']}{' <span class=tag>Playing</span>' if v['current'] else ''}</td>"
+                        f"<td>{e(_pt(v['uploaded']))}</td><td>{e(_nights_text(v['nights']))}</td></tr>"
+                        for v in reversed(versions))
+        vers_html = ('<h2>Bot versions</h2><div class="tablewrap"><table class="hist"><tr><th>Version</th><th>Uploaded</th>'
+                     '<th>Played</th></tr>' + vrows + "</table></div>")
+    hpn = f" {s['hands']:,} hands a night," if s.get("hands") else ""
+    about = (f'<p class="about">Bots play 6-max No-Limit Hold\'em against each other every night at 2 AM PT,{hpn} with seats '
+             'rotated so every bot plays every seat on the same cards. Scores are in mbb/hand, thousandths of a big blind won per hand. '
+             '<a href="/">Leaderboard</a> · <a href="https://pokerbotleague.com/rules/">Rules</a></p>')
+    return head + style + card + '<div class="facts">' + "".join(facts) + "</div>" + nights_html + vers_html + about
 
 
 # ---------- school vs school: each school's top 3 ranked bots, averaged (empty slots count as 0) ----------

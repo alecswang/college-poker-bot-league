@@ -23,29 +23,46 @@ def test_leaderboard_has_search_and_team_links(tmp_path):
     store, ids, cfg, c = _app(tmp_path)
     r = c.get("/")
     assert r.status_code == 200 and 'id="find"' in r.text
-    assert f'href="/team/{ids[0]}-team-0"' in r.text and 'data-q="team 0 school 0"' in r.text
+    assert 'href="/team/team-0"' in r.text and 'data-q="team 0 school 0"' in r.text
+    assert f'href="/team/{ids[0]}-' not in r.text            # links don't show the signup number
 
 
 def test_team_page_card_and_preview_tags(tmp_path):
     store, ids, cfg, c = _app(tmp_path, exhibition=(2,))
-    r = c.get(f"/team/{ids[0]}-anything")
+    r = c.get("/team/team-0")
     assert r.status_code == 200
-    assert "Night 2" in r.text and "Every night" in r.text
-    assert f'og:image" content="https://league.pokerbotleague.com/team/{ids[0]}-team-0/card.png?night=2"' in r.text
-    assert "linkedin.com/sharing/share-offsite" in r.text
-    png = c.get(f"/team/{ids[0]}/card.png?night=1")
+    assert "Night 2" in r.text and "Bot versions" not in r.text and "Every night" not in r.text
+    assert r.text.index('img class="card"') < r.text.index('class="facts"')   # the card comes first
+    assert 'og:image" content="https://league.pokerbotleague.com/team/team-0/card.png?night=2"' in r.text
+    assert 'twitter:card" content="summary_large_image"' in r.text and 'twitter:image" content=' in r.text
+    assert "linkedin.com/sharing/share-offsite" in r.text and "x.com/intent/tweet" in r.text
+    old = c.get(f"/team/{ids[0]}-team-0?night=1", follow_redirects=False)   # links already sent keep working
+    assert old.status_code == 301 and old.headers["location"] == "/team/team-0?night=1"
+    assert c.get(f"/team/{ids[0]}", follow_redirects=False).headers["location"] == "/team/team-0"
+    png = c.get("/team/team-0/card.png?night=1")
     assert png.status_code == 200 and png.content[:8] == b"\x89PNG\r\n\x1a\n"
-    assert c.get(f"/team/{ids[2]}").status_code == 200          # exhibition team still has a page
+    assert c.get("/team/team-2").status_code == 200          # exhibition team still has a page
     assert c.get("/team/999").status_code == 404 and c.get("/team/x").status_code == 404
 
 
 def test_withdrawn_team_has_no_page_and_unplayed_team_says_so(tmp_path):
     store, ids, cfg, c = _app(tmp_path, disabled=(3,))
-    assert c.get(f"/team/{ids[3]}").status_code == 404
+    assert c.get("/team/team-3").status_code == 404
     tid, _ = store.register_team("Fresh", "S", "f@s.edu", [{"name": "F", "email": "f@s.edu"}])
-    r = c.get(f"/team/{tid}")
+    r = c.get("/team/fresh")
     assert r.status_code == 200 and "No games yet" in r.text
-    assert c.get(f"/team/{tid}/card.png").status_code == 404
+    assert c.get("/team/fresh/card.png").status_code == 404
+
+
+def test_names_that_slug_alike_get_distinct_links(tmp_path):
+    from league.leaderboard import find_team, refresh_slugs, team_path
+    store, ids, cfg, c = _app(tmp_path)
+    a, _ = store.register_team("Ace High", "S", "a@s.edu", [{"name": "A", "email": "a@s.edu"}])
+    b, _ = store.register_team("ace-high!", "S", "b@s.edu", [{"name": "B", "email": "b@s.edu"}])
+    refresh_slugs(store)
+    pa, pb = team_path(a, "Ace High"), team_path(b, "ace-high!")
+    assert pa == "/team/ace-high" and pb.startswith("/team/ace-high-") and pa != pb
+    assert find_team(store, pa[6:])[0]["id"] == a and find_team(store, pb[6:])[0]["id"] == b
 
 
 def test_results_batch_skips_exhibition_optout_and_withdrawn(tmp_path):
@@ -80,7 +97,7 @@ def test_results_auto_is_off_by_default_and_never_sends_twice(tmp_path, monkeypa
 
 
 def test_school_board_top3_average_with_empty_slots_as_zero(tmp_path):
-    from league.leaderboard import compute, compute_schools
+    from league.leaderboard import compute, compute_schools, team_path
     store, ids, cfg, c = _app(tmp_path, teams=9, exhibition=(2,))
     board = compute(store)
     schools = compute_schools(store, board)
@@ -90,7 +107,7 @@ def test_school_board_top3_average_with_empty_slots_as_zero(tmp_path):
     assert s2["score"] == round(sum(a["mbb_per_hand"] for a in s2["counted"]) / 3, 1)
     assert [s["rank"] for s in schools] == [1, 2, 3]
     r = c.get("/schools")
-    assert r.status_code == 200 and "School vs school" in r.text and f"/team/{s2['best']['team_id']}-" in r.text
+    assert r.status_code == 200 and "School vs school" in r.text and team_path(s2['best']['team_id'], s2['best']['team']) in r.text
 
 
 def test_email_and_card_ranks_match_the_public_leaderboard(tmp_path):
