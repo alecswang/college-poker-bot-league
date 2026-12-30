@@ -281,7 +281,7 @@ My team token is in the LEAGUE_TOKEN environment variable. If it isn&#x27;t set,
     <ul>
       <li>You can also use <code>on_start</code>, <code>on_hand_start</code> and <code>on_hand_end</code> to keep notes between hands. <code>on_hand_end</code> shows everyone's cards that reached showdown.</li>
       <li>Print debug output to stderr only: <code>print(x, file=sys.stderr)</code>. stdout is how your bot talks to the engine.</li>
-      <li>You can import the Python standard library, <code>numpy</code> and <code>pokerkit</code>.</li>
+      <li>You can import the Python standard library, <code>numpy</code> and <code>pokerkit</code>. A library you compiled yourself is allowed only with its C, C++ or Rust source in the same zip, built for Linux x86-64.</li>
       <li>If your <code>act()</code> throws an error, the SDK checks or folds for you and keeps going.</li>
     </ul>
     <h3>Strategy options</h3>

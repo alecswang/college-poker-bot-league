@@ -17,6 +17,7 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 W, H = 1200, 630
 FELT, FELT_DARK, RED, WHITE = (13, 92, 67), (11, 42, 33), (200, 38, 44), (255, 255, 255)
 SOFT = (205, 224, 215)
+BG, MUTED, LINE = (14, 58, 45), (160, 193, 180), (64, 106, 92)
 
 
 @lru_cache(maxsize=None)
@@ -51,51 +52,45 @@ def _logo(size: int) -> Image.Image:
 
 def render_card(team: str, school: str, night: int, rank: int | None, of: int, mbb: float,
                 when: float | None = None, season: str = "Preseason") -> bytes:
-    im = Image.new("RGB", (W, H), FELT)
+    """A quiet, solid felt-green card: the team's name first, then its rank and score. One thin red
+    accent; everything else white or muted."""
+    im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    # felt: a soft darker edge so the middle reads as the table
-    for i in range(60):
-        a = i / 60
-        c = tuple(int(FELT_DARK[j] + (FELT[j] - FELT_DARK[j]) * a) for j in range(3))
-        d.rectangle([i, i, W - 1 - i, H - 1 - i], outline=c)
-    d.rectangle([0, 0, W, 14], fill=RED)
+    x0, right = 80, W - 80
 
-    x0 = 80
-    logo = _logo(64)
+    logo = _logo(44)
     im.paste(logo, (x0, 62), logo)
-    d.text((x0 + 82, 94), "College Poker Bot League", font=serif(38), fill=WHITE, anchor="lm")
-
+    d.text((x0 + 60, 84), "College Poker Bot League", font=serif(30), fill=WHITE, anchor="lm")
     date = time.strftime("%b %-d", time.gmtime(when)) if when else ""
-    pill = f"{season} · After Night {night}" + (f" · {date}" if date else "")
-    f = sans(26, bold=True)
-    pw = d.textlength(pill, font=f)
-    d.rounded_rectangle([x0, 160, x0 + pw + 40, 206], radius=23, fill=RED)
-    d.text((x0 + 20, 183), pill, font=f, fill=WHITE, anchor="lm")
+    label = f"{season} · Night {night}" + (f" · {date}" if date else "")
+    d.text((right, 84), label, font=sans(24), fill=MUTED, anchor="rm")
 
-    # left: the rank, big
-    if rank:
-        big, small = f"#{rank}", f"of {of} teams"
-    else:
-        big, small = "Exhibition", "plays every night, unranked"
-    bf = serif(210 if len(big) <= 3 else 170 if len(big) == 4 else 140 if len(big) <= 5 else 92)
-    d.text((x0 - 6, 430), big, font=bf, fill=WHITE, anchor="ls")
-    d.text((x0, 488), small, font=sans(34), fill=SOFT, anchor="ls")
-
-    # right: team, school, score
-    rx = 560
-    width = W - rx - 80
-    name, nf = _fit(d, team, lambda s: sans(s, bold=True), 64, 30, width)
-    d.text((rx, 300), name, font=nf, fill=WHITE, anchor="ls")
+    d.rectangle([x0, 196, x0 + 56, 200], fill=RED)
+    name, nf = _fit(d, team, serif, 96, 48, right - x0)
+    d.text((x0 - 2, 300), name, font=nf, fill=WHITE, anchor="ls")
     if school:
-        sch, sf = _fit(d, school, sans, 34, 24, width)
-        d.text((rx, 350), sch, font=sf, fill=SOFT, anchor="ls")
-    d.line([rx, 392, rx + width, 392], fill=(255, 255, 255), width=2)
-    d.text((rx, 448), f"{mbb:+.1f}", font=serif(52), fill=WHITE, anchor="ls")
-    sw = d.textlength(f"{mbb:+.1f}", font=serif(52))
-    d.text((rx + sw + 14, 446), "mbb/hand", font=sans(26), fill=SOFT, anchor="ls")
+        sch, sf = _fit(d, school, sans, 34, 24, right - x0)
+        d.text((x0, 366), sch, font=sf, fill=MUTED, anchor="ls")
 
-    d.text((x0, H - 56), "6-max No-Limit Hold'em bots, every night at 2 AM PT", font=sans(24), fill=SOFT, anchor="ls")
-    d.text((W - 80, H - 56), "pokerbotleague.com", font=sans(26, bold=True), fill=WHITE, anchor="rs")
+    base = 530
+    if rank:
+        big, small = f"#{rank}", f"of {of}"
+    else:
+        big, small = "Exhibition", "unranked"
+    bf = serif(132 if len(big) <= 4 else 110 if len(big) == 5 else 80)
+    d.text((x0 - 4, base), big, font=bf, fill=WHITE, anchor="ls")
+    bx = x0 + d.textlength(big, font=bf) + 14
+    d.text((bx, base), small, font=sans(32), fill=MUTED, anchor="ls")
+    sx = bx + d.textlength(small, font=sans(32)) + 48
+    d.line([sx, base - 92, sx, base], fill=LINE, width=2)
+    score = f"{mbb:+.1f}"
+    d.text((sx + 48, base), score, font=serif(72), fill=WHITE, anchor="ls")
+    ux = sx + 48 + d.textlength(score, font=serif(72)) + 12
+    d.text((ux, base), "mbb/hand", font=sans(28), fill=MUTED, anchor="ls")
+    end = ux + d.textlength("mbb/hand", font=sans(28))
+    site = "pokerbotleague.com"
+    if end + 48 + d.textlength(site, font=sans(24)) <= right:
+        d.text((right, base), site, font=sans(24), fill=MUTED, anchor="rs")
 
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)

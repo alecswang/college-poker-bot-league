@@ -366,20 +366,6 @@ def team_versions(store: Store, team_id: int) -> list[dict]:
              "nights": sorted(played.get(sid, ()))} for i, (sid, at, st) in enumerate(subs, 1)]
 
 
-def _nights_text(nights: list[int]) -> str:
-    if not nights:
-        return "Not played yet"
-    runs, start, prev = [], nights[0], nights[0]
-    for n in nights[1:] + [None]:
-        if n is not None and n == prev + 1:
-            prev = n
-            continue
-        runs.append(f"{start}" if start == prev else f"{start}\u2013{prev}")
-        if n is not None:
-            start = prev = n
-    return ("Night " if len(nights) == 1 else "Nights ") + ", ".join(runs)
-
-
 def _pt(ts: float, fmt: str = "%b %-d") -> str:
     from datetime import datetime, timezone
     from zoneinfo import ZoneInfo
@@ -388,7 +374,7 @@ def _pt(ts: float, fmt: str = "%b %-d") -> str:
 
 def render_team_body(team, board_row: dict | None, ranked_total: int, history: list[dict], shown: dict | None,
                      public_url: str, school_line: str = "", versions: list[dict] | None = None) -> str:
-    """One team's own page: its result card to share first, then a few numbers, its nights and its bot versions."""
+    """One team's own page: its result card to share first, then a few numbers and its nights."""
     from urllib.parse import quote
     e = html.escape
     name, school = team["name"], team["school"] or ""
@@ -408,14 +394,13 @@ img.card{display:block;width:100%;max-width:760px;height:auto;border:1px solid v
 .fl{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
 .fv{font:700 26px/1.2 'Times New Roman',Tinos,Times,serif;margin-top:4px;white-space:nowrap}.fv small{font:500 15px 'Instrument Sans',system-ui,sans-serif;color:var(--soft)}
 table.hist tr.cur td{background:#eef4f1}
-.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green,#1f5f45);border:1px solid currentColor;padding:1px 6px;margin-left:6px}
 p.about{color:var(--soft);font-size:15px;margin-top:26px}
 </style>"""
     card = ""
     if shown:
         q = f"?night={shown['night']}"
         page_url = f"{public_url}{path}{q}"
-        img = f"{path}/card.png{q}"
+        img = f"{path}/card.png{q}&v=2"
         what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "an exhibition bot")
         post = f"{name} is {what} after Night {shown['night']} of the College Poker Bot League."
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
@@ -440,6 +425,9 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
         facts.append(fact("School", f"{e(a)} <small>of {e(b.replace(' schools', ''))}</small>"))
     facts.append(fact("Hands played", f"{sum(h.get('hands', 0) for h in history):,}"))
 
+    played_v = [v for v in versions if v["nights"]]
+    ver_of = {n: i for i, v in enumerate(played_v, 1) for n in v["nights"]}
+    show_ver = len(played_v) > 0
     rows = []
     for h in reversed(history):
         cur = shown and h["night"] == shown["night"]
@@ -449,25 +437,16 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
                     f"<td class=n><b>{h['mbb']:+.1f}</b></td>"
                     f"<td class=n>{beat if beat is not None else '&ndash;'}</td>"
                     f"<td class=n>{h.get('hands', 0):,}</td>"
-                    f"<td><a href=\"{path}?night={h['night']}\">Card</a></td></tr>")
+                    + (f"<td class=n>{('v' + str(ver_of[h['night']])) if h['night'] in ver_of else '&ndash;'}</td>" if show_ver else "")
+                    + f"<td><a href=\"{path}?night={h['night']}\">Card</a></td></tr>")
     nights_html = ('<h2>Nights</h2><div class="tablewrap"><table class="hist"><tr><th>Night</th><th class=n>Rank</th>'
-                   '<th class=n>mbb/hand</th><th class=n>Bots beaten</th><th class=n>Hands</th><th></th></tr>'
+                   '<th class=n>mbb/hand</th><th class=n>Bots beaten</th><th class=n>Hands</th>' + ('<th class=n>Bot version</th>' if show_ver else '') + '<th></th></tr>'
                    + "".join(rows) + "</table></div>")
-    vers_html = ""
-    shown_v = [v for v in versions if v["nights"] or v["current"]]
-    if shown_v:
-        vrows = "".join(f"<tr><td>Version {i}{' <span class=tag>Current</span>' if v['current'] else ''}</td>"
-                        f"<td>{e(_pt(v['uploaded']))}</td><td>{e(_nights_text(v['nights']) if v['nights'] else 'Plays next night')}</td></tr>"
-                        for i, v in reversed(list(enumerate(shown_v, 1))))
-        other = len(versions) - len(shown_v)
-        note = (f'<p class="soft">Plus {other} upload{"s" if other != 1 else ""} replaced before playing a night.</p>' if other else "")
-        vers_html = ('<h2>Bot versions</h2><div class="tablewrap"><table class="hist"><tr><th>Version</th><th>Uploaded</th>'
-                     '<th>Played</th></tr>' + vrows + "</table></div>" + note)
     hpn = f" {s['hands']:,} hands a night," if s.get("hands") else ""
     about = (f'<p class="about">Bots play 6-max No-Limit Hold\'em against each other every night at 2 AM PT,{hpn} with seats '
              'rotated so every bot plays every seat on the same cards. Scores are in mbb/hand, thousandths of a big blind won per hand. '
              '<a href="/">Leaderboard</a> · <a href="https://pokerbotleague.com/rules/">Rules</a></p>')
-    return head + style + card + '<div class="facts">' + "".join(facts) + "</div>" + nights_html + vers_html + about
+    return head + style + card + '<div class="facts">' + "".join(facts) + "</div>" + nights_html + about
 
 
 # ---------- school vs school: each school's top 3 ranked bots, averaged (empty slots count as 0) ----------

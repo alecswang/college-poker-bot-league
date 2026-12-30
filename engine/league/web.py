@@ -112,7 +112,7 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
             title = f"{team['name']}: {what} after Night {shown['night']} · College Poker Bot League"
             desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} is {what} after Night "
                     f"{shown['night']}, {shown['mbb']:+.1f} mbb/hand. Student-built poker bots play each other every night.")
-            img = f"{cfg.public_url}{path}/card.png{q}"
+            img = f"{cfg.public_url}{path}/card.png{q}&v=2"
             alt = f"{team['name']} result card: {what} after Night {shown['night']}"
             head = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="College Poker Bot League">'
                     f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'

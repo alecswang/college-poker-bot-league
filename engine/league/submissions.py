@@ -58,6 +58,45 @@ def sub_dir(cfg: Config, team_id: int, sub_id: int) -> Path:
     return cfg.data / "submissions" / str(team_id) / str(sub_id)
 
 
+SOURCE_SUFFIXES = (".c", ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".rs")
+_MACHO = (b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe")
+
+
+def is_compiled(head: bytes, name: str = "") -> bool:
+    """Native code (a shared library, object file or program) judged by its first bytes: ELF (Linux),
+    Mach-O (macOS) or PE (Windows)."""
+    if head[:4] == b"\x7fELF" or head[:4] in _MACHO:
+        return True
+    if head[:4] == b"\xca\xfe\xba\xbe":          # macOS universal binary (Java class files share it)
+        return not name.lower().endswith(".class")
+    if head[:2] == b"MZ" and len(head) >= 64:
+        off = int.from_bytes(head[60:64], "little")
+        return off + 4 <= len(head) and head[off:off + 4] == b"PE\0\0"
+    return False
+
+
+def _check_compiled(zf: zipfile.ZipFile, infos) -> None:
+    """Compiled libraries are allowed only when their C, C++ or Rust source ships in the same zip."""
+    compiled, has_source = [], False
+    for i in infos:
+        name = i.filename.replace("\\", "/")
+        if name.startswith("__MACOSX/"):
+            continue
+        if name.lower().endswith(SOURCE_SUFFIXES):
+            has_source = True
+            continue
+        if i.file_size < 4:
+            continue
+        with zf.open(i) as f:
+            head = f.read(4096)
+        if is_compiled(head, name):
+            compiled.append(name)
+    if compiled and not has_source:
+        shown = ", ".join(compiled[:3]) + (f" and {len(compiled) - 3} more" if len(compiled) > 3 else "")
+        raise SubmissionError(f"this zip has a compiled file ({shown}) but no source code. Compiled libraries are "
+                              "allowed only with their C, C++ or Rust source in the same zip. Add the source and upload again.")
+
+
 def _inspect_zip(cfg: Config, data: bytes) -> tuple[list[zipfile.ZipInfo], str]:
     sc = cfg.submission
     try:
@@ -80,6 +119,7 @@ def _inspect_zip(cfg: Config, data: bytes) -> tuple[list[zipfile.ZipInfo], str]:
         if p.parts and p.parts[0] in ("__MACOSX",):
             continue
         names.append(str(p))
+    _check_compiled(zf, infos)
     # bot.py at the top, or inside exactly one top-level folder
     if "bot.py" in names:
         prefix = ""
