@@ -454,12 +454,15 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
                    '<th class=n>mbb/hand</th><th class=n>Bots beaten</th><th class=n>Hands</th><th></th></tr>'
                    + "".join(rows) + "</table></div>")
     vers_html = ""
-    if versions:
-        vrows = "".join(f"<tr><td>Version {v['version']}{' <span class=tag>Playing</span>' if v['current'] else ''}</td>"
-                        f"<td>{e(_pt(v['uploaded']))}</td><td>{e(_nights_text(v['nights']))}</td></tr>"
-                        for v in reversed(versions))
+    shown_v = [v for v in versions if v["nights"] or v["current"]]
+    if shown_v:
+        vrows = "".join(f"<tr><td>Version {i}{' <span class=tag>Current</span>' if v['current'] else ''}</td>"
+                        f"<td>{e(_pt(v['uploaded']))}</td><td>{e(_nights_text(v['nights']) if v['nights'] else 'Plays next night')}</td></tr>"
+                        for i, v in reversed(list(enumerate(shown_v, 1))))
+        other = len(versions) - len(shown_v)
+        note = (f'<p class="soft">Plus {other} upload{"s" if other != 1 else ""} replaced before playing a night.</p>' if other else "")
         vers_html = ('<h2>Bot versions</h2><div class="tablewrap"><table class="hist"><tr><th>Version</th><th>Uploaded</th>'
-                     '<th>Played</th></tr>' + vrows + "</table></div>")
+                     '<th>Played</th></tr>' + vrows + "</table></div>" + note)
     hpn = f" {s['hands']:,} hands a night," if s.get("hands") else ""
     about = (f'<p class="about">Bots play 6-max No-Limit Hold\'em against each other every night at 2 AM PT,{hpn} with seats '
              'rotated so every bot plays every seat on the same cards. Scores are in mbb/hand, thousandths of a big blind won per hand. '
