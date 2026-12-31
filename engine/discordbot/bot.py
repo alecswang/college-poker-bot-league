@@ -10,7 +10,7 @@ What it does (no admin rights, no league secrets):
   * /links       sign up, starter kit, rules, upload, lost token
   * posts each night's top 10 in #leaderboard once the new results are out
 
-It only reads the league's public JSON (/api/leaderboard, /api/schools) over HTTP.
+It only reads the league's public JSON (/api/leaderboard, /api/school-board, /api/schools) over HTTP.
 Token comes from DISCORD_TOKEN in the environment (see set-token.sh); it is never stored in the repo.
 """
 from __future__ import annotations
@@ -260,12 +260,23 @@ def register_commands(bot: LeagueBot):
     @tree.command(name="schools", description="Which schools are playing, with team counts")
     async def schools_cmd(inter: discord.Interaction):
         await inter.response.defer()
-        data = (await bot.get_json("/api/schools")).get("schools", [])
-        lines = [f"**{s['name']}** · {s['teams']}" for s in data[:30]]
-        more = f"\n…and {len(data) - 30} more" if len(data) > 30 else ""
-        e = discord.Embed(title=f"{len(data)} schools playing", url=f"{PUBLIC}/schools", color=RED,
+        try:
+            board = (await bot.get_json("/api/school-board")).get("schools", [])
+        except Exception:
+            board = None
+        if board is not None:
+            lines = [f"**{s['rank']}.** {discord.utils.escape_markdown(s['school'])} · {s['score']:+.1f} · "
+                     f"{s['teams']} team{'s' if s['teams'] != 1 else ''}" for s in board[:20]]
+            more = f"\n…and {len(board) - 20} more" if len(board) > 20 else ""
+            title = f"School board: {len(board)} schools"
+        else:  # older server without /api/school-board
+            board = (await bot.get_json("/api/schools")).get("schools", [])
+            lines = [f"**{discord.utils.escape_markdown(s['name'])}** · {s['teams']}" for s in board[:30]]
+            more = f"\n…and {len(board) - 30} more" if len(board) > 30 else ""
+            title = f"{len(board)} schools playing"
+        e = discord.Embed(title=title, url=f"{PUBLIC}/schools", color=RED,
                           description=("\n".join(lines) + more) or "No teams yet.")
-        e.set_footer(text="Click the title for the school board (average of each school's top 3 teams)")
+        e.set_footer(text="Score = average of each school's top 3 teams (mbb/hand). Ranked teams only.")
         await inter.followup.send(embed=e)
 
     # ----- /next -----

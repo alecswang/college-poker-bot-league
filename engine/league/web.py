@@ -271,6 +271,15 @@ before it can play, and your newest bot that passes plays in the next nightly ru
         p = Path(m["log_dir"]) / f"stderr_{m['seat_slot']}.txt"
         return PlainTextResponse(p.read_text() if p.exists() else "")
 
+    @app.get("/api/school-board")
+    def api_school_board():
+        """School vs school board as JSON (same numbers as /schools), for the Discord bot. No personal data."""
+        board = compute(store, "nightly", cfg.nightly.board_window_nights, cfg.game.big_blind)
+        rows = [{"rank": s["rank"], "school": s["school"], "score": s["score"], "teams": s["teams"],
+                 "best_team": s["best"]["team"]} for s in compute_schools(store, board)]
+        return JSONResponse({"schools": rows, "last_night": board.get("last_night")},
+                            headers={"Cache-Control": "public, max-age=300"})
+
     @app.get("/api/schools")
     def api_schools(request: Request):
         """School names with at least one team, for the site's "Teams from" row. No personal data."""
