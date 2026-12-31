@@ -41,6 +41,8 @@ def test_team_page_card_and_preview_tags(tmp_path):
     assert c.get(f"/team/{ids[0]}", follow_redirects=False).headers["location"] == "/team/team-0"
     jpg = c.get("/team/team-0/card.jpg?night=1")
     assert jpg.status_code == 200 and jpg.content[:3] == b"\xff\xd8\xff" and len(jpg.content) < 150_000
+    webp = c.get("/team/team-0/card.webp?night=1")
+    assert webp.status_code == 200 and webp.content[8:12] == b"WEBP" and 'type="image/webp"' in r.text
     png = c.get("/team/team-0/card.png?night=1")
     assert png.status_code == 200 and png.content[:8] == b"\x89PNG\r\n\x1a\n"
     assert c.get("/team/team-2").status_code == 200          # exhibition team still has a page

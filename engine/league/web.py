@@ -130,25 +130,30 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                                 versions=team_versions(store, team["id"]))
         return layout.page(team["name"], body, "leaderboard", head=head)
 
-    def _card(team_ref: str, night: int | None, jpg: bool):
-        from .cards import card_jpg, card_png
+    def _card(team_ref: str, night: int | None, fmt: str):
+        from .cards import card_jpg, card_png, card_webp
         team, _ = _team_or_404(team_ref)
         shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights), night)
         if not shown:
             raise HTTPException(404)
         kw = dict(team=team["name"], school=team["school"] or "", night=shown["night"], rank=shown["rank"],
                   of=shown["of"], mbb=shown["mbb"], when=shown["started_at"])
-        body, kind = (card_jpg(**kw), "image/jpeg") if jpg else (card_png(**kw), "image/png")
+        make, kind = {"jpg": (card_jpg, "image/jpeg"), "webp": (card_webp, "image/webp"), "png": (card_png, "image/png")}[fmt]
+        body = make(**kw)
         age = 86400 if night is not None else 3600   # a given night's card never changes
         return Response(body, media_type=kind, headers={"Cache-Control": f"public, max-age={age}"})
 
     @app.get("/team/{team_ref}/card.png")
     def team_card(team_ref: str, night: int | None = None):
-        return _card(team_ref, night, jpg=False)
+        return _card(team_ref, night, "png")
 
     @app.get("/team/{team_ref}/card.jpg")
     def team_card_jpg(team_ref: str, night: int | None = None):
-        return _card(team_ref, night, jpg=True)
+        return _card(team_ref, night, "jpg")
+
+    @app.get("/team/{team_ref}/card.webp")
+    def team_card_webp(team_ref: str, night: int | None = None):
+        return _card(team_ref, night, "webp")
 
     def submit_form_html(msg: str = "") -> str:
         return f"""<h1>Upload your bot</h1>

@@ -407,7 +407,8 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
         xs = "https://x.com/intent/tweet?text=" + quote(post, safe="") + "&url=" + quote(page_url, safe="")
         alt = f"{name}: Night {shown['night']}, {what}, {shown['mbb']:+.1f} mbb/hand"
-        card = (f'<img class="card" src="{img}" width="1200" height="630" alt="{e(alt)}">'
+        webp = f"{path}/card.webp{q}&v=3"
+        card = (f'<picture><source srcset="{webp}" type="image/webp"><img class="card" src="{img}" width="1200" height="630" alt="{e(alt)}"></picture>'
                 f'<div class="share"><a class="btn main" href="{e(li)}" target="_blank" rel="noopener">Share on LinkedIn</a>'
                 f'<a class="btn" href="{e(xs)}" target="_blank" rel="noopener">Share on X</a>'
                 f'<a class="btn" href="{png}" download="{e(slug(name))}-night-{shown["night"]}.png">Download</a>'

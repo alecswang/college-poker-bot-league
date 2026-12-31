@@ -128,3 +128,20 @@ def card_jpg(**kw) -> bytes:
         im.save(buf, "JPEG", quality=82, optimize=True, progressive=True, subsampling=0)
         jpg = _JPG_CACHE[key] = buf.getvalue()
     return jpg
+
+
+_WEBP_CACHE: dict = {}
+
+
+def card_webp(**kw) -> bytes:
+    """The card as WebP (about 35 KB) for the team page; emails and link previews use the JPEG."""
+    key = tuple(sorted(kw.items()))
+    out = _WEBP_CACHE.get(key)
+    if out is None:
+        if len(_WEBP_CACHE) > 400:
+            _WEBP_CACHE.clear()
+        im = Image.open(io.BytesIO(card_png(**kw))).convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=82, method=6)
+        out = _WEBP_CACHE[key] = buf.getvalue()
+    return out
