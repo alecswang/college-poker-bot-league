@@ -136,7 +136,7 @@ pre{background:#f2f4f3;padding:10px;overflow:auto;font-size:14px}
 .trap{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 .soft{color:var(--soft);font-size:15px}
 ul.list{padding-left:20px}ul.list li{margin:6px 0}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto}.wrap>.tablewrap{max-width:none}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{font-size:15px;color:var(--soft);font-weight:700;border-bottom:2px solid var(--ink)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td small{color:var(--soft)}
