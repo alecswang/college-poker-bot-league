@@ -20,7 +20,7 @@ The top 32 after the Jan 8 to 10 nights play the finals on Jan 11 to 13, 2027.
 | Time bank | 10 seconds for each 100-hand session (about 100 ms per hand on average), given in the start message as `time_bank_ms`. Each session starts with a full bank. When it runs out, the engine checks or folds for your bot for the rest of that session |
 | Mistakes | a timeout, crash, unreadable reply or illegal action becomes a check, or a fold if checking isn't allowed. A crashed bot is restarted up to 2 times per match; after that, or after 50 timeouts and illegal actions in one match, it is benched for the rest of the match |
 | Sandbox | no internet, 1 GB memory, 1 CPU, 64 processes, read-only code, a small scratch folder at /tmp |
-| Language | Python 3.12 with the standard library, numpy and pokerkit. A library you compiled yourself (loaded with ctypes, for example) is allowed only with its C, C++ or Rust source in the same zip, built for Linux x86-64 (the image runs Debian 13, glibc 2.41) |
+| Language | Python 3.12 with the standard library, numpy and pokerkit. A library you compiled yourself (loaded with ctypes, for example) is allowed only with its source code (any language) in the same zip, built for Linux x86-64 (the image runs Debian 13, glibc 2.41) |
 
 ## 2. Files
 

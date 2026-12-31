@@ -58,7 +58,10 @@ def sub_dir(cfg: Config, team_id: int, sub_id: int) -> Path:
     return cfg.data / "submissions" / str(team_id) / str(sub_id)
 
 
-SOURCE_SUFFIXES = (".c", ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".rs")
+SOURCE_SUFFIXES = (".c", ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".rs", ".go", ".zig",
+                   ".f", ".for", ".f77", ".f90", ".f95", ".f03", ".f08", ".nim", ".swift", ".pyx", ".pxd", ".d",
+                   ".m", ".mm", ".cu", ".cuh", ".hs", ".ml", ".jl", ".cr", ".odin", ".v", ".pas", ".ada", ".adb",
+                   ".ads", ".asm", ".s")
 _MACHO = (b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe")
 
 
@@ -76,7 +79,7 @@ def is_compiled(head: bytes, name: str = "") -> bool:
 
 
 def _check_compiled(zf: zipfile.ZipFile, infos) -> None:
-    """Compiled libraries are allowed only when their C, C++ or Rust source ships in the same zip."""
+    """Compiled libraries are allowed only when their source code ships in the same zip (any language)."""
     compiled, has_source = [], False
     for i in infos:
         name = i.filename.replace("\\", "/")
@@ -94,7 +97,7 @@ def _check_compiled(zf: zipfile.ZipFile, infos) -> None:
     if compiled and not has_source:
         shown = ", ".join(compiled[:3]) + (f" and {len(compiled) - 3} more" if len(compiled) > 3 else "")
         raise SubmissionError(f"this zip has a compiled file ({shown}) but no source code. Compiled libraries are "
-                              "allowed only with their C, C++ or Rust source in the same zip. Add the source and upload again.")
+                              "allowed only with their source code in the same zip. Add the source and upload again.")
 
 
 def _inspect_zip(cfg: Config, data: bytes) -> tuple[list[zipfile.ZipInfo], str]:

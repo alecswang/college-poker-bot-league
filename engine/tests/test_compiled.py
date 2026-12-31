@@ -33,7 +33,7 @@ def test_compiled_file_without_source_is_refused(blob):
 
 
 def test_compiled_file_with_source_passes():
-    for src in ("fast.c", "src/fast.cpp", "src/lib.rs"):
+    for src in ("fast.c", "src/fast.cpp", "src/lib.rs", "go/main.go", "fast.zig", "kern.f90", "fast.pyx", "x.nim"):
         _inspect_zip(Config(), _zip({"bot.py": BOT, "fast.so": ELF, src: "int f(){return 1;}"}))
 
 
