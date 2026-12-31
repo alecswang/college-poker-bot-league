@@ -77,7 +77,7 @@ def test_results_batch_skips_exhibition_optout_and_withdrawn(tmp_path):
     assert of == 6 and len(ranks) == 5                     # 8 teams - withdrawn - exhibition = 6 ranked; one opted out
     m = next(m for m in b["emails"] if m["team_id"] == ids[5])
     assert m["subject"].startswith("Night 2 results: Team 5 is #") and m["cc"] == ["s5@school2.edu"]
-    assert "Hi Pat5 and Sam5," in m["text"] and f"of {of} on the leaderboard after Night 2" in m["html"]
+    assert "Hi Pat5 and Sam5," in m["text"] and f"of {of} after Night 2" in m["html"]
     assert "unsubscribe?t=" in m["html"]
 
 

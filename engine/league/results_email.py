@@ -29,11 +29,13 @@ def subject_prefix(night: int) -> str:
 
 def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: int, score: str,
            leave: str = "", team_url: str = "") -> tuple[str, str, str]:
-    """(subject, text, html). Same words and layout as the night 1 email."""
+    """(subject, text, html). With a team page link, the team's result card is the centrepiece (it opens the
+    page) with share buttons under it; without one, two plain stat boxes."""
+    from urllib.parse import quote
     hi = "Hi " + " and ".join(names) + ","
     subject = f"{subject_prefix(night)} {team} is #{rank}"
-    pre = f"{team} is #{rank} of {of} on the leaderboard after Night {night}."
-    intro = f"Night {night} of the College Poker Bot League ran at 2 AM PT. Here's where {team} stands on the leaderboard."
+    pre = f"{team} is #{rank} of {of} after Night {night}."
+    intro = f"Night {night} ran at 2 AM PT. {team} finished #{rank} of {of}, at {score} mbb/hand."
     more = "Standings and every table's full hand history are on the Leaderboard at PokerBotLeague.com."
     dates = (f"You can upload new versions until {cfg.mail.last_upload_text.replace(' Pacific', ' PT')}. "
              f"Bots play every night at 2 AM PT, and the top 32 play the finals Jan 11-13.")
@@ -43,6 +45,33 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
         return (f'<td width="50%" style="padding:14px 16px;vertical-align:top">'
                 f'<div style="font:700 12px/1 {FONT};color:{SOFT};letter-spacing:.08em;text-transform:uppercase">{e(label)}</div>'
                 f'<div style="font:800 28px/1.2 {FONT};color:{color};margin-top:8px">{e(value)}</div></td>')
+
+    def button(label, href, main=False):
+        style = (f"background:{RED};color:#ffffff;border:2px solid {RED}" if main else
+                 f"background:#ffffff;color:{INK};border:2px solid {INK}")
+        return (f'<td style="padding:0 8px 8px 0"><a href="{e(href)}" target="_blank" '
+                f'style="display:inline-block;{style};font:700 14px/1 {FONT};text-decoration:none;padding:11px 16px;border-radius:999px">'
+                f'{e(label)}</a></td>')
+
+    if team_url:
+        base = team_url.split("?", 1)[0]
+        card = f"{base}/card.png?night={night}&v=3"
+        post = f"{team} is #{rank} of {of} after Night {night} of the College Poker Bot League."
+        li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(team_url, safe="")
+        xs = "https://x.com/intent/tweet?text=" + quote(post, safe="") + "&url=" + quote(team_url, safe="")
+        centre = f"""<tr><td style="padding:0 32px">
+  <a href="{e(team_url)}" target="_blank" style="text-decoration:none"><img src="{e(card)}" width="496" alt="{e(team)}: #{rank} of {of} after Night {night}, {e(score)} mbb/hand" style="display:block;width:100%;max-width:496px;height:auto;border:0"></a>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px"><tr>
+    {button("Share on LinkedIn", li, True)}{button("Share on X", xs)}{button("Download", card)}
+  </tr></table>
+</td></tr>"""
+    else:
+        centre = f"""<tr><td style="padding:0 32px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid {INK}"><tr>
+    {stat("Leaderboard", f"#{rank} of {of}", RED if rank <= 3 else INK)}
+    {stat("Score (mbb/hand)", score)}
+  </tr></table>
+</td></tr>"""
     more_html = e(more).replace("Leaderboard at PokerBotLeague.com",
                                 f'<a href="{e(lb)}" style="color:{BLUE}">Leaderboard</a> at PokerBotLeague.com')
     body = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,27 +80,23 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
 <div style="display:none;max-height:0;overflow:hidden">{e(pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f3"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid {LINE}">
-<tr><td style="height:6px;background:{RED};font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="padding:26px 32px 4px 32px">
+<tr><td style="padding:28px 32px 0 32px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="vertical-align:middle"><img src="{e(cfg.logo_url)}" width="44" height="44" alt="" style="display:block;border:0"></td>
-    <td style="vertical-align:middle;padding-left:12px;font:800 18px/1.2 {FONT};color:{INK};letter-spacing:-0.01em">College Poker Bot League</td>
+    <td style="vertical-align:middle"><img src="{e(cfg.logo_url)}" width="40" height="40" alt="" style="display:block;border:0"></td>
+    <td style="vertical-align:middle;padding-left:12px">
+      <div style="font:800 17px/1.2 {FONT};color:{INK};letter-spacing:-0.01em">College Poker Bot League</div>
+      <div style="font:13px/1.3 {FONT};color:{SOFT};margin-top:3px">Preseason &middot; Night {night} results</div>
+    </td>
   </tr></table>
-  <div style="display:inline-block;background:{BLUE};color:#fff;font:700 13px/1 {FONT};padding:6px 9px;margin-top:16px">Preseason &middot; Night {night} results</div>
 </td></tr>
-<tr><td style="padding:4px 32px 0 32px;font:16px/1.55 {FONT};color:{INK}">
+<tr><td style="padding:24px 32px 0 32px;font:16px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{e(hi)}</p>
   <p style="margin:0 0 20px 0">{e(intro)}</p>
 </td></tr>
-<tr><td style="padding:0 32px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid {INK}"><tr>
-    {stat("Leaderboard", f"#{rank} of {of}", RED if rank <= 3 else INK)}
-    {stat("Score (mbb/hand)", score)}
-  </tr></table>
-</td></tr>
-<tr><td style="padding:22px 32px 26px 32px;font:15px/1.55 {FONT};color:{INK}">
+{centre}
+<tr><td style="padding:16px 32px 26px 32px;font:15px/1.55 {FONT};color:{INK}">
   <p style="margin:0 0 12px 0">{more_html}</p>
-  {f'<p style="margin:0 0 12px 0">Your result card and every night&#x27;s results are on <a href="{e(team_url)}" style="color:{BLUE}">your team page</a>.</p>' if team_url else ''}
+  {f'<p style="margin:0 0 12px 0">Every night&#x27;s results are on <a href="{e(team_url)}" style="color:{BLUE}">your team page</a>.</p>' if team_url else ''}
   <p style="margin:0 0 12px 0">{e(dates)}</p>
   <p style="margin:0 0 12px 0">Questions? Just reply to this email.</p>
   <p style="margin:0">Alex</p>
@@ -80,7 +105,7 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
   You got this because you signed up at PokerBotLeague.com.{(' Don&#x27;t want these? <a href="' + e(leave) + '" style="color:' + SOFT + '">Stop emails</a>.') if leave else ''}
 </td></tr>
 </table></td></tr></table></body></html>"""
-    text = "\n".join([hi, "", intro, f"Leaderboard: #{rank} of {of}", f"Score: {score} mbb/hand", "", more]
+    text = "\n".join([hi, "", intro, "", more]
                      + ([f"Your result card and every night's results are on your team page: {team_url}"] if team_url else [])
                      + ["", dates, "", "Questions? Just reply to this email.", "", "Alex"]
                      + (["", f"Don't want these emails? {leave}"] if leave else []))
