@@ -1,7 +1,7 @@
 """League Bot for the College Poker Bot League Discord.
 
 What it does (no admin rights, no league secrets):
-  * welcomes each new member by name in #general
+  * welcomes each new member by name in #welcome
   * /school      pick your school tag (creates the role if your school isn't listed yet)
   * /leaderboard top teams from the public leaderboard
   * /team        one team's rank, score and link
@@ -36,7 +36,7 @@ API = os.environ.get("LEAGUE_API", "http://127.0.0.1:8080").rstrip("/")
 PUBLIC = "https://league.pokerbotleague.com"
 SITE = "https://pokerbotleague.com"
 STATE = Path(os.environ.get("LEAGUEBOT_STATE", "/srv/league/data/discordbot_state.json"))
-WELCOME_CHANNEL = os.environ.get("WELCOME_CHANNEL", "general")
+WELCOME_CHANNEL = os.environ.get("WELCOME_CHANNEL", "welcome")
 RESULTS_CHANNEL = os.environ.get("RESULTS_CHANNEL", "leaderboard")
 MOD_CHANNEL = os.environ.get("MOD_CHANNEL", "moderator-only")
 HELP_CHANNEL = os.environ.get("HELP_CHANNEL", "help")
@@ -117,7 +117,8 @@ class LeagueBot(discord.Client):
     async def on_member_join(self, member: discord.Member):
         if member.bot:
             return
-        ch = discord.utils.get(member.guild.text_channels, name=WELCOME_CHANNEL)
+        ch = (discord.utils.get(member.guild.text_channels, name=WELCOME_CHANNEL)
+              or discord.utils.get(member.guild.text_channels, name="general"))
         if not ch:
             return
         help_ch = discord.utils.get(member.guild.text_channels, name=HELP_CHANNEL)
