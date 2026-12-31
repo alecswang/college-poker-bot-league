@@ -160,3 +160,13 @@ def test_school_tags_one_name_per_school(tmp_path):
     names = r.json()["schools"]
     assert names.count("UC Berkeley") == 1 and "UCB" not in names
     assert names == sorted(names, key=str.lower) and all(names)
+
+
+def test_blank_school_shows_a_dash(tmp_path):
+    store, ids, cfg, c = _app(tmp_path)
+    with store.conn() as db:
+        db.execute("update teams set school='' where id=?", (ids[1],))
+    r = c.get("/")
+    assert r.status_code == 200
+    row = r.text.split('href="/team/team-1"')[1].split("</tr>")[0]
+    assert "<td>&ndash;</td>" in row

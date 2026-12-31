@@ -149,7 +149,7 @@ def render_night_body(night: dict) -> str:
         rows.append(
             f"<tr data-q=\"{e((a['team'] + ' ' + (a['school'] or '')).lower())}\"><td>{a['rank'] or '&ndash;'}</td>"
             f"<td><a class=tl href=\"{team_path(a['team_id'], a['team'])}?night={night['night']}\">{e(a['team'])}</a>"
-            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'] or '')}</td>"
+            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'].strip()) if (a['school'] or '').strip() else '&ndash;'}</td>"
             f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td><td class=n>{a['hands']:,}</td>"
             f"<td class=n>{a['vpip']:.0%} / {a['pfr']:.0%}</td><td class=n>{faults}</td></tr>")
     when = time.strftime("%b %d, %Y", time.gmtime(night["started_at"])) if night["started_at"] else ""
@@ -224,7 +224,7 @@ def render_body(board: dict) -> str:
         rows.append(
             f"<tr data-q=\"{e((a['team'] + ' ' + (a['school'] or '')).lower())}\"><td>{a['rank'] or '&ndash;'}</td>"
             f"<td><a class=tl href=\"{team_path(a['team_id'], a['team'])}\">{e(a['team'])}</a>"
-            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'] or '')}</td>"
+            f"{' <small>exhibition</small>' if a.get('exhibition') else ''}</td><td>{e(a['school'].strip()) if (a['school'] or '').strip() else '&ndash;'}</td>"
             f"<td class=n><b>{a['mbb_per_hand']:+.1f}</b> <small>{ci}</small></td>"
             + (f"<td class=n>{_fmt(a['last_night'])}</td>" if multi else "") +
             f"<td class=n>{a['season']:+.1f}</td><td class=n>{a['hands']:,}</td>"
