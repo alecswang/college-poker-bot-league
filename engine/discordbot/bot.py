@@ -40,6 +40,7 @@ WELCOME_CHANNEL = os.environ.get("WELCOME_CHANNEL", "general")
 RESULTS_CHANNEL = os.environ.get("RESULTS_CHANNEL", "leaderboard")
 MOD_CHANNEL = os.environ.get("MOD_CHANNEL", "moderator-only")
 HELP_CHANNEL = os.environ.get("HELP_CHANNEL", "help")
+COMMANDS_CHANNEL = os.environ.get("COMMANDS_CHANNEL", "bot-commands")
 NOT_SCHOOL_ROLES = {"organizer", "moderator", "mod", "admin", "league bot", "server booster"}
 MAX_SCHOOL_ROLES = 200
 LAST_UPLOAD = datetime(2027, 1, 10, 23, 59, tzinfo=PT)
@@ -121,9 +122,12 @@ class LeagueBot(discord.Client):
             return
         help_ch = discord.utils.get(member.guild.text_channels, name=HELP_CHANNEL)
         help_ref = help_ch.mention if help_ch else f"#{HELP_CHANNEL}"
+        cmd_ch = discord.utils.get(member.guild.text_channels, name=COMMANDS_CHANNEL)
+        cmd_ref = cmd_ch.mention if cmd_ch else f"#{COMMANDS_CHANNEL}"
         await ch.send(
             f"Welcome {member.mention}! Pick your school with `/school` (or in Channels & Roles), "
-            f"sign up at <{PUBLIC}/register>, and ask anything in {help_ref}.")
+            f"sign up at <{PUBLIC}/register>, and ask anything in {help_ref}.\n"
+            f"Check the standings any time with `/leaderboard`. All commands are in {cmd_ref}.")
 
     # ---------- nightly results post ----------
     @tasks.loop(minutes=10)
