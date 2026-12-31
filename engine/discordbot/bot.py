@@ -2,7 +2,8 @@
 
 What it does (no admin rights, no league secrets):
   * welcomes each new member by name in #welcome
-  * /school      pick your school tag (creates the role if your school isn't listed yet)
+  * school tags: one message in #pick-your-school with menus and buttons to claim, change or drop a
+    school tag (turned on by the file school_panel_on next to the state file; until then /school does it)
   * /leaderboard top teams from the public leaderboard
   * /team        one team's rank, score and link
   * /schools     schools playing, with team counts, linking to the school board
@@ -10,7 +11,7 @@ What it does (no admin rights, no league secrets):
   * /links       sign up, starter kit, rules, upload, lost token
   * posts each night's top 10 in #leaderboard once the new results are out
 
-It only reads the league's public JSON (/api/leaderboard, /api/school-board, /api/schools) over HTTP.
+It only reads the league's public JSON (/api/leaderboard, /api/school-board, /api/schools, /api/school-tags) over HTTP.
 Token comes from DISCORD_TOKEN in the environment (see set-token.sh); it is never stored in the repo.
 """
 from __future__ import annotations
@@ -41,6 +42,13 @@ RESULTS_CHANNEL = os.environ.get("RESULTS_CHANNEL", "leaderboard")
 MOD_CHANNEL = os.environ.get("MOD_CHANNEL", "moderator-only")
 HELP_CHANNEL = os.environ.get("HELP_CHANNEL", "help")
 COMMANDS_CHANNEL = os.environ.get("COMMANDS_CHANNEL", "bot-commands")
+PICK_CHANNEL = os.environ.get("PICK_CHANNEL", "pick-your-school")
+PANEL_FLAG = Path(os.environ.get("SCHOOL_PANEL_FLAG", str(STATE.parent / "school_panel_on")))
+PANEL_TEXT = ("**Pick your school**\n"
+              "Choose your school from the menu below to get its tag next to your name. "
+              "Picking another school swaps your tag.\n"
+              "Not in the list? Press **Add my school** and type its name. Press **Remove my tag** to drop it.")
+MAX_MENUS = 4  # 4 menus of 25 schools, plus one row of buttons (Discord allows 5 rows)
 NOT_SCHOOL_ROLES = {"organizer", "moderator", "mod", "admin", "league bot", "server booster"}
 MAX_SCHOOL_ROLES = 200
 LAST_UPLOAD = datetime(2027, 1, 10, 23, 59, tzinfo=PT)
@@ -95,7 +103,9 @@ class LeagueBot(discord.Client):
         self.http_session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20))
         register_commands(self)
         await self.tree.sync()
+        self.add_view(SchoolPanel([]))  # buttons and menus keep working after a restart
         self.results_watch.start()
+        self.panel_watch.start()
 
     async def close(self):
         if self.http_session:
@@ -125,10 +135,71 @@ class LeagueBot(discord.Client):
         help_ref = help_ch.mention if help_ch else f"#{HELP_CHANNEL}"
         cmd_ch = discord.utils.get(member.guild.text_channels, name=COMMANDS_CHANNEL)
         cmd_ref = cmd_ch.mention if cmd_ch else f"#{COMMANDS_CHANNEL}"
+        pick_ch = discord.utils.get(member.guild.text_channels, name=PICK_CHANNEL)
+        if panel_on() and pick_ch:
+            school_line = f"Pick your school in {pick_ch.mention}, "
+        else:
+            school_line = "Pick your school with `/school` (or in Channels & Roles), "
         await ch.send(
-            f"Welcome {member.mention}! Pick your school with `/school` (or in Channels & Roles), "
+            f"Welcome {member.mention}! {school_line}"
             f"sign up at <{PUBLIC}/register>, and ask anything in {help_ref}.\n"
             f"Check the standings any time with `/leaderboard`. All commands are in {cmd_ref}.")
+
+    # ---------- school-tag panel ----------
+    async def school_names(self, guild: discord.Guild) -> list[str]:
+        """League school names plus school roles that already exist, one per school, A to Z."""
+        try:
+            league = (await self.get_json("/api/school-tags")).get("schools", [])
+        except Exception as e:
+            log.warning("school-tags fetch failed: %s", e)
+            league = []
+        seen, names = set(), []
+        for n in [r.name for r in guild.roles if is_school_role(r)] + league:
+            k = norm(n)
+            if len(k) >= 2 and k not in seen:
+                seen.add(k)
+                names.append(n[:100])
+        return sorted(names, key=str.lower)
+
+    async def refresh_panel(self, guild: discord.Guild, force: bool = False):
+        """Post the panel once, then keep its menus in step with the school list."""
+        if not panel_on():
+            return
+        ch = discord.utils.get(guild.text_channels, name=PICK_CHANNEL)
+        if not ch or not ch.permissions_for(guild.me).send_messages:
+            return
+        names = await self.school_names(guild)
+        st = load_state()
+        panel = st.setdefault("panels", {}).get(str(guild.id), {})
+        view = SchoolPanel(names)
+        msg = None
+        if panel.get("message_id") and panel.get("channel_id") == ch.id:
+            try:
+                msg = await ch.fetch_message(panel["message_id"])
+            except discord.NotFound:
+                msg = None
+        if msg is None:
+            msg = await ch.send(PANEL_TEXT, view=view)
+            try:
+                await msg.pin(reason="school tag picker")
+            except discord.HTTPException:
+                pass  # pinning needs Manage Messages; the channel is read-only anyway
+        elif force or panel.get("names") != names or msg.content != PANEL_TEXT:
+            await msg.edit(content=PANEL_TEXT, view=view)
+        st["panels"][str(guild.id)] = {"channel_id": ch.id, "message_id": msg.id, "names": names}
+        save_state(st)
+
+    @tasks.loop(minutes=15)
+    async def panel_watch(self):
+        for guild in self.guilds:
+            try:
+                await self.refresh_panel(guild)
+            except Exception as e:
+                log.warning("school panel refresh failed: %s", e)
+
+    @panel_watch.before_loop
+    async def _wait_ready_panel(self):
+        await self.wait_until_ready()
 
     # ---------- nightly results post ----------
     @tasks.loop(minutes=10)
@@ -160,6 +231,108 @@ class LeagueBot(discord.Client):
     @results_watch.before_loop
     async def _wait_ready(self):
         await self.wait_until_ready()
+
+
+def panel_on() -> bool:
+    return PANEL_FLAG.exists()
+
+
+def _menu_label(chunk: list[str], whole: bool) -> str:
+    if whole:
+        return "Choose your school"
+    a, b = chunk[0][:1].upper(), chunk[-1][:1].upper()
+    if a == b:  # several menus can start with the same letter, so name the first and last school
+        return f"{chunk[0][:30]} to {chunk[-1][:30]}"
+    return f"Schools {a} to {b}"
+
+
+async def give_school(inter: discord.Interaction, name: str, how: str):
+    """Swap the member's school tag to `name`, creating the role if it doesn't exist yet."""
+    name = " ".join(discord.utils.remove_markdown(name).replace("@", "").split())[:40]
+    if len(norm(name)) < 2:
+        return await inter.response.send_message("That doesn't look like a school name.", ephemeral=True)
+    guild, member = inter.guild, inter.user
+    schools = [r for r in guild.roles if is_school_role(r)]
+    role = next((r for r in schools if norm(r.name) == norm(name)), None)
+    created = False
+    if role is None:
+        if len(schools) >= MAX_SCHOOL_ROLES:
+            return await inter.response.send_message(
+                "I can't add more schools right now. Ask in the help channel.", ephemeral=True)
+        role = await guild.create_role(name=name, permissions=discord.Permissions.none(),
+                                       mentionable=False, reason=f"school tag by {member}")
+        created = True
+    old = [r for r in member.roles if is_school_role(r) and r != role]
+    try:
+        if old:
+            await member.remove_roles(*old, reason=how)
+        if role not in member.roles:
+            await member.add_roles(role, reason=how)
+    except discord.Forbidden:
+        return await inter.response.send_message(
+            "I couldn't change your tag. The League Bot role needs to sit above the school roles.", ephemeral=True)
+    await inter.response.send_message(f"You're tagged **{role.name}**.", ephemeral=True)
+    if created:
+        mod = discord.utils.get(guild.text_channels, name=MOD_CHANNEL)
+        if mod:
+            await mod.send(f"New school tag **{role.name}** added by {member.mention} ({how}). "
+                           f"Rename or delete it in Server Settings > Roles if it's wrong.")
+        bot = inter.client
+        if isinstance(bot, LeagueBot):
+            try:
+                await bot.refresh_panel(guild)
+            except Exception as e:
+                log.warning("school panel refresh failed: %s", e)
+
+
+class SchoolMenu(discord.ui.Select):
+    def __init__(self, i: int, chunk: list[str], whole: bool):
+        opts = [discord.SelectOption(label=n, value=n) for n in chunk] or \
+               [discord.SelectOption(label="No schools yet", value="")]
+        super().__init__(custom_id=f"school:pick:{i}", placeholder=_menu_label(chunk, whole) if chunk else "Choose your school",
+                         min_values=1, max_values=1, options=opts, row=i, disabled=not chunk)
+
+    async def callback(self, inter: discord.Interaction):
+        if self.values and self.values[0]:
+            await give_school(inter, self.values[0], "school picker")
+        else:
+            await inter.response.defer()
+
+
+class AddSchool(discord.ui.Modal, title="Add my school"):
+    school = discord.ui.TextInput(label="School name", placeholder="Full name, e.g. University of Toronto",
+                                  min_length=2, max_length=40)
+
+    async def on_submit(self, inter: discord.Interaction):
+        await give_school(inter, str(self.school.value), "Add my school")
+
+
+class SchoolPanel(discord.ui.View):
+    """The one message in #pick-your-school: up to 4 menus of 25 schools, then Add / Remove buttons."""
+    def __init__(self, names: list[str]):
+        super().__init__(timeout=None)
+        chunks = [names[i:i + 25] for i in range(0, len(names), 25)][:MAX_MENUS] or [[]]
+        for i, chunk in enumerate(chunks):
+            self.add_item(SchoolMenu(i, chunk, whole=len(chunks) == 1))
+        if not names:  # for add_view at start-up: register every menu id so old messages still work
+            for i in range(1, MAX_MENUS):
+                self.add_item(SchoolMenu(i, [], whole=False))
+
+    @discord.ui.button(label="Add my school", style=discord.ButtonStyle.primary, custom_id="school:add", row=4)
+    async def add(self, inter: discord.Interaction, _button: discord.ui.Button):
+        await inter.response.send_modal(AddSchool())
+
+    @discord.ui.button(label="Remove my tag", style=discord.ButtonStyle.secondary, custom_id="school:remove", row=4)
+    async def remove(self, inter: discord.Interaction, _button: discord.ui.Button):
+        old = [r for r in inter.user.roles if is_school_role(r)]
+        if not old:
+            return await inter.response.send_message("You don't have a school tag.", ephemeral=True)
+        try:
+            await inter.user.remove_roles(*old, reason="Remove my tag")
+        except discord.Forbidden:
+            return await inter.response.send_message(
+                "I couldn't change your tag. The League Bot role needs to sit above the school roles.", ephemeral=True)
+        await inter.response.send_message("Your school tag is removed.", ephemeral=True)
 
 
 def link_text(name: str) -> str:
@@ -195,34 +368,10 @@ def register_commands(bot: LeagueBot):
     @app_commands.autocomplete(name=school_autocomplete)
     @app_commands.guild_only()
     async def school(inter: discord.Interaction, name: str):
-        name = " ".join(discord.utils.remove_markdown(name).replace("@", "").split())[:40]
-        if len(norm(name)) < 2:
-            return await inter.response.send_message("That doesn't look like a school name.", ephemeral=True)
-        guild, member = inter.guild, inter.user
-        schools = [r for r in guild.roles if is_school_role(r)]
-        role = next((r for r in schools if norm(r.name) == norm(name)), None)
-        created = False
-        if role is None:
-            if len(schools) >= MAX_SCHOOL_ROLES:
-                return await inter.response.send_message(
-                    "I can't add more schools right now. Ask in the help channel.", ephemeral=True)
-            role = await guild.create_role(name=name, permissions=discord.Permissions.none(),
-                                           mentionable=False, reason=f"/school by {member}")
-            created = True
-        old = [r for r in member.roles if is_school_role(r) and r != role]
-        try:
-            if old:
-                await member.remove_roles(*old, reason="/school")
-            await member.add_roles(role, reason="/school")
-        except discord.Forbidden:
-            return await inter.response.send_message(
-                "I couldn't change your tag. The League Bot role needs to sit above the school roles.", ephemeral=True)
-        await inter.response.send_message(f"You're tagged **{role.name}**.", ephemeral=True)
-        if created:
-            mod = discord.utils.get(guild.text_channels, name=MOD_CHANNEL)
-            if mod:
-                await mod.send(f"New school tag **{role.name}** added by {member.mention} with /school. "
-                               f"Rename or delete it in Server Settings > Roles if it's wrong.")
+        await give_school(inter, name, "/school")
+
+    if panel_on():  # the #pick-your-school message replaces /school
+        tree.remove_command("school")
 
     # ----- /leaderboard -----
     @tree.command(name="leaderboard", description="Top teams on the league leaderboard")

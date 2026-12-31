@@ -290,6 +290,12 @@ before it can play, and your newest bot that passes plays in the next nightly ru
             headers["Access-Control-Allow-Origin"] = origin
         return JSONResponse({"schools": schools(store)}, headers=headers)
 
+    @app.get("/api/school-tags")
+    def api_school_tags():
+        """Tidy school names (one per school with an active team) for the Discord school-tag picker."""
+        from .leaderboard import school_tags
+        return JSONResponse({"schools": school_tags(store)}, headers={"Cache-Control": "public, max-age=300"})
+
     @app.get("/logs/{fname}")
     def logs_file(fname: str):
         from fastapi.responses import FileResponse

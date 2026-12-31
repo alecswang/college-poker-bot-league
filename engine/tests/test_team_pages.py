@@ -149,3 +149,14 @@ def test_no_finals_flag_keeps_rank_but_skips_the_cut(tmp_path):
     skip = store.no_finals_ids()
     cut = [r["team_id"] for r in again["rows"] if r.get("rank") and r["team_id"] not in skip][:3]
     assert top[0] not in cut and cut == top[1:4]
+
+
+def test_school_tags_one_name_per_school(tmp_path):
+    store, ids, cfg, c = _app(tmp_path, disabled=(3,))
+    store.register_team("Bears", "Berkeley", "a@berkeley.edu", [{"name": "A", "email": "a@berkeley.edu"}])
+    store.register_team("Bears 2", "UCB", "b@cs.berkeley.edu", [{"name": "B", "email": "b@cs.berkeley.edu"}])
+    r = c.get("/api/school-tags")
+    assert r.status_code == 200
+    names = r.json()["schools"]
+    assert names.count("UC Berkeley") == 1 and "UCB" not in names
+    assert names == sorted(names, key=str.lower) and all(names)

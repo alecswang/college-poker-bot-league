@@ -498,6 +498,29 @@ def compute_schools(store: Store, board: dict, top: int = 3) -> list[dict]:
     return out
 
 
+def school_tags(store: Store) -> list[str]:
+    """One tidy name per school with at least one active team (same grouping as the school board),
+    for the Discord school-tag picker. School names only."""
+    from collections import Counter
+    groups: dict[str, dict] = {}
+    for t in store.teams():
+        if t["disabled"]:
+            continue
+        key, name = school_key(t)
+        if key == "n:":
+            continue
+        g = groups.setdefault(key, {"name": name, "names": Counter()})
+        typed = " ".join((t["school"] or "").split()).split(" / ")[0][:60]
+        if typed:
+            g["names"][typed] += 1
+    out = set()
+    for key, g in groups.items():
+        name = g["name"] or (min(g["names"].most_common(), key=lambda kv: (-kv[1], len(kv[0])))[0] if g["names"] else key[2:])
+        if name:
+            out.add(name)
+    return sorted(out, key=str.lower)
+
+
 def board_tabs(current: str) -> str:
     tabs = [("teams", "/", "Teams"), ("schools", "/schools", "Schools")]
     links = "".join(f'<a href="{href}"{" aria-current=page" if key == current else ""}>{label}</a>' for key, href, label in tabs)
