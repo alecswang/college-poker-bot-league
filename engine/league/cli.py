@@ -153,6 +153,9 @@ def main(argv=None):
                       ("leave-link", "print a team's unsubscribe/withdraw link")):
         p = sub.add_parser(name, help=hlp)
         p.add_argument("team_id", type=int)
+    p = sub.add_parser("no-finals", help="keep a team ranked but out of the finals cut (e.g. non-student teams)")
+    p.add_argument("team_id", type=int)
+    p.add_argument("--off", action="store_true", help="put the team back in the running for the finals")
     p = sub.add_parser("optouts", help="teams that stopped emails or withdrew")
     p = sub.add_parser("claim-link", help="one-time link that shows a team a new token on screen (no token in any email)")
     p.add_argument("team_id", type=int)
@@ -311,6 +314,12 @@ def main(argv=None):
             {"unsubscribe": store.set_email_optout, "withdraw": store.withdraw, "reinstate": store.reinstate}[a.cmd](a.team_id)
             t = store.team(a.team_id)
             print(f"team {a.team_id} '{t['name']}': withdrawn={t['disabled']} no_emails={t['email_optout']}")
+    elif a.cmd == "no-finals":
+        team = store.team(a.team_id)
+        if not team:
+            sys.exit("no such team")
+        store.set_no_finals(a.team_id, not a.off)
+        print(f"team {a.team_id} '{team['name']}': " + ("can make the finals again" if a.off else "ranked, but left out of the finals cut"))
     elif a.cmd == "claim-link":
         team = store.team(a.team_id)
         if not team:
@@ -350,7 +359,8 @@ def main(argv=None):
         team_ids = None
         if a.cmd == "finals":
             board = compute(store, a.from_label, cfg.nightly.rank_window_nights, cfg.game.big_blind)  # finals window (3 nights), not the public board's
-            team_ids = [r["team_id"] for r in board["rows"] if r.get("rank")][: a.top]  # exhibition teams sit out
+            skip = store.no_finals_ids()
+            team_ids = [r["team_id"] for r in board["rows"] if r.get("rank") and r["team_id"] not in skip][: a.top]  # exhibition and no-finals teams sit out
             print(f"finals for {len(team_ids)} teams")
         nid = run_night(store, cfg, a.label, a.rounds, a.deals, team_ids, a.seed, a.workers)
         if nid:

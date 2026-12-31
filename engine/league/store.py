@@ -92,6 +92,8 @@ class Store:
                 c.execute("ALTER TABLE teams ADD COLUMN exhibition INTEGER DEFAULT 0")
             if "email_optout" not in cols:  # added Dec 28: team asked us to stop non-essential emails
                 c.execute("ALTER TABLE teams ADD COLUMN email_optout INTEGER DEFAULT 0")
+            if "no_finals" not in cols:  # added Dec 30: ranked as usual, but skipped by the finals cut (non-student teams)
+                c.execute("ALTER TABLE teams ADD COLUMN no_finals INTEGER DEFAULT 0")
 
     @contextmanager
     def conn(self):
@@ -291,6 +293,14 @@ class Store:
     def set_exhibition(self, team_id: int, on: bool = True) -> None:
         with self.conn() as c:
             c.execute("UPDATE teams SET exhibition=? WHERE id=?", (1 if on else 0, team_id))
+
+    def set_no_finals(self, team_id: int, on: bool = True) -> None:
+        with self.conn() as c:
+            c.execute("UPDATE teams SET no_finals=? WHERE id=?", (1 if on else 0, team_id))
+
+    def no_finals_ids(self) -> set[int]:
+        with self.conn() as c:
+            return {r[0] for r in c.execute("SELECT id FROM teams WHERE no_finals=1")}
 
     # ---- leaving: stop emails, or withdraw the team ----
     def _unsub_key(self) -> bytes:

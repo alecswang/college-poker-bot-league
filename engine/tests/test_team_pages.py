@@ -135,3 +135,17 @@ def test_public_board_is_last_night_alone_and_finals_window_stays(tmp_path):
     night = compute_night(store, 3)
     board = compute(store, window=cfg.nightly.board_window_nights)
     assert [r["team_id"] for r in board["rows"]] == [r["team_id"] for r in night["rows"]]
+
+
+def test_no_finals_flag_keeps_rank_but_skips_the_cut(tmp_path):
+    from league.leaderboard import compute
+    store, ids, cfg, c = _app(tmp_path, teams=6)
+    board = compute(store, window=cfg.nightly.rank_window_nights)
+    top = [r["team_id"] for r in board["rows"] if r.get("rank")]
+    store.set_no_finals(top[0])
+    assert store.no_finals_ids() == {top[0]}
+    again = compute(store, window=cfg.nightly.rank_window_nights)
+    assert next(r for r in again["rows"] if r["team_id"] == top[0])["rank"] == 1   # still ranked on the board
+    skip = store.no_finals_ids()
+    cut = [r["team_id"] for r in again["rows"] if r.get("rank") and r["team_id"] not in skip][:3]
+    assert top[0] not in cut and cut == top[1:4]

@@ -30,7 +30,7 @@ def env(tmp_path, monkeypatch):
 
 
 def token_of(sent_item):
-    return re.search(r"\b([A-Za-z0-9_-]{32})\b", sent_item[3]).group(1)
+    return re.search(r"(?<![A-Za-z0-9_-])([A-Za-z0-9_-]{32})(?![A-Za-z0-9_-])", sent_item[3]).group(1)
 
 
 def test_signup_shows_and_emails_token(env):
