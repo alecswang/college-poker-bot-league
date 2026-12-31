@@ -400,7 +400,8 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
     if shown:
         q = f"?night={shown['night']}"
         page_url = f"{public_url}{path}{q}"
-        img = f"{path}/card.png{q}&v=3"
+        img = f"{path}/card.jpg{q}&v=3"
+        png = f"{path}/card.png{q}&v=3"
         what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "an exhibition bot")
         post = f"{name} is {what} after Night {shown['night']} of the College Poker Bot League."
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
@@ -409,7 +410,7 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
         card = (f'<img class="card" src="{img}" width="1200" height="630" alt="{e(alt)}">'
                 f'<div class="share"><a class="btn main" href="{e(li)}" target="_blank" rel="noopener">Share on LinkedIn</a>'
                 f'<a class="btn" href="{e(xs)}" target="_blank" rel="noopener">Share on X</a>'
-                f'<a class="btn" href="{img}" download="{e(slug(name))}-night-{shown["night"]}.png">Download</a>'
+                f'<a class="btn" href="{png}" download="{e(slug(name))}-night-{shown["night"]}.png">Download</a>'
                 f'<button class="btn" type="button" id="copylink" data-url="{e(page_url)}">Copy link</button></div>'
                 '<script>document.getElementById("copylink").onclick=async ev=>{try{await navigator.clipboard.writeText(ev.target.dataset.url);'
                 'ev.target.textContent="Link copied"}catch(_){prompt("Copy this link",ev.target.dataset.url)}}</script>')

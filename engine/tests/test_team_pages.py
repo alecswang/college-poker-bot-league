@@ -33,12 +33,14 @@ def test_team_page_card_and_preview_tags(tmp_path):
     assert r.status_code == 200
     assert "Night 2" in r.text and "Bot versions" not in r.text and "Every night" not in r.text
     assert r.text.index('img class="card"') < r.text.index('class="facts"')   # the card comes first
-    assert 'og:image" content="https://league.pokerbotleague.com/team/team-0/card.png?night=2&amp;v=3"' in r.text
+    assert 'og:image" content="https://league.pokerbotleague.com/team/team-0/card.jpg?night=2&amp;v=3"' in r.text
     assert 'twitter:card" content="summary_large_image"' in r.text and 'twitter:image" content=' in r.text
     assert "linkedin.com/sharing/share-offsite" in r.text and "x.com/intent/tweet" in r.text
     old = c.get(f"/team/{ids[0]}-team-0?night=1", follow_redirects=False)   # links already sent keep working
     assert old.status_code == 301 and old.headers["location"] == "/team/team-0?night=1"
     assert c.get(f"/team/{ids[0]}", follow_redirects=False).headers["location"] == "/team/team-0"
+    jpg = c.get("/team/team-0/card.jpg?night=1")
+    assert jpg.status_code == 200 and jpg.content[:3] == b"\xff\xd8\xff" and len(jpg.content) < 150_000
     png = c.get("/team/team-0/card.png?night=1")
     assert png.status_code == 200 and png.content[:8] == b"\x89PNG\r\n\x1a\n"
     assert c.get("/team/team-2").status_code == 200          # exhibition team still has a page

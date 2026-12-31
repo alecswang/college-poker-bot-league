@@ -111,3 +111,20 @@ def card_png(**kw) -> bytes:
             _CARD_CACHE.clear()
         png = _CARD_CACHE[key] = render_card(**kw)
     return png
+
+
+_JPG_CACHE: dict = {}
+
+
+def card_jpg(**kw) -> bytes:
+    """The same card as a JPEG (about 80 KB instead of 900 KB), for emails, pages and link previews."""
+    key = tuple(sorted(kw.items()))
+    jpg = _JPG_CACHE.get(key)
+    if jpg is None:
+        if len(_JPG_CACHE) > 400:
+            _JPG_CACHE.clear()
+        im = Image.open(io.BytesIO(card_png(**kw))).convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=82, optimize=True, progressive=True, subsampling=0)
+        jpg = _JPG_CACHE[key] = buf.getvalue()
+    return jpg

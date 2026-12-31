@@ -55,14 +55,15 @@ def render(cfg: Config, names: list[str], team: str, night: int, rank: int, of: 
 
     if team_url:
         base = team_url.split("?", 1)[0]
-        card = f"{base}/card.png?night={night}&v=3"
+        card = f"{base}/card.jpg?night={night}&v=3"
+        png = f"{base}/card.png?night={night}&v=3"
         post = f"{team} is #{rank} of {of} after Night {night} of the College Poker Bot League."
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(team_url, safe="")
         xs = "https://x.com/intent/tweet?text=" + quote(post, safe="") + "&url=" + quote(team_url, safe="")
         centre = f"""<tr><td style="padding:0 32px">
   <a href="{e(team_url)}" target="_blank" style="text-decoration:none"><img src="{e(card)}" width="496" alt="{e(team)}: #{rank} of {of} after Night {night}, {e(score)} mbb/hand" style="display:block;width:100%;max-width:496px;height:auto;border:0"></a>
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px"><tr>
-    {button("Share on LinkedIn", li, True)}{button("Share on X", xs)}{button("Download", card)}
+    {button("Share on LinkedIn", li, True)}{button("Share on X", xs)}{button("Download", png)}
   </tr></table>
 </td></tr>"""
     else:

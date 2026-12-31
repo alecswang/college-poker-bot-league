@@ -112,7 +112,7 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
             title = f"{team['name']}: {what} after Night {shown['night']} · College Poker Bot League"
             desc = (f"{team['name']}{' (' + team['school'] + ')' if team['school'] else ''} is {what} after Night "
                     f"{shown['night']}, {shown['mbb']:+.1f} mbb/hand. Student-built poker bots play each other every night.")
-            img = f"{cfg.public_url}{path}/card.png{q}&v=3"
+            img = f"{cfg.public_url}{path}/card.jpg{q}&v=3"
             alt = f"{team['name']} result card: {what} after Night {shown['night']}"
             head = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="College Poker Bot League">'
                     f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
@@ -130,16 +130,25 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
                                 versions=team_versions(store, team["id"]))
         return layout.page(team["name"], body, "leaderboard", head=head)
 
-    @app.get("/team/{team_ref}/card.png")
-    def team_card(team_ref: str, night: int | None = None):
-        from .cards import card_png
+    def _card(team_ref: str, night: int | None, jpg: bool):
+        from .cards import card_jpg, card_png
         team, _ = _team_or_404(team_ref)
         shown = _shown(team_history(store, team["id"], "nightly", cfg.game.big_blind, cfg.nightly.board_window_nights), night)
         if not shown:
             raise HTTPException(404)
-        png = card_png(team=team["name"], school=team["school"] or "", night=shown["night"], rank=shown["rank"],
-                       of=shown["of"], mbb=shown["mbb"], when=shown["started_at"])
-        return Response(png, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+        kw = dict(team=team["name"], school=team["school"] or "", night=shown["night"], rank=shown["rank"],
+                  of=shown["of"], mbb=shown["mbb"], when=shown["started_at"])
+        body, kind = (card_jpg(**kw), "image/jpeg") if jpg else (card_png(**kw), "image/png")
+        age = 86400 if night is not None else 3600   # a given night's card never changes
+        return Response(body, media_type=kind, headers={"Cache-Control": f"public, max-age={age}"})
+
+    @app.get("/team/{team_ref}/card.png")
+    def team_card(team_ref: str, night: int | None = None):
+        return _card(team_ref, night, jpg=False)
+
+    @app.get("/team/{team_ref}/card.jpg")
+    def team_card_jpg(team_ref: str, night: int | None = None):
+        return _card(team_ref, night, jpg=True)
 
     def submit_form_html(msg: str = "") -> str:
         return f"""<h1>Upload your bot</h1>
