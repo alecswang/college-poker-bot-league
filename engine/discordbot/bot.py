@@ -157,11 +157,17 @@ class LeagueBot(discord.Client):
         await self.wait_until_ready()
 
 
+def link_text(name: str) -> str:
+    """Team name for a markdown link label: Discord shows backslash escapes
+    literally inside link labels, so drop only the characters that break the link."""
+    return name.replace("[", "(").replace("]", ")").replace("`", "'")
+
+
 def board_embed(b: dict, top: int, title: str = "Leaderboard") -> discord.Embed:
     rows = [r for r in b.get("rows", []) if r.get("rank")][:top]
     lines = []
     for r in rows:
-        lines.append(f"**{r['rank']}.** [{discord.utils.escape_markdown(r['team'])}]({PUBLIC}/team/{slug(r['team'])})"
+        lines.append(f"**{r['rank']}.** [{link_text(r['team'])}]({PUBLIC}/team/{slug(r['team'])})"
                      f" · {fmt_score(r.get('mbb_per_hand'))}")
     e = discord.Embed(title=title, url=f"{PUBLIC}/leaderboard", color=RED,
                       description="\n".join(lines) or "No results yet.")
