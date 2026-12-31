@@ -33,7 +33,7 @@ def test_team_page_card_and_preview_tags(tmp_path):
     assert r.status_code == 200
     assert "Night 2" in r.text and "Bot versions" not in r.text and "Every night" not in r.text
     assert r.text.index('img class="card"') < r.text.index('class="facts"')   # the card comes first
-    assert 'og:image" content="https://league.pokerbotleague.com/team/team-0/card.png?night=2&amp;v=2"' in r.text
+    assert 'og:image" content="https://league.pokerbotleague.com/team/team-0/card.png?night=2&amp;v=3"' in r.text
     assert 'twitter:card" content="summary_large_image"' in r.text and 'twitter:image" content=' in r.text
     assert "linkedin.com/sharing/share-offsite" in r.text and "x.com/intent/tweet" in r.text
     old = c.get(f"/team/{ids[0]}-team-0?night=1", follow_redirects=False)   # links already sent keep working

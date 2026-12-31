@@ -17,7 +17,8 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 W, H = 1200, 630
 FELT, FELT_DARK, RED, WHITE = (13, 92, 67), (11, 42, 33), (200, 38, 44), (255, 255, 255)
 SOFT = (205, 224, 215)
-BG, MUTED, LINE = (14, 58, 45), (160, 193, 180), (64, 106, 92)
+MUTED = (163, 196, 182)
+MEDAL = {1: (222, 184, 92), 2: (200, 208, 214), 3: (205, 140, 88)}
 
 
 @lru_cache(maxsize=None)
@@ -50,47 +51,49 @@ def _logo(size: int) -> Image.Image:
     return Image.open(Path(__file__).resolve().parent / "static" / "logo180.png").convert("RGBA").resize((size, size), Image.LANCZOS)
 
 
+def _felt() -> Image.Image:
+    """The card background: felt green with a soft light toward the rank and a fine grain (pre-rendered)."""
+    return Image.open(Path(__file__).resolve().parent / "static" / "card-felt.png").convert("RGB")
+
+
 def render_card(team: str, school: str, night: int, rank: int | None, of: int, mbb: float,
                 when: float | None = None, season: str = "Preseason") -> bytes:
-    """A quiet, solid felt-green card: the team's name first, then its rank and score. One thin red
-    accent; everything else white or muted."""
-    im = Image.new("RGB", (W, H), BG)
+    """The team on the left (name, school, score), its rank as one big numeral on the right:
+    gold, silver or bronze for the top 3, white otherwise. Small text kept to "Night N" and "of N teams"."""
+    from PIL import ImageFilter
+    im = _felt()
     d = ImageDraw.Draw(im)
-    x0, right = 80, W - 80
+    M = 80
+    logo = _logo(40)
+    im.paste(logo, (M, 64), logo)
+    d.text((M + 54, 84), "College Poker Bot League", font=serif(28), fill=WHITE, anchor="lm")
+    d.text((W - M, 84), f"Night {night}", font=sans(24), fill=MUTED, anchor="rm")
 
-    logo = _logo(44)
-    im.paste(logo, (x0, 62), logo)
-    d.text((x0 + 60, 84), "College Poker Bot League", font=serif(30), fill=WHITE, anchor="lm")
-    date = time.strftime("%b %-d", time.gmtime(when)) if when else ""
-    label = f"{season} · Night {night}" + (f" · {date}" if date else "")
-    d.text((right, 84), label, font=sans(24), fill=MUTED, anchor="rm")
-
-    d.rectangle([x0, 196, x0 + 56, 200], fill=RED)
-    name, nf = _fit(d, team, serif, 96, 48, right - x0)
-    d.text((x0 - 2, 300), name, font=nf, fill=WHITE, anchor="ls")
-    if school:
-        sch, sf = _fit(d, school, sans, 34, 24, right - x0)
-        d.text((x0, 366), sch, font=sf, fill=MUTED, anchor="ls")
-
-    base = 530
+    col = MEDAL.get(rank, WHITE)
     if rank:
-        big, small = f"#{rank}", f"of {of}"
+        big, small = f"#{rank}", f"of {of} teams"
+        bf = serif(300 if len(big) <= 2 else 250 if len(big) == 3 else 200)
     else:
         big, small = "Exhibition", "unranked"
-    bf = serif(132 if len(big) <= 4 else 110 if len(big) == 5 else 80)
-    d.text((x0 - 4, base), big, font=bf, fill=WHITE, anchor="ls")
-    bx = x0 + d.textlength(big, font=bf) + 14
-    d.text((bx, base), small, font=sans(32), fill=MUTED, anchor="ls")
-    sx = bx + d.textlength(small, font=sans(32)) + 48
-    d.line([sx, base - 92, sx, base], fill=LINE, width=2)
+        bf = serif(110)
+    base, rx = 486, W - M
+    glow = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(glow).text((rx, base), big, font=bf, fill=150, anchor="rs")
+    glow = glow.filter(ImageFilter.GaussianBlur(30)).point(lambda v: v // 3)
+    im.paste(Image.new("RGB", (W, H), tuple(int(c * 0.5) for c in col)), (0, 0), glow)
+    d = ImageDraw.Draw(im)
+    d.text((rx + 4, base), big, font=bf, fill=col, anchor="rs")
+    d.text((rx, base + 52), small, font=sans(26), fill=MUTED, anchor="rs")
+
+    left = rx - d.textlength(big, font=bf) - 70 - M
+    name, nf = _fit(d, team, serif, 78, 36, left)
+    d.text((M, 318), name, font=nf, fill=WHITE, anchor="ls")
+    if school:
+        sch, sf = _fit(d, school, sans, 30, 20, left)
+        d.text((M, 366), sch, font=sf, fill=MUTED, anchor="ls")
     score = f"{mbb:+.1f}"
-    d.text((sx + 48, base), score, font=serif(72), fill=WHITE, anchor="ls")
-    ux = sx + 48 + d.textlength(score, font=serif(72)) + 12
-    d.text((ux, base), "mbb/hand", font=sans(28), fill=MUTED, anchor="ls")
-    end = ux + d.textlength("mbb/hand", font=sans(28))
-    site = "pokerbotleague.com"
-    if end + 48 + d.textlength(site, font=sans(24)) <= right:
-        d.text((right, base), site, font=sans(24), fill=MUTED, anchor="rs")
+    d.text((M, base), score, font=serif(56), fill=WHITE, anchor="ls")
+    d.text((M + d.textlength(score, font=serif(56)) + 12, base), "mbb/hand", font=sans(24), fill=MUTED, anchor="ls")
 
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)

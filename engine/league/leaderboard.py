@@ -400,7 +400,7 @@ p.about{color:var(--soft);font-size:15px;margin-top:26px}
     if shown:
         q = f"?night={shown['night']}"
         page_url = f"{public_url}{path}{q}"
-        img = f"{path}/card.png{q}&v=2"
+        img = f"{path}/card.png{q}&v=3"
         what = (f"#{shown['rank']} of {shown['of']}" if shown["rank"] else "an exhibition bot")
         post = f"{name} is {what} after Night {shown['night']} of the College Poker Bot League."
         li = "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(page_url, safe="")
