@@ -50,7 +50,7 @@ def ensure_key(cfg: Config) -> str:
 
 
 class Scrims:
-    def __init__(self, store: Store, cfg: Config, deals: int = 40):
+    def __init__(self, store: Store, cfg: Config, deals: int = 100):
         self.store, self.cfg, self.deals = store, cfg, deals
         self.jobs: dict[str, dict] = {}
         self.order: deque[str] = deque()
