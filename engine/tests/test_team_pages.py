@@ -170,3 +170,16 @@ def test_blank_school_shows_a_dash(tmp_path):
     assert r.status_code == 200
     row = r.text.split('href="/team/team-1"')[1].split("</tr>")[0]
     assert "<td>&ndash;</td>" in row
+
+
+def test_brevo_unsubscribe_hook_only_trusts_our_message_ids(tmp_path):
+    store, ids, cfg, c = _app(tmp_path)
+    t = store.team(ids[0])
+    store.log_email(ids[0], t["contact"], "Night 2 results", "sent", "", "<abc.123@pokerbotleague.com>", "smtp-relay.brevo.com")
+    # forged: right address, unknown message id -> ignored
+    assert c.post("/hooks/brevo", json={"event": "unsubscribed", "email": t["contact"], "message-id": "<nope@x>"}).status_code == 200
+    assert not store.team(ids[0])["email_optout"]
+    # real event (Brevo may send it with or without angle brackets, as a list)
+    r = c.post("/hooks/brevo", json=[{"event": "unsubscribed", "email": t["contact"].upper(), "message-id": "abc.123@pokerbotleague.com"}])
+    assert r.status_code == 200 and store.team(ids[0])["email_optout"]
+    assert c.post("/hooks/brevo", content=b"not json").status_code == 200

@@ -111,23 +111,29 @@ def mail_enabled(cfg: Config) -> bool:
     return bool(cfg.mail.host)
 
 
-def send(cfg: Config, to: str, subject: str, text: str, html_body: str, cc: list[str] | None = None) -> None:
-    """Send one email through the main SMTP sender, then the fallback one if that fails. Raises if both fail."""
+def send(cfg: Config, to: str, subject: str, text: str, html_body: str, cc: list[str] | None = None) -> tuple[str, str]:
+    """Send one email through the main SMTP sender, then the fallback one if that fails. Raises if both fail.
+    Returns (Message-ID, host that sent it)."""
     m = cfg.mail
     try:
-        _send(m, m.host, m.port, m.username, m.password, to, subject, text, html_body, cc)
+        return _send(m, m.host, m.port, m.username, m.password, to, subject, text, html_body, cc), m.host
     except Exception as first:
         if not m.fallback_host:
             raise
         log.warning("main mail sender failed (%s); trying fallback %s", str(first)[:200], m.fallback_host)
         try:
-            _send(m, m.fallback_host, m.fallback_port, m.fallback_username, m.fallback_password,
-                  to, subject, text, html_body, cc)
+            return (_send(m, m.fallback_host, m.fallback_port, m.fallback_username, m.fallback_password,
+                          to, subject, text, html_body, cc), m.fallback_host)
         except Exception as second:
             raise RuntimeError(f"main: {str(first)[:140]}; fallback: {str(second)[:140]}") from second
 
 
-def _send(m, host, port, username, password, to, subject, text, html_body, cc) -> None:
+def sent_info(r) -> tuple[str, str]:
+    """(Message-ID, sender host) from send(); ("", "") when a stand-in sender returns nothing."""
+    return (str(r[0] or ""), str(r[1] or "")) if isinstance(r, tuple) and len(r) == 2 else ("", "")
+
+
+def _send(m, host, port, username, password, to, subject, text, html_body, cc) -> str:
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = m.from_addr
@@ -152,6 +158,7 @@ def _send(m, host, port, username, password, to, subject, text, html_body, cc) -
             if username:
                 s.login(username, password)
             s.send_message(msg)
+    return msg["Message-ID"]
 
 
 def send_signup_notice(cfg: Config, store, team_id: int, source: str = "", test: bool = False) -> tuple[bool, str]:
@@ -197,23 +204,23 @@ def send_token_email(cfg: Config, store, team_id: int, token: str, existing: boo
         store.log_email(team_id, team["contact"], subject, "skipped", "mail not configured")
         return False, "mail not configured"
     try:
-        send(cfg, team["contact"], subject, text, body, cc)
+        mid, via = sent_info(send(cfg, team["contact"], subject, text, body, cc))
     except Exception as ex:  # keep the error, never the token
         log.error("token email to team %s failed: %s", team_id, ex)
         store.log_email(team_id, team["contact"], subject, "failed", str(ex)[:300])
         return False, str(ex)
-    store.log_email(team_id, team["contact"], subject, "sent", "")
+    store.log_email(team_id, team["contact"], subject, "sent", "", mid, via)
     return True, ""
 
 
-def send_leave_notice(cfg: Config, store, team_id: int, what: str) -> None:
+def send_leave_notice(cfg: Config, store, team_id: int, what: str, where: str = "the unsubscribe page") -> None:
     """Tell the organizer a team withdrew or stopped emails (never blocks the page)."""
     to = (cfg.notify_email or "").strip()
     if not to or not mail_enabled(cfg):
         return
     team = store.team(team_id)
     subject = f"League: {team['name']} {what}"
-    text = f"{team['name']} ({team['school'] or '-'}, {team['contact']}) {what} from the unsubscribe page.\n\nUndo: league reinstate {team_id}"
+    text = f"{team['name']} ({team['school'] or '-'}, {team['contact']}) {what} from {where}.\n\nUndo: league reinstate {team_id}"
     try:
         send(cfg, to, subject, text, "<p>" + html.escape(text).replace("\n", "<br>") + "</p>")
     except Exception as ex:

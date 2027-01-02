@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .config import Config
 from .leaderboard import all_nights, night_entry, team_path
-from .mailer import FONT, INK, LINE, RED, SOFT, BLUE, _first, leave_url, mail_enabled, send
+from .mailer import FONT, INK, LINE, RED, SOFT, BLUE, _first, leave_url, mail_enabled, send, sent_info
 
 log = logging.getLogger("league.results")
 e = html.escape
@@ -165,8 +165,8 @@ def send_batch(store, cfg: Config, batch: dict, pause: float = 0.6) -> tuple[int
     ok = bad = 0
     for m in batch["emails"]:
         try:
-            send(cfg, m["to"], m["subject"], m["text"], m["html"], m["cc"])
-            store.log_email(m["team_id"], m["to"], m["subject"], "sent", "")
+            mid, via = sent_info(send(cfg, m["to"], m["subject"], m["text"], m["html"], m["cc"]))
+            store.log_email(m["team_id"], m["to"], m["subject"], "sent", "", mid, via)
             ok += 1
         except Exception as ex:
             log.error("results email to team %s failed: %s", m["team_id"], ex)

@@ -290,6 +290,35 @@ before it can play, and your newest bot that passes plays in the next nightly ru
             headers["Access-Control-Allow-Origin"] = origin
         return JSONResponse({"schools": schools(store)}, headers=headers)
 
+    @app.post("/hooks/brevo")
+    async def brevo_hook(req: Request):
+        """Brevo transactional webhook. An unsubscribe (Gmail's header button goes to Brevo) or a spam
+        complaint puts the team on the league opt-out list, but only when the event names a Message-ID
+        that we sent to that address, so a forged request can't unsubscribe anyone."""
+        from .mailer import send_leave_notice
+        try:
+            body = await req.json()
+        except Exception:
+            return JSONResponse({"ok": True})
+        events = body if isinstance(body, list) else [body]
+        for ev in events[:50]:
+            if not isinstance(ev, dict):
+                continue
+            kind = str(ev.get("event", "")).lower()
+            if kind not in ("unsubscribed", "unsubscribe", "spam", "complaint"):
+                continue
+            row = store.email_by_msg_id(str(ev.get("email", "")), str(ev.get("message-id") or ev.get("message_id") or ""))
+            if not row or not row["team_id"]:
+                log.info("brevo %s event with no matching sent email; ignored", kind)
+                continue
+            team = store.team(row["team_id"])
+            if team and not team["email_optout"]:
+                store.set_email_optout(team["id"])
+                what = "marked a league email as spam" if kind in ("spam", "complaint") else "stopped emails"
+                send_leave_notice(cfg, store, team["id"], what, "Gmail's unsubscribe button (through Brevo)")
+                log.info("team %s opted out via brevo %s event", team["id"], kind)
+        return JSONResponse({"ok": True})
+
     @app.get("/api/school-tags")
     def api_school_tags():
         """Tidy school names (one per school with an active team) for the Discord school-tag picker."""

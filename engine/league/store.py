@@ -92,6 +92,10 @@ class Store:
                 c.execute("ALTER TABLE teams ADD COLUMN exhibition INTEGER DEFAULT 0")
             if "email_optout" not in cols:  # added Dec 28: team asked us to stop non-essential emails
                 c.execute("ALTER TABLE teams ADD COLUMN email_optout INTEGER DEFAULT 0")
+            ecols = {r[1] for r in c.execute("PRAGMA table_info(emails)")}
+            if "msg_id" not in ecols:  # added Jan 2: match Brevo unsubscribe events to the email they came from
+                c.execute("ALTER TABLE emails ADD COLUMN msg_id TEXT DEFAULT ''")
+                c.execute("ALTER TABLE emails ADD COLUMN provider TEXT DEFAULT ''")
             if "no_finals" not in cols:  # added Dec 30: ranked as usual, but skipped by the finals cut (non-student teams)
                 c.execute("ALTER TABLE teams ADD COLUMN no_finals INTEGER DEFAULT 0")
 
@@ -177,10 +181,22 @@ class Store:
                 (name, school[:60], contact[:120], hash_token(token), time.time(), "web", json.dumps(members)))
             return cur.lastrowid, token
 
-    def log_email(self, team_id: int, to_addr: str, subject: str, status: str, error: str):
+    def log_email(self, team_id: int, to_addr: str, subject: str, status: str, error: str,
+                  msg_id: str = "", provider: str = ""):
         with self.conn() as c:
-            c.execute("INSERT INTO emails(team_id, to_addr, subject, status, error, at) VALUES (?,?,?,?,?,?)",
-                      (team_id, to_addr, subject, status, error, time.time()))
+            c.execute("INSERT INTO emails(team_id, to_addr, subject, status, error, at, msg_id, provider) "
+                      "VALUES (?,?,?,?,?,?,?,?)",
+                      (team_id, to_addr, subject, status, error, time.time(), msg_id, provider))
+
+    def email_by_msg_id(self, to_addr: str, msg_id: str):
+        """The sent email with this Message-ID to this address, if we sent one."""
+        mid = (msg_id or "").strip().strip("<>").strip()
+        if not mid:
+            return None
+        with self.conn() as c:
+            return c.execute("SELECT * FROM emails WHERE status='sent' AND lower(to_addr)=lower(?) AND "
+                             "(msg_id=? OR msg_id=?) ORDER BY id DESC LIMIT 1",
+                             ((to_addr or "").strip(), mid, f"<{mid}>")).fetchone()
 
     def emails(self, limit: int = 200):
         with self.conn() as c:
