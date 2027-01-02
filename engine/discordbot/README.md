@@ -3,8 +3,10 @@
 Welcome messages, school tags and league info for the College Poker Bot League Discord.
 Reads only the league's public JSON on the same server; no admin key, no database access.
 
-Commands: `/leaderboard`, `/team`, `/schools`, `/next`, `/links` (and `/school` until the picker is on).
-Posts each night's top 10 in #leaderboard.
+Commands: `/leaderboard`, `/team`, `/schools`, `/next`, `/links`, `/scrim`, `/link`, `/unlink` (and `/school` until the picker is on).
+Posts each night's story (climbers, fallers, biggest pots with replay links, @mentions of linked members) and top 10 in #leaderboard.
+League Bot needs Send Messages and Embed Links in #leaderboard; if it can't post it logs why and tries again 10 minutes later.
+`/scrim` asks the web app (shared key in /srv/league/data/scrim.key, made by the web app) to play two teams' bots on one table; one at a time, 15-minute cooldown per person, paused 1:30-5 AM PT.
 
 School tags: one message in #pick-your-school with school menus plus **Add my school** and **Remove my tag**.
 Make #pick-your-school read-only for @everyone (League Bot may send), then turn it on with

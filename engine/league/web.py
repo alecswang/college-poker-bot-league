@@ -55,6 +55,36 @@ def create_app(cfg: Config | None = None, run_worker: bool = True) -> FastAPI:
     from .signup import install as install_signup
     install_signup(app, cfg, store)
 
+    # ---------- scrims on demand (League Bot's /scrim), for the bot only ----------
+    from .scrim import Scrims, ensure_key
+    scrims = Scrims(store, cfg)
+    try:
+        scrim_key = ensure_key(cfg)
+    except Exception:
+        log.exception("scrim key unavailable; scrims are off")
+        scrim_key = ""
+
+    def scrim_auth(key: str | None):
+        if not scrim_key or not key or not hmac.compare_digest(key.encode(), scrim_key.encode()):
+            raise HTTPException(404)
+
+    @app.post("/api/scrim")
+    async def scrim_new(req: Request, x_scrim_key: str | None = Header(None)):
+        scrim_auth(x_scrim_key)
+        b = await req.json()
+        job, err = scrims.submit(str(b.get("team", ""))[:80], str(b.get("opponent", ""))[:80], str(b.get("by", "")))
+        if err:
+            return JSONResponse({"error": err}, status_code=400)
+        return JSONResponse(job)
+
+    @app.get("/api/scrim/{jid}")
+    def scrim_get(jid: str, x_scrim_key: str | None = Header(None)):
+        scrim_auth(x_scrim_key)
+        job = scrims.get(jid)
+        if not job:
+            raise HTTPException(404)
+        return JSONResponse(job)
+
     def team_from(token: str | None):
         if token and token.lower().startswith("bearer "):
             token = token[7:]
@@ -318,6 +348,23 @@ before it can play, and your newest bot that passes plays in the next nightly ru
                 send_leave_notice(cfg, store, team["id"], what, "Gmail's unsubscribe button (through Brevo)")
                 log.info("team %s opted out via brevo %s event", team["id"], kind)
         return JSONResponse({"ok": True})
+
+    @app.get("/api/night/{night_id}/highlights")
+    def api_highlights(night_id: int):
+        from .highlights import night_highlights
+        h = night_highlights(store, cfg.data, night_id, cfg.game.big_blind)
+        if not h:
+            raise HTTPException(404)
+        return JSONResponse(h, headers={"Cache-Control": "public, max-age=600"})
+
+    @app.get("/hand/{night_id}/{table}/{hand_no}", response_class=HTMLResponse)
+    def hand_page(night_id: int, table: str, hand_no: int):
+        from .highlights import find_hand, render_hand_body
+        h, seats = find_hand(store, night_id, table, hand_no)
+        if not h:
+            raise HTTPException(404)
+        return page(f"Night {night_id} hand {hand_no} · College Poker Bot League",
+                    render_hand_body(night_id, table, h, seats, cfg.game.big_blind, cfg.game.starting_stack), wide=True)
 
     @app.get("/api/school-tags")
     def api_school_tags():
